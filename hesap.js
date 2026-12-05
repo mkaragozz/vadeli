@@ -56,3 +56,35 @@ export function ikiKatIslem(k, r, p, m = 0) {
   const g = p * Math.log(1 + r * (k - m)) + (1 - p) * Math.log(Math.max(1e-12, 1 - r * (1 + m)));
   return g > 0 ? Math.ceil(Math.log(2) / g) : null;
 }
+
+/** "Kaçıncı işlemde 2 kat?" — 2 kata ilk ulaşılan işlem numarasının olasılık dağılımı (2 kata ulaşınca durulur).
+ *  Döner: { adim: [t=1..n için t. işlemde İLK kez 2 kata ulaşma olasılığı], birikimli: [t. işleme kadar toplam], toplam,
+ *           enErken (en erken mümkün işlem), enOlasi (en olası işlem), enOlasiP, yariOnce (2 kat olmadan önce bir ara
+ *           paranın yarıya düşmüş olma olasılığı; n işlem içinde) }. */
+export function ilkIkiKat(n, k, r, p, m = 0) {
+  // henüz 2 kata ulaşmamış yollar: "kazanç,kayıp,yarıyaDüştüMü" → olasılık
+  let dur = new Map([["0,0,0", 1]]);
+  const adim = new Array(n + 1).fill(0);
+  for (let t = 1; t <= n; t++) {
+    const yeni = new Map();
+    for (const [anahtar, q] of dur) {
+      const [w, l, y] = anahtar.split(",").map(Number);
+      for (const [W, L, pp] of [[w + 1, l, p], [w, l + 1, 1 - p]]) {
+        const kat = bakiyeKati(W, W + L, k, r, m);
+        if (kat >= 2) adim[t] += q * pp;
+        else { const a = `${W},${L},${y || kat <= 0.5 ? 1 : 0}`; yeni.set(a, (yeni.get(a) || 0) + q * pp); }
+      }
+    }
+    dur = yeni;
+  }
+  let yariOnce = 0;
+  for (const [anahtar, q] of dur) if (anahtar.endsWith(",1")) yariOnce += q;
+  const birikimli = [0];
+  let kum = 0, enErken = null, enOlasi = null, enOlasiP = 0;
+  for (let t = 1; t <= n; t++) {
+    kum += adim[t]; birikimli[t] = kum;
+    if (adim[t] > 1e-12 && enErken === null) enErken = t;
+    if (adim[t] > enOlasiP + 1e-15) { enOlasiP = adim[t]; enOlasi = t; }
+  }
+  return { n, k, r, p, m, adim, birikimli, toplam: kum, enErken, enOlasi, enOlasiP, yariOnce };
+}

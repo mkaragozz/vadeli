@@ -350,3 +350,9 @@ th:first-child, td:first-child { background: var(--kart); }
 .oneri-izgara span { display: block; font-size: 11px; color: var(--soluk); }
 .oneri-izgara b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
 .oneri-izgara i { display: block; font-style: normal; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* ---------- Sade 2 kat satırları ---------- */
+.iki-kat { background: var(--kart); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+.iki-kat > span { color: var(--soluk); font-size: 12px; }
+.iki-kat ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.oneri.yok .iki-kat { flex-basis: 100%; }

@@ -23,6 +23,7 @@ const TF_VADE = { "4h": "kisa", "1d": "orta", "3d": "orta", "1w": "uzun" };
 const YAKIN_ATR = 1.5;                              // bekleyen kırılım: seviyeye en çok 1,5 ATR kala gösterilir
 const AYAR_ANAHTAR = "firsat:ayar";
 const MALIYET_TEK = 0.0015;                         // spot: komisyon + kayma, yön başına (araştırmayla aynı)
+const IKI_KAT_RISK = 0.10;      // sade 2 kat hesabı: işlem başı %10 risk (kullanıcı seçti)
 const GENEL_MALIYET = 0.05;                         // genel hesaplayıcı: maliyetin risk içindeki tipik payı (%5)
 
 // ------------------------------------------------------------------ hesap
@@ -180,21 +181,6 @@ export function ekranKur(kok) {
     return aday.length ? aday.reduce((x, y) => (y.ev > x.ev ? y : x)) : null;
   }
 
-  /** Bu fırsatın kendi tutma oranlarıyla: N işlemde 2 kat için en iyi hedef + ters hesap + senin riskinle işlem sayısı. */
-  function kartHesap(f) {
-    const n = a.islem;
-    const sec = f.hedefler.filter((h) => h.p > 0).map((h) => ({ h, t: H.tersHesap(n, h.k, h.p, h.maliyet), i: H.ikiKatIslem(h.k, a.risk / 100, h.p, h.maliyet) }));
-    if (!sec.length) return null;
-    const en = sec.reduce((x, y) => (y.t.ikiKat > x.t.ikiKat ? y : x));
-    const hizli = sec.filter((x) => x.i).reduce((x, y) => (!x || y.i < x.i ? y : x), null);
-    const tehlike = en.t.r > 0.05 ? el("i", { class: "negatif" }, `⚠️ İşlem başı %${(en.t.r * 100).toFixed(0)} risk çok yüksek: birkaç kayıp üst üste gelirse hesap erir. `
-      + "Ayrıca bu oran geçmiş ortalaması; aynı sinyalin 10 kez çıkması aylar sürebilir.") : null;
-    return el("div", { class: "kart-hesap" }, el("span", {}, `💰 Bu sinyalle ${n} işlemde 2 kat`),
-      el("b", {}, `%${(en.t.ikiKat * 100).toFixed(1)}`),
-      el("i", {}, `en iyi ${en.h.adi.split(" · ")[1]} ve işlem başı %${(en.t.r * 100).toFixed(1)} riskle; yarıya düşme %${(en.t.yari * 100).toFixed(1)}. `
-        + (hizli ? `Senin riskinle (%${a.risk}) 2 kat ≈ ${hizli.i} işlem (${hizli.h.adi.split(" · ")[1]}).` : `Senin riskinle bu sinyal geçmişte parayı büyütmemiş.`)), tehlike);
-  }
-
   /** Kartın başındaki öneri: hangi hedef, kazanma/kaybetme olasılığı, kazanırsan/kaybedersen, 10 işlemde ortalama net. */
   function oneriKutusu(f, riskUsdt) {
     const h = f.oneri, n = a.islem;
@@ -202,7 +188,7 @@ export function ekranKur(kok) {
       const neden = f.hedefler.some((x) => x.p * 100 >= a.esik)
         ? `kazanma olasılığı %${a.esik}'i geçen hedefler geçmişte maliyetlerden sonra zarar ettirmiş`
         : `hiçbir hedefin kazanma olasılığı %${a.esik}'e ulaşmıyor (en yükseği ${oran(Math.max(...f.hedefler.map((x) => x.p)))})`;
-      return el("div", { class: "oneri yok" }, el("b", {}, "⛔ Uygun değil"), el("span", {}, neden + "."));
+      return el("div", { class: "oneri yok" }, el("b", {}, "⛔ Uygun değil"), el("span", {}, neden + "."), ikiKatSatirlari(f));
     }
     const kazan = riskUsdt * (h.rr - h.maliyet) / (1 + h.maliyet);
     const hedefAd = h.adi.split(" · ")[1];
@@ -213,7 +199,22 @@ export function ekranKur(kok) {
         el("div", { class: "negatif" }, el("span", {}, "Kaybetme"), el("b", {}, oran(1 - h.p)), el("i", {}, `−${usd(riskUsdt)} $`)),
         el("div", {}, el("span", {}, `${n} işlemde ort.`), el("b", { class: h.ev > 0 ? "pozitif" : "negatif" }, `${h.ev > 0 ? "+" : ""}${usd(h.ev * riskUsdt * n)} $`),
           el("i", {}, `≈ ${Math.round(h.p * n)} kazanç / ${n - Math.round(h.p * n)} kayıp`))),
-      h.stop !== f.stop ? el("p", { class: "not" }, `Bu hedef için stop: ${fiyatM(h.stop)}.`) : null);
+      h.stop !== f.stop ? el("p", { class: "not" }, `Bu hedef için stop: ${fiyatM(h.stop)}.`) : null,
+      ikiKatSatirlari(f));
+  }
+
+  /** Sade 2 kat hesabı (kullanıcı istedi): işlem başı %10 risk, 10 işlem; 1:1 / 1:2 / 1:3 için kazanma olasılığı,
+   *  2 kat için kaç kazanç gerektiği, bunun olasılığı ve en erken kaçıncı işlemde 2 kat olunacağı. */
+  function ikiKatSatirlari(f) {
+    const n = a.islem, r = IKI_KAT_RISK;
+    const satirlar = [1, 2, 3].map((k) => f.hedefler.find((h) => h.k === k && /1:\d/.test(h.adi) && h.p > 0)).filter(Boolean).map((h) => {
+      const s = H.senaryo(n, h.k, r, h.p, h.maliyet), ilk = H.ilkIkiKat(n, h.k, r, h.p, h.maliyet);
+      return el("li", {}, el("b", {}, `1:${h.k}`), ` → kazanma ${oran(h.p)} · `,
+        s.gereken === null ? el("span", { class: "negatif" }, `${n} işlemde 2 kat olmaz`)
+          : [`${n} işlemde `, el("b", {}, `${s.gereken} kazanç`), ` gerekir · olasılığı `, el("b", {}, `%${(s.ikiKat * 100).toFixed(1)}`),
+            ilk.enErken ? ` · hiç kaybetmezsen en erken ${ilk.enErken}. işlemde 2 kat` : null]);
+    });
+    return satirlar.length ? el("div", { class: "iki-kat" }, el("span", {}, `💰 Her işlemde paranın %${r * 100}'u riskte (stop), ${n} işlemde 2 kat:`), el("ul", {}, satirlar)) : null;
   }
 
   function kart(f) {
@@ -242,7 +243,6 @@ export function ekranKur(kok) {
       el("div", { class: "tablo-kap" }, el("table", { class: "hedef-tablo" },
         el("thead", {}, el("tr", {}, ["Hedef", "Fiyat", "Olasılık", "1'e", "Beklenen"].map((t) => el("th", {}, t)))),
         el("tbody", {}, f.hedefler.map(satir)))),
-      kartHesap(f),
       f.hedefler.some((h) => h.stop !== f.stop) ? el("p", { class: "not" }, `TP4 kendi stopuyla ölçüldü: ${fiyatM(f.hedefler.find((h) => h.stop !== f.stop).stop)} (karşı taraftaki en yakın seviyenin hemen ötesi). TP4'ü seçersen stopu buraya koy.`) : null,
       vadeli || !sat ? el("div", { class: "kaldirac-kutu" },
         vadeli ? el("div", {}, el("span", {}, "Vadeli"), el("b", {}, `${rk.kaldirac}x kaldıraç`),
