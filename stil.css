@@ -303,3 +303,23 @@ th:first-child, td:first-child { background: var(--kart); }
 .ai-rozet { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; }
 .ai-rozet.dogrulanmis { color: var(--yesil); background: color-mix(in srgb, var(--yesil) 14%, transparent); }
 .ai-rozet.deneysel { color: var(--mavi); background: color-mix(in srgb, var(--mavi) 14%, transparent); }
+
+/* ---------- Fırsatlar ---------- */
+.firsat-ayar .form { margin-top: 8px; }
+.firsat-vade { grid-template-columns: repeat(4, 1fr); }
+.firsat-vade button[data-v] { grid-column: auto !important; }
+.firsat { display: flex; flex-direction: column; gap: 8px; border-left: 5px solid var(--kenar); }
+.firsat.al { border-left-color: var(--yesil); } .firsat.sat { border-left-color: var(--kirmizi); }
+.firsat .ust-satir { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+.vade-rozet { font-size: 11px; font-weight: 600; color: var(--soluk); background: var(--kart2); padding: 2px 7px; border-radius: 999px; margin-left: 6px; }
+.hedef-tablo td, .hedef-tablo th { padding: 6px 6px; vertical-align: top; }
+.hedef-tablo td:first-child, .hedef-tablo th:first-child { position: static; text-align: left; background: transparent; white-space: normal; }
+.hedef-tablo small { display: block; font-size: 10.5px; color: var(--soluk); font-weight: 400; }
+.hedef-tablo td.pozitif small, .hedef-tablo td.negatif small { color: inherit; opacity: .8; }
+.hedef-tablo tr.en-iyi td { background: color-mix(in srgb, var(--altin, #f0b90b) 10%, transparent); }
+.hedef-tablo .e-dogrulanmis { color: var(--sari); font-style: normal; } .hedef-tablo .e-umut { color: var(--mavi); font-style: normal; }
+.kaldirac-kutu { display: grid; gap: 6px; background: var(--kart2); border-radius: 10px; padding: 8px 10px; }
+.kaldirac-kutu span { font-size: 11px; color: var(--soluk); margin-right: 6px; }
+.kaldirac-kutu b { font-variant-numeric: tabular-nums; }
+.kaldirac-kutu i { display: block; font-style: normal; font-size: 11.5px; color: var(--soluk); }
+.sekmeler a[data-sekme="firsat"]::before { content: "🎯"; }

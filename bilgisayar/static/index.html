@@ -29,6 +29,7 @@
   <button id="kurBandiKapat" class="kucuk ikincil" aria-label="Kapat">✕</button>
 </div>
 <nav class="sekmeler" id="sekmeler">
+  <a href="#/firsat" data-sekme="firsat">Fırsatlar</a>
   <a href="#/analiz" data-sekme="analiz">Analiz</a>
   <a href="#/sinyaller" data-sekme="sinyaller">Vadeli sinyal</a>
   <a href="#/grafik" data-sekme="grafik">Grafik</a>
@@ -95,6 +96,11 @@
     <p id="turevNot" class="not"></p>
     <p class="not">Turuncu: EMA(4s) rejim çizgisi · mavi kesikli: giriş kanalı (önceki N mum) · yatay çizgiler: giriş / stop / likidasyon.
       Grafik kütüphanesi: TradingView Lightweight Charts™ (Apache 2.0, yerel dosya; veri kendi API'mizden).</p>
+  </section>
+
+  <!-- FIRSATLAR (telefonla ortak modül: firsat.js) -->
+  <section id="s-firsat" class="ekran gizli">
+    <div id="firsatKok"></div>
   </section>
 
   <!-- ANALİZ (telefonla ortak modül: mobil/analiz.js) -->

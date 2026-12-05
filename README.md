@@ -2,7 +2,7 @@
 
 **Telefonda aç:** https://mkaragozz.github.io/vadeli/ → *Ana Ekrana Ekle* (iPhone: Paylaş ⬆︎; Android: Uygulamayı yükle).
 
-Kripto borsa verisi analizi: en çok düşen/yükselen ve hacim taramaları; 4 saat · günlük ve 3 gün · haftalık
+Kripto borsa verisi analizi: **🎯 Fırsatlar** (spot + vadeli, kısa/orta/uzun vadede yükseliş ve düşüş fırsatları; giriş, stop, üç kâr alma noktası, her biri için geçmiş tutma oranı, 1'e kaç ve maliyet sonrası beklenen kazanç, kaldıraç/pozisyon/teminat hesabı); en çok düşen/yükselen ve hacim taramaları; 4 saat · günlük ve 3 gün · haftalık
 formasyon, destek/direnç ve indikatör sinyalleri (geçmiş isabet oranlarıyla); fiyat alarmları; yapay zekâ skorları;
 Binance USDT-M vadeli sinyal tarayıcı. Veri doğrudan Binance'in herkese açık uç noktalarından okunur;
 **API anahtarı istemez, emir göndermez**. Kayıtlar yalnızca cihazda saklanır.

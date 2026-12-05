@@ -7,7 +7,7 @@ import { tara, spotAl, havuz, el } from "./tarama.js";
 import * as F from "./formasyon.js";
 import { ozellikler, agacTahmin, SINYAL_KOD } from "./meta.js";
 
-const TF = { "3d": { ad: "3 Günlük", ms: 3 * 86400e3, limit: 500, ofs: 86400e3 },
+export const TF = { "3d": { ad: "3 Günlük", ms: 3 * 86400e3, limit: 500, ofs: 86400e3 },
   "1w": { ad: "Haftalık", ms: 7 * 86400e3, limit: 500, ofs: 4 * 86400e3 }, "4h": { ad: "4 Saat", ms: 4 * 3600e3, limit: 500 },
   "1d": { ad: "Günlük", ms: 86400e3, limit: 500 } };
 const MALIYET = 0.0015;
@@ -76,13 +76,13 @@ export function skor(tf, g, oz, ek = {}) {
 
 // ------------------------------------------------------------------ istatistik
 let IST = null;
-async function istatistikYukle() {
+export async function istatistikYukle() {
   if (IST) return IST;
   try { const r = await fetch(new URL("formasyon_istatistik.json", import.meta.url), { cache: "no-cache" }); IST = r.ok ? await r.json() : null; }
   catch { IST = null; }
   return IST;
 }
-function ist(ad, tf, yon, k) {
+export function ist(ad, tf, yon, k) {
   if (!IST) return null;
   const x = IST.s[`${ad}|${tf}|${yon === 1 ? "long" : "short"}|${k}`];
   if (!x) return null;
@@ -92,9 +92,9 @@ function ist(ad, tf, yon, k) {
 
 // ------------------------------------------------------------------ tarama
 const ONB = {}; // tf -> {kapanis, sonuc}
-async function tfTara(semboller, tf, ilerleme, zorla) {
+export async function tfTara(semboller, tf, ilerleme, zorla) {
   const kapanis = Math.floor((Date.now() - (TF[tf].ofs || 0)) / TF[tf].ms); // Binance hizası: 3g 1970-01-02, hafta Pazartesi
-  const k = `analiz:${tf}`;
+  const k = `analiz2:${tf}`;
   if (!zorla) {
     if (ONB[tf] && ONB[tf].kapanis === kapanis && ONB[tf].n === semboller.length) return ONB[tf].sonuc;
     try { const o = JSON.parse(sessionStorage.getItem(k) || "null"); if (o && o.kapanis === kapanis && o.n === semboller.length) { ONB[tf] = o; return o.sonuc; } }
@@ -114,8 +114,11 @@ async function tfTara(semboller, tf, ilerleme, zorla) {
       if (UST[tf]) { try { ust = await mumlar(s, UST[tf]); } catch { /* yok */ } }
       oz = ozellikler(m, ust, btc, TF[tf].ms, UST[tf] ? TF[UST[tf]].ms : 0);
     }
+    // Fırsatlar ekranı için: en yakın 2 direnç/destek (bekleyen kırılım girişleri) ve son kapanış
+    const sv = F.seviyeler(m, 2);
     sonuc[s] = { ...x, oz, hedef_l: x.sinyaller.some((y) => y.yon === 1) ? hedefler(m, 1) : null,
-      hedef_s: x.sinyaller.some((y) => y.yon === -1) ? hedefler(m, -1) : null };
+      hedef_s: x.sinyaller.some((y) => y.yon === -1) ? hedefler(m, -1) : null,
+      sv: { fiyat: sv.fiyat, atr: sv.atr, d: sv.direncler.map((z) => z.fiyat), s: sv.destekler.map((z) => z.fiyat) } };
   }, ilerleme);
   ONB[tf] = { kapanis, n: semboller.length, sonuc };
   try { sessionStorage.setItem(k, JSON.stringify(ONB[tf])); } catch { /* dolu */ }

@@ -1,6 +1,7 @@
 /* Tarama (#/tarama) ve Analiz (#/analiz) ekranlarını ilk açılışta kurar. Telefon ve bilgisayar panosu ortak. */
 import { ekranKur as taramaKur } from "./tarama.js";
 import { ekranKur as analizKur, alarmIzle, alarmlar } from "./analiz.js";
+import { ekranKur as firsatKur } from "./firsat.js";
 
 const kurulu = {};
 async function istatistikAl() {
@@ -8,11 +9,14 @@ async function istatistikAl() {
   catch { return null; }
 }
 async function kontrol() {
-  const h = location.hash || "#/analiz";  // varsayılan ekran
+  const h = location.hash || "#/firsat";  // varsayılan ekran
   if (h.startsWith("#/tarama") && !kurulu.tarama && document.getElementById("taramaKok")) {
     kurulu.tarama = taramaKur(document.getElementById("taramaKok"), {});
     const ist = await istatistikAl();
     if (ist) kurulu.tarama.istatistik(ist);
+  }
+  if (h.startsWith("#/firsat") && !kurulu.firsat && document.getElementById("firsatKok")) {
+    kurulu.firsat = firsatKur(document.getElementById("firsatKok"));
   }
   if (h.startsWith("#/analiz") && !kurulu.analiz && document.getElementById("analizKok")) {
     kurulu.analiz = analizKur(document.getElementById("analizKok"));
