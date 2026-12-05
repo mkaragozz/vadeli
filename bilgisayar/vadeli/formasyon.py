@@ -28,8 +28,8 @@ UFUK = 50
 MALIYET = 0.001 + 0.0005  # spot: komisyon + kayma, yön başına
 HOLDOUT = pd.Timestamp("2025-01-01", tz="UTC")
 BASLANGIC = pd.Timestamp("2021-01-01", tz="UTC")
-HEDEFLER = (1.0, 2.0, "seviye")
-HEDEF_AD = {1.0: "1:1", 2.0: "1:2", "seviye": "seviye"}
+HEDEFLER = (1.0, 2.0, 3.0, "seviye")
+HEDEF_AD = {1.0: "1:1", 2.0: "1:2", 3.0: "1:3", "seviye": "seviye"}
 
 AD = {  # sinyal adı → (Türkçe ad, aile)
     "yutan": ("Yutan (engulfing)", "mum"), "cekic": ("Çekiç / Asılı adam", "mum"), "ters_cekic": ("Ters çekiç / Kayan yıldız", "mum"),

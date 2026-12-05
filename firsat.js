@@ -11,6 +11,7 @@ import { tara, el } from "./tarama.js";
 import { TF, tfTara, ist, istatistikYukle, alarmEkle, alarmIzle } from "./analiz.js";
 import { riskHesapla } from "./strateji.js";
 import * as F from "./formasyon.js";
+import * as H from "./hesap.js";
 
 export const VADE = {
   kisa: { ad: "Kısa", alt: "4 saatlik · 1-5 gün", tfler: ["4h"] },
@@ -21,6 +22,8 @@ const TEYIT = { "4h": "1d", "3d": "1w" };           // teyitli istatistik (+2tf)
 const TF_VADE = { "4h": "kisa", "1d": "orta", "3d": "orta", "1w": "uzun" };
 const YAKIN_ATR = 1.5;                              // bekleyen kırılım: seviyeye en çok 1,5 ATR kala gösterilir
 const AYAR_ANAHTAR = "firsat:ayar";
+const MALIYET_TEK = 0.0015;                         // spot: komisyon + kayma, yön başına (araştırmayla aynı)
+const GENEL_MALIYET = 0.05;                         // genel hesaplayıcı: maliyetin risk içindeki tipik payı (%5)
 
 // ------------------------------------------------------------------ hesap
 function etiketi(st) { return !st ? "yok" : st.dogrulanmis ? "dogrulanmis" : st.umut ? "umut" : "deneysel"; }
@@ -32,14 +35,15 @@ function istatistikler(ad, tf, yon, teyitli) {
     const x = ist(anahtar, tf, yon, k);
     return x && x.n >= 30 ? x : null;
   };
-  return ["1:1", "1:2", "seviye"].map((k) => (teyitli && al(ad + "+2tf", k)) || al(ad, k));
+  return ["1:1", "1:2", "1:3", "seviye"].map((k) => (teyitli && al(ad + "+2tf", k)) || al(ad, k));
 }
 
 function hedefSatiri(adi, fiyat, giris, stop, yon, st) {
   if (fiyat == null || !isFinite(fiyat) || !st) return null;
   const rr = Math.abs(fiyat - giris) / Math.abs(giris - stop);
   if (!(rr > 0) || Math.sign(fiyat - giris) !== yon) return null;
-  return { adi, fiyat, stop, rr, p: st.isabet, rastgele: st.rastgele, ev: st.ort_r, n: st.n, etiket: etiketi(st) };
+  return { adi, fiyat, stop, rr, k: /1:(\d)/.test(adi) ? +adi.match(/1:(\d)/)[1] : rr, p: st.isabet, rastgele: st.rastgele, ev: st.ort_r, n: st.n,
+    etiket: etiketi(st), maliyet: 2 * MALIYET_TEK / (Math.abs(giris - stop) / giris) };
 }
 
 /** Taranmış tek coin + tek zaman dilimi → fırsat listesi (hemen gir + bekleyen kırılım). */
@@ -51,10 +55,11 @@ export function firsatlar(sembol, tf, x, ustTrend) {
     const h = sg.yon === 1 ? x.hedef_l : x.hedef_s;
     if (!h) continue;
     const teyitli = TEYIT[tf] && x.trend === sg.yon && ustTrend === sg.yon;
-    const [s11, s12, ssv] = istatistikler(sg.ad, tf, sg.yon, teyitli);
+    const [s11, s12, s13, ssv] = istatistikler(sg.ad, tf, sg.yon, teyitli);
     const hedefler = [hedefSatiri("TP1 · 1:1", h.h11, h.giris, h.stop, sg.yon, s11),
       hedefSatiri("TP2 · 1:2", h.h12, h.giris, h.stop, sg.yon, s12),
-      h.sev_hedef ? hedefSatiri(sg.yon === 1 ? "TP3 · sonraki direnç" : "TP3 · sonraki destek", h.sev_hedef, h.giris, h.sev_stop, sg.yon, ssv) : null].filter(Boolean);
+      hedefSatiri("TP3 · 1:3", h.h13, h.giris, h.stop, sg.yon, s13),
+      h.sev_hedef ? hedefSatiri(sg.yon === 1 ? "TP4 · sonraki direnç" : "TP4 · sonraki destek", h.sev_hedef, h.giris, h.sev_stop, sg.yon, ssv) : null].filter(Boolean);
     if (hedefler.length) out.push({ sembol, tf, vade: TF_VADE[tf], tip: "hemen", yon: sg.yon, ad: sg.ad, teyitli, giris: h.giris, stop: h.stop, hedefler });
   }
   // 2) Bekleyen kırılım: en yakın direnç (LONG) / destek (SHORT) 1,5 ATR içindeyse "kırılınca gir"
@@ -67,7 +72,7 @@ export function firsatlar(sembol, tf, x, ustTrend) {
       if (Math.abs(g - sv.fiyat) > YAKIN_ATR * sv.atr) continue;
       const m = F.STOP_ATR * sv.atr;
       const stop = g - yon * m;
-      const [s11, s12, ssv] = istatistikler("dd_kirilim", tf, yon, false);
+      const [s11, s12, s13, ssv] = istatistikler("dd_kirilim", tf, yon, false);
       const sonraki = sev[1];
       // TP3'ün geçmiş oranı seviye tanımlı stopla ölçüldü (formasyon.py seviye_hedefleri): karşı taraftaki en yakın
       // seviyenin 0,25 ATR ötesi, girişe en az 0,5 en çok 3 ATR; yoksa 1,5 ATR.
@@ -75,7 +80,8 @@ export function firsatlar(sembol, tf, x, ustTrend) {
       const stop3 = karsi.length ? (yon === 1 ? Math.max(karsi[0] - 0.25 * sv.atr, g - 3 * sv.atr) : Math.min(karsi[0] + 0.25 * sv.atr, g + 3 * sv.atr)) : stop;
       const hedefler = [hedefSatiri("TP1 · 1:1", g + yon * m, g, stop, yon, s11),
         hedefSatiri("TP2 · 1:2", g + yon * 2 * m, g, stop, yon, s12),
-        sonraki ? hedefSatiri(yon === 1 ? "TP3 · sonraki direnç" : "TP3 · sonraki destek", sonraki, g, stop3, yon, ssv) : null].filter(Boolean);
+        hedefSatiri("TP3 · 1:3", g + yon * 3 * m, g, stop, yon, s13),
+        sonraki ? hedefSatiri(yon === 1 ? "TP4 · sonraki direnç" : "TP4 · sonraki destek", sonraki, g, stop3, yon, ssv) : null].filter(Boolean);
       if (hedefler.length) out.push({ sembol, tf, vade: TF_VADE[tf], tip: "bekleyen", yon, ad: "dd_kirilim", giris: g, stop, hedefler, fiyat: sv.fiyat });
     }
   }
@@ -96,15 +102,15 @@ const ETIKET_AD = { dogrulanmis: "★ doğrulanmış", umut: "◆ umut verici", 
 const $$ = (s, k = document) => [...k.querySelectorAll(s)];
 
 function ayarOku() {
-  try { return { hesap: 1000, risk: 0.5, kaldirac: 5, vade: "hepsi", yon: "", tip: "", pazar: "", minHacim: 1e7, ...JSON.parse(localStorage.getItem(AYAR_ANAHTAR) || "{}") }; }
-  catch { return { hesap: 1000, risk: 0.5, kaldirac: 5, vade: "hepsi", yon: "", tip: "", pazar: "", minHacim: 1e7 }; }
+  const v = { hesap: 1000, risk: 0.5, kaldirac: 5, vade: "hepsi", yon: "", tip: "", pazar: "", minHacim: 1e7, islem: 10 };
+  try { return { ...v, ...JSON.parse(localStorage.getItem(AYAR_ANAHTAR) || "{}") }; } catch { return v; }
 }
 function ayarYaz(a) { try { localStorage.setItem(AYAR_ANAHTAR, JSON.stringify(a)); } catch { /* yok */ } }
 
 // ------------------------------------------------------------------ ekran
 export function ekranKur(kok) {
   const a = ayarOku();
-  const d = { veri: {}, evren: null, liste: [] };
+  const d = { veri: {}, evren: null, liste: [] };  // liste: süzülmüş fırsatlar (hesaplayıcı ortalaması için)
   const durum = el("p", { class: "soluk" });
   const icerik = el("div");
 
@@ -132,7 +138,9 @@ export function ekranKur(kok) {
       "1:X: riske ettiğin her 1 birime karşı hedefte kazanacağın. ",
       "Beklenen: komisyon ve kayma düşüldükten sonra 1 birim riske karşı geçmişteki ortalama net kazanç (+0,10 = riske ettiğin her 100 TL'ye ortalama +10 TL). ",
       "Eksi ise geçmişte zarar ettirmiştir. Liste beklenen kazanca göre sıralıdır. Hiçbiri kâr garantisi değildir."));
-  kok.replaceChildren(ayarKutu, vadeler, el("div", { class: "filtre" }, yonSec, tipSec, pazarSec, hacimSec, yenile), bilgi, durum, icerik);
+  const hesapKutu = el("details", { class: "kart hesap-kutu" }, el("summary", {}, "💰 Hedef hesaplayıcı: kaç işlemde param 2 kat olur?"));
+  hesapKutu.addEventListener("toggle", () => { if (hesapKutu.open) hesapCiz(); });
+  kok.replaceChildren(ayarKutu, hesapKutu, vadeler, el("div", { class: "filtre" }, yonSec, tipSec, pazarSec, hacimSec, yenile), bilgi, durum, icerik);
 
   async function yukle(zorla = false) {
     ciz();
@@ -164,6 +172,21 @@ export function ekranKur(kok) {
       .sort((x, y) => y.enIyi.ev - x.enIyi.ev || ETIKET_SIRA[y.etiket] - ETIKET_SIRA[x.etiket]);
   }
 
+  /** Bu fırsatın kendi tutma oranlarıyla: N işlemde 2 kat için en iyi hedef + ters hesap + senin riskinle işlem sayısı. */
+  function kartHesap(f) {
+    const n = a.islem;
+    const sec = f.hedefler.filter((h) => h.p > 0).map((h) => ({ h, t: H.tersHesap(n, h.k, h.p, h.maliyet), i: H.ikiKatIslem(h.k, a.risk / 100, h.p, h.maliyet) }));
+    if (!sec.length) return null;
+    const en = sec.reduce((x, y) => (y.t.ikiKat > x.t.ikiKat ? y : x));
+    const hizli = sec.filter((x) => x.i).reduce((x, y) => (!x || y.i < x.i ? y : x), null);
+    const tehlike = en.t.r > 0.05 ? el("i", { class: "negatif" }, `⚠️ İşlem başı %${(en.t.r * 100).toFixed(0)} risk çok yüksek: birkaç kayıp üst üste gelirse hesap erir. `
+      + "Ayrıca bu oran geçmiş ortalaması; aynı sinyalin 10 kez çıkması aylar sürebilir.") : null;
+    return el("div", { class: "kart-hesap" }, el("span", {}, `💰 Bu sinyalle ${n} işlemde 2 kat`),
+      el("b", {}, `%${(en.t.ikiKat * 100).toFixed(1)}`),
+      el("i", {}, `en iyi ${en.h.adi.split(" · ")[1]} ve işlem başı %${(en.t.r * 100).toFixed(1)} riskle; yarıya düşme %${(en.t.yari * 100).toFixed(1)}. `
+        + (hizli ? `Senin riskinle (%${a.risk}) 2 kat ≈ ${hizli.i} işlem (${hizli.h.adi.split(" · ")[1]}).` : `Senin riskinle bu sinyal geçmişte parayı büyütmemiş.`)), tehlike);
+  }
+
   function kart(f) {
     const sat = f.yon === -1, vadeli = !!f.meta.vadeli, coin = f.sembol.replace(/USDT$/, "");
     const rk = riskHesapla(f.giris, f.stop, f.yon, { hesap: a.hesap, risk_yuzde: a.risk, max_kaldirac: a.kaldirac });
@@ -189,7 +212,8 @@ export function ekranKur(kok) {
       el("div", { class: "tablo-kap" }, el("table", { class: "hedef-tablo" },
         el("thead", {}, el("tr", {}, ["Hedef", "Fiyat", "Olasılık", "1'e", "Beklenen"].map((t) => el("th", {}, t)))),
         el("tbody", {}, f.hedefler.map(satir)))),
-      f.hedefler.some((h) => h.stop !== f.stop) ? el("p", { class: "not" }, `TP3 kendi stopuyla ölçüldü: ${fiyatM(f.hedefler.find((h) => h.stop !== f.stop).stop)} (karşı taraftaki en yakın seviyenin hemen ötesi). TP3'ü seçersen stopu buraya koy.`) : null,
+      kartHesap(f),
+      f.hedefler.some((h) => h.stop !== f.stop) ? el("p", { class: "not" }, `TP4 kendi stopuyla ölçüldü: ${fiyatM(f.hedefler.find((h) => h.stop !== f.stop).stop)} (karşı taraftaki en yakın seviyenin hemen ötesi). TP4'ü seçersen stopu buraya koy.`) : null,
       vadeli || !sat ? el("div", { class: "kaldirac-kutu" },
         vadeli ? el("div", {}, el("span", {}, "Vadeli"), el("b", {}, `${rk.kaldirac}x kaldıraç`),
           el("i", {}, `pozisyon ${usd(rk.notional)} $ · teminat ${usd(rk.teminat)} $ · likidasyon ${fiyatM(rk.likidasyon)}`)) : null,
@@ -202,11 +226,55 @@ export function ekranKur(kok) {
       } }, "🔔 Kırılınca haber ver") : null);
   }
 
+  /** Listedeki fırsatların 1:1 / 1:2 / 1:3 için ortalama geçmiş tutma oranı (yoksa genel taban). */
+  function ortalamaP() {
+    const t = { 1: [], 2: [], 3: [] };
+    for (const f of d.liste) for (const h of f.hedefler) if (t[h.k]) t[h.k].push(h.p);
+    const v = { 1: 0.53, 2: 0.37, 3: 0.27 };
+    for (const k of [1, 2, 3]) if (t[k].length >= 10) v[k] = t[k].reduce((x, y) => x + y, 0) / t[k].length;
+    return v;
+  }
+
+  function hesapCiz() {
+    const n = a.islem, P = ortalamaP(), m = GENEL_MALIYET;
+    const riskler = [...new Set([a.risk, 1, 2, 5, 10, 20])].sort((x, y) => x - y);
+    const islemSec = el("select", { onchange: (e) => { a.islem = +e.target.value; ayarYaz(a); hesapCiz(); } },
+      [10, 20, 50, 100].map((v) => el("option", { value: v, selected: v === n || null }, `${v} işlem`)));
+    const hucre = (s, enIyi) => el("td", { class: enIyi ? "en-iyi" : "" }, s.gereken === null ? el("span", { class: "soluk" }, "imkânsız")
+      : [el("b", {}, "%" + (s.ikiKat * 100).toFixed(s.ikiKat < 0.01 ? 2 : 1)), el("small", {}, `${s.gereken}/${n} kazanç`),
+        el("small", { class: s.yari > s.ikiKat ? "negatif" : "" }, `yarı %${(s.yari * 100).toFixed(1)}`)]);
+    const satirlar = riskler.map((r) => {
+      const ss = [1, 2, 3].map((k) => H.senaryo(n, k, r / 100, P[k], m));
+      const en = Math.max(...ss.map((s) => s.ikiKat));
+      return el("tr", { class: r === a.risk ? "benim" : "" }, el("td", {}, `%${r}${r === a.risk ? " (senin)" : ""}`), ss.map((s) => hucre(s, en > 0 && s.ikiKat === en)));
+    });
+    const ters = [1, 2, 3].map((k) => ({ k, t: H.tersHesap(n, k, P[k], m) }));
+    const enTers = ters.reduce((x, y) => (y.t.ikiKat > x.t.ikiKat ? y : x));
+    const yavas = [1, 2, 3].map((k) => ({ k, i: H.ikiKatIslem(k, a.risk / 100, P[k], m) }));
+    hesapKutu.replaceChildren(hesapKutu.firstChild,
+      el("div", { class: "filtre" }, islemSec, el("span", { class: "soluk" }, `Tutma oranları (listedeki fırsatların geçmiş ortalaması): 1:1 %${Math.round(P[1] * 100)} · 1:2 %${Math.round(P[2] * 100)} · 1:3 %${Math.round(P[3] * 100)}`)),
+      el("h4", {}, `${n} işlemde paranın 2 katına çıkma olasılığı`),
+      el("p", { class: "not" }, "Her hücrede: 2 kat olasılığı · kaç işlemin kazanması gerektiği · paranın yarıya düşme olasılığı (kırmızı: 2 kattan olası)."),
+      el("div", { class: "tablo-kap" }, el("table", { class: "hesap-tablo" },
+        el("thead", {}, el("tr", {}, el("th", {}, "Risk/işlem"), el("th", {}, "1:1"), el("th", {}, "1:2"), el("th", {}, "1:3"))), el("tbody", {}, satirlar))),
+      el("h4", {}, "Ters hesap: 2 kat için en uygun risk"),
+      el("ul", { class: "hesap-liste" }, ters.map(({ k, t }) => el("li", { class: t === enTers.t ? "en-iyi" : "" },
+        `1:${k} → her işlemde %${(t.r * 100).toFixed(1)} risk: 2 kat olasılığı `, el("b", {}, `%${(t.ikiKat * 100).toFixed(1)}`),
+        `, yarıya düşme %${(t.yari * 100).toFixed(1)}`, t === enTers.t ? " ← en yüksek olasılık" : ""))),
+      el("h4", {}, `Senin riskinle (%${a.risk}) 2 kat için ortalama kaç işlem?`),
+      el("ul", { class: "hesap-liste" }, yavas.map(({ k, i }) => el("li", {}, `1:${k} → `, i ? el("b", {}, `~${i} işlem`) : el("span", { class: "negatif" }, "olmaz (geçmiş ortalamaya göre bu oranda para büyümüyor)")))),
+      el("p", { class: "not" }, `Varsayımlar: her işlemde o anki bakiyenin seçilen yüzdesi riske edilir; maliyet (komisyon + kayma) riskin %${m * 100}'i; işlemler birbirinden bağımsız. `,
+        "Gerçekte aynı anda açılan işlemler birlikte kazanıp birlikte kaybeder; uç sonuçlar (2 kat da, yarıya düşme de) bu tablodan daha sık olabilir. ",
+        "Yüksek risk, 2 kat olasılığını biraz artırırken yarıya düşme olasılığını çok daha hızlı artırır."));
+  }
+
   function ciz() {
     $$("button", vadeler).forEach((b) => b.classList.toggle("secili", b.dataset.v === a.vade));
     yonSec.value = a.yon; tipSec.value = a.tip; pazarSec.value = a.pazar; hacimSec.value = String(a.minHacim);
     if (!Object.keys(d.veri).length) { icerik.replaceChildren(); return; }
     const l = listele();
+    d.liste = l;
+    if (hesapKutu.open) hesapCiz();
     const arti = l.filter((f) => f.enIyi.ev > 0).length;
     durum.textContent = `${l.length} fırsat (${arti} tanesinin geçmişte beklenen kazancı artı) · ${Object.keys(d.veri).length}/4 zaman dilimi tarandı`;
     icerik.replaceChildren(l.length ? el("div", { class: "kartlar" }, l.slice(0, 80).map(kart)) : el("p", { class: "soluk" }, "Bu süzgeçle şu an fırsat yok."));

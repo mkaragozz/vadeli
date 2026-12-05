@@ -54,7 +54,7 @@ function hedefler(m, yon) {
   const a = F.seviyeHedefi(m, i, yon, giris);
   if (!a) return null;
   const mesafe = F.STOP_ATR * a.atr;
-  return { giris, atr: a.atr, stop: giris - yon * mesafe, h11: giris + yon * mesafe, h12: giris + yon * 2 * mesafe,
+  return { giris, atr: a.atr, stop: giris - yon * mesafe, h11: giris + yon * mesafe, h12: giris + yon * 2 * mesafe, h13: giris + yon * 3 * mesafe,
     sev_hedef: a.hedef, sev_stop: a.stop };
 }
 
@@ -94,7 +94,7 @@ export function ist(ad, tf, yon, k) {
 const ONB = {}; // tf -> {kapanis, sonuc}
 export async function tfTara(semboller, tf, ilerleme, zorla) {
   const kapanis = Math.floor((Date.now() - (TF[tf].ofs || 0)) / TF[tf].ms); // Binance hizası: 3g 1970-01-02, hafta Pazartesi
-  const k = `analiz2:${tf}`;
+  const k = `analiz3:${tf}`;
   if (!zorla) {
     if (ONB[tf] && ONB[tf].kapanis === kapanis && ONB[tf].n === semboller.length) return ONB[tf].sonuc;
     try { const o = JSON.parse(sessionStorage.getItem(k) || "null"); if (o && o.kapanis === kapanis && o.n === semboller.length) { ONB[tf] = o; return o.sonuc; } }

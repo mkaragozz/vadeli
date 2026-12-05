@@ -438,3 +438,7 @@ günlük seviye kırılımı, günlük hacim sonrası) kabul kuralı yine geçer
 **Deney 2 — rejim tablosu (betimleyici, karar kuralı yok):** sinyal kalitesi (A) ve seviye kırılımı (D) olaylarında
 Hurst üçte birlerine göre (düşük / orta / yüksek) isabet oranı; "trendli rejimde kırılımlar daha mı iyi tutuyor?" sorusunun
 yüzde cevabı. 2021-01 → 2026-10.
+
+## 11. 1:3 hedefi eklendi (2026-12-05, betimleyici)
+Kullanıcının "10 işlemde 2 kat" hesaplayıcısı için §4-7 araştırmasına 1:3 hedefi (stop 1,5×ATR, hedef 3× stop mesafesi)
+eklendi; aynı veri, aynı kurallar. Kabul kuralı değişmedi; yeni hedef için de aynı ölçütler uygulanır.
