@@ -337,3 +337,16 @@ th:first-child, td:first-child { background: var(--kart); }
 .kart-hesap span { color: var(--soluk); } .kart-hesap b { font-size: 16px; }
 .kart-hesap i { flex-basis: 100%; font-style: normal; font-size: 11.5px; color: var(--soluk); }
 @media (max-width: 520px) { .hesap-tablo { font-size: 12px; } .hesap-tablo td, .hesap-tablo th { padding: 5px 2px; } .hesap-tablo b { font-size: 13px; } }
+
+/* ---------- Öneri kutusu ---------- */
+.oneri { border: 2px solid color-mix(in srgb, var(--yesil) 55%, transparent); background: color-mix(in srgb, var(--yesil) 8%, transparent);
+  border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; }
+.oneri.yok { border-color: var(--kenar); background: var(--kart2); display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 13px; }
+.oneri.yok span { color: var(--soluk); }
+.oneri-ust { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.oneri-ust b { font-size: 17px; } .oneri-ust span { font-variant-numeric: tabular-nums; color: var(--soluk); }
+.oneri-izgara { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+.oneri-izgara div { background: var(--kart); border-radius: 10px; padding: 6px 4px; }
+.oneri-izgara span { display: block; font-size: 11px; color: var(--soluk); }
+.oneri-izgara b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+.oneri-izgara i { display: block; font-style: normal; font-size: 12px; font-variant-numeric: tabular-nums; }

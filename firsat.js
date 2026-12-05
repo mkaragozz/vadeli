@@ -102,7 +102,7 @@ const ETIKET_AD = { dogrulanmis: "★ doğrulanmış", umut: "◆ umut verici", 
 const $$ = (s, k = document) => [...k.querySelectorAll(s)];
 
 function ayarOku() {
-  const v = { hesap: 1000, risk: 0.5, kaldirac: 5, vade: "hepsi", yon: "", tip: "", pazar: "", minHacim: 1e7, islem: 10 };
+  const v = { hesap: 1000, risk: 0.5, kaldirac: 5, vade: "hepsi", yon: "", tip: "", pazar: "", minHacim: 1e7, islem: 10, esik: 50 };
   try { return { ...v, ...JSON.parse(localStorage.getItem(AYAR_ANAHTAR) || "{}") }; } catch { return v; }
 }
 function ayarYaz(a) { try { localStorage.setItem(AYAR_ANAHTAR, JSON.stringify(a)); } catch { /* yok */ } }
@@ -119,7 +119,7 @@ export function ekranKur(kok) {
       onchange: (e) => { const v = +e.target.value; if (v >= min && v <= max) { a[ad] = v; ayarYaz(a); ciz(); } else e.target.value = a[ad]; } }));
   const ayarKutu = el("details", { class: "kart firsat-ayar" }, el("summary", {}, "⚙️ Hesap ve risk ayarları"),
     el("div", { class: "form" }, sayi("hesap", "Hesap (USDT)", 10, 1e8, "any"), sayi("risk", "İşlem başı risk %", 0.05, 5, 0.05),
-      sayi("kaldirac", "Kaldıraç tavanı (x)", 1, 50, 1)),
+      sayi("kaldirac", "Kaldıraç tavanı (x)", 1, 50, 1), sayi("esik", "Öneri için en az kazanma olasılığı %", 30, 90, 1)),
     el("p", { class: "not" }, "Kaldıraç, stop her zaman likidasyon mesafesinin en fazla yarısında kalacak şekilde hesaplanır. Kaldıraç riski değil, yalnız bağlanan teminatı değiştirir: risk = stop mesafesi × pozisyon."));
 
   const btn = (grup, deger, metin) => el("button", { "data-g": grup, "data-v": deger, onclick: () => { a[grup] = deger; ayarYaz(a); ciz(); } }, metin);
@@ -167,9 +167,17 @@ export function ekranKur(kok) {
         for (const f of firsatlar(s, tf, x, ust)) out.push({ ...f, meta: meta.get(s) || {} });
       }
     }
+    for (const f of out) f.oneri = oneriSec(f);
     return out.filter((f) => (a.vade === "hepsi" || f.vade === a.vade) && (!a.yon || String(f.yon) === a.yon) && (!a.tip || f.tip === a.tip)
       && (!a.pazar || (a.pazar === "vadeli" ? f.meta.vadeli : !f.meta.vadeli)))
-      .sort((x, y) => y.enIyi.ev - x.enIyi.ev || ETIKET_SIRA[y.etiket] - ETIKET_SIRA[x.etiket]);
+      .sort((x, y) => (!!y.oneri - !!x.oneri) || ((y.oneri || y.enIyi).ev - (x.oneri || x.enIyi).ev) || ETIKET_SIRA[y.etiket] - ETIKET_SIRA[x.etiket]);
+  }
+
+  /** Öneri kuralı (kullanıcı seçti): kazanma olasılığı eşiğin (varsayılan %50) üstünde ve geçmişte net kazandırmış hedefler
+   *  arasından, beklenen net kazancı en yüksek olan. Hiçbiri yoksa null (uygun değil). */
+  function oneriSec(f) {
+    const aday = f.hedefler.filter((h) => h.p * 100 >= a.esik && h.ev > 0);
+    return aday.length ? aday.reduce((x, y) => (y.ev > x.ev ? y : x)) : null;
   }
 
   /** Bu fırsatın kendi tutma oranlarıyla: N işlemde 2 kat için en iyi hedef + ters hesap + senin riskinle işlem sayısı. */
@@ -187,11 +195,32 @@ export function ekranKur(kok) {
         + (hizli ? `Senin riskinle (%${a.risk}) 2 kat ≈ ${hizli.i} işlem (${hizli.h.adi.split(" · ")[1]}).` : `Senin riskinle bu sinyal geçmişte parayı büyütmemiş.`)), tehlike);
   }
 
+  /** Kartın başındaki öneri: hangi hedef, kazanma/kaybetme olasılığı, kazanırsan/kaybedersen, 10 işlemde ortalama net. */
+  function oneriKutusu(f, riskUsdt) {
+    const h = f.oneri, n = a.islem;
+    if (!h) {
+      const neden = f.hedefler.some((x) => x.p * 100 >= a.esik)
+        ? `kazanma olasılığı %${a.esik}'i geçen hedefler geçmişte maliyetlerden sonra zarar ettirmiş`
+        : `hiçbir hedefin kazanma olasılığı %${a.esik}'e ulaşmıyor (en yükseği ${oran(Math.max(...f.hedefler.map((x) => x.p)))})`;
+      return el("div", { class: "oneri yok" }, el("b", {}, "⛔ Uygun değil"), el("span", {}, neden + "."));
+    }
+    const kazan = riskUsdt * (h.rr - h.maliyet) / (1 + h.maliyet);
+    const hedefAd = h.adi.split(" · ")[1];
+    return el("div", { class: "oneri" },
+      el("div", { class: "oneri-ust" }, el("b", {}, `✅ Öneri: ${hedefAd}`), el("span", {}, `${fiyatM(h.fiyat)} (${yz(h.fiyat / f.giris - 1)})`)),
+      el("div", { class: "oneri-izgara" },
+        el("div", { class: "pozitif" }, el("span", {}, "Kazanma"), el("b", {}, oran(h.p)), el("i", {}, `+${usd(kazan)} $`)),
+        el("div", { class: "negatif" }, el("span", {}, "Kaybetme"), el("b", {}, oran(1 - h.p)), el("i", {}, `−${usd(riskUsdt)} $`)),
+        el("div", {}, el("span", {}, `${n} işlemde ort.`), el("b", { class: h.ev > 0 ? "pozitif" : "negatif" }, `${h.ev > 0 ? "+" : ""}${usd(h.ev * riskUsdt * n)} $`),
+          el("i", {}, `≈ ${Math.round(h.p * n)} kazanç / ${n - Math.round(h.p * n)} kayıp`))),
+      h.stop !== f.stop ? el("p", { class: "not" }, `Bu hedef için stop: ${fiyatM(h.stop)}.`) : null);
+  }
+
   function kart(f) {
     const sat = f.yon === -1, vadeli = !!f.meta.vadeli, coin = f.sembol.replace(/USDT$/, "");
     const rk = riskHesapla(f.giris, f.stop, f.yon, { hesap: a.hesap, risk_yuzde: a.risk, max_kaldirac: a.kaldirac });
     const riskUsdt = a.hesap * a.risk / 100;
-    const satir = (h) => el("tr", { class: h === f.enIyi ? "en-iyi" : "" },
+    const satir = (h) => el("tr", { class: h === f.oneri ? "en-iyi" : "" },
       el("td", {}, h.adi, h.etiket !== "deneysel" ? el("i", { class: "e-" + h.etiket }, h.etiket === "dogrulanmis" ? " ★" : " ◆") : null),
       el("td", {}, fiyatM(h.fiyat), el("small", {}, yz(h.fiyat / f.giris - 1))),
       el("td", {}, el("b", {}, oran(h.p)), el("small", {}, "rastgele " + oran(h.rastgele))),
@@ -203,6 +232,7 @@ export function ekranKur(kok) {
         el("div", {}, el("span", { class: "yon-rozet " + (sat ? "sat" : "al") }, sat ? "SAT" : "AL"), " ", el("b", { class: "coin-ad" }, coin),
           vadeli ? el("i", { class: "rozet-v" }, "V") : null, el("span", { class: "vade-rozet" }, `${VADE[f.vade].ad} · ${TF[f.tf].ad}`)),
         f.etiket !== "yok" ? el("span", { class: f.etiket === "dogrulanmis" ? "yildiz" : f.etiket === "umut" ? "umut-rozet" : "ai-rozet deneysel" }, ETIKET_AD[f.etiket]) : null),
+      oneriKutusu(f, riskUsdt),
       el("div", { class: "form-ad" }, f.tip === "hemen" ? (F.AD[f.ad] || f.ad) + (f.teyitli ? " · trend teyitli" : "")
         : `${sat ? "Destek" : "Direnç"} kırılımı bekleniyor (şu an ${fiyatM(f.fiyat)})`),
       el("div", { class: "fiyatlar" },
@@ -275,8 +305,8 @@ export function ekranKur(kok) {
     const l = listele();
     d.liste = l;
     if (hesapKutu.open) hesapCiz();
-    const arti = l.filter((f) => f.enIyi.ev > 0).length;
-    durum.textContent = `${l.length} fırsat (${arti} tanesinin geçmişte beklenen kazancı artı) · ${Object.keys(d.veri).length}/4 zaman dilimi tarandı`;
+    const uygun = l.filter((f) => f.oneri).length;
+    durum.textContent = `${l.length} fırsat · ${uygun} tanesi uygun (kazanma ≥ %${a.esik} ve geçmişte net kazandırmış) · ${Object.keys(d.veri).length}/4 zaman dilimi tarandı`;
     icerik.replaceChildren(l.length ? el("div", { class: "kartlar" }, l.slice(0, 80).map(kart)) : el("p", { class: "soluk" }, "Bu süzgeçle şu an fırsat yok."));
   }
 

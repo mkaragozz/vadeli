@@ -1,5 +1,5 @@
 /* Vadeli Tarayıcı (telefon) — yalnızca uygulama kabuğunu önbellekler; Binance verisini ASLA önbelleklemez. */
-const SURUM = "vadeli-7";
+const SURUM = "vadeli-8";
 const KABUK = ["./", "index.html", "stil.css?v=5", "tema.js", "lib/exo-2-latin-800-normal.woff2", "lib/exo-2-latin-ext-800-normal.woff2", "uygulama.js?v=2", "tarama.js", "tarama_baslat.js?v=3", "firsat.js", "hesap.js", "analiz.js", "meta.js", "meta_model.json", "formasyon.js", "formasyon_istatistik.json", "tarama_istatistik.json", "strateji.js", "binance.js",
   "lib/lightweight-charts.standalone.production.js", "manifest.json", "ikon.svg", "ikon-192.png", "ikon-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(SURUM).then((c) => c.addAll(KABUK))); self.skipWaiting(); });
