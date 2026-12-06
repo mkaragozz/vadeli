@@ -378,3 +378,7 @@ th:first-child, td:first-child { background: var(--kart); }
 .iki-kat > span { color: var(--soluk); font-size: 12px; }
 .iki-kat ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .oneri.yok .iki-kat { flex-basis: 100%; }
+
+.risk-ayar { display: flex; gap: 6px; align-items: center; } .risk-ayar .input { flex: 1; text-align: center; }
+.risk-ayar button { min-width: 44px; font-size: 18px; }
+.risk-satir { grid-column: 1 / -1; } .risk-ayar .input { min-width: 0; }

@@ -23,7 +23,6 @@ const TF_VADE = { "4h": "kisa", "1d": "orta", "3d": "orta", "1w": "uzun" };
 const YAKIN_ATR = 1.5;                              // bekleyen kırılım: seviyeye en çok 1,5 ATR kala gösterilir
 const AYAR_ANAHTAR = "firsat:ayar";
 const MALIYET_TEK = 0.0015;                         // spot: komisyon + kayma, yön başına (araştırmayla aynı)
-const IKI_KAT_RISK = 0.10;      // sade 2 kat hesabı: işlem başı %10 risk (kullanıcı seçti)
 const GENEL_MALIYET = 0.05;                         // genel hesaplayıcı: maliyetin risk içindeki tipik payı (%5)
 
 // ------------------------------------------------------------------ hesap
@@ -118,8 +117,25 @@ export function ekranKur(kok) {
   const sayi = (ad, etiket, min, max, adim) => el("label", {}, etiket,
     el("input", { type: "number", class: "input", value: a[ad], min, max, step: adim, inputmode: "decimal",
       onchange: (e) => { const v = +e.target.value; if (v >= min && v <= max) { a[ad] = v; ayarYaz(a); ciz(); } else e.target.value = a[ad]; } }));
+  /** İşlem başı risk: elle yazılır ya da − / + ile değiştirilir (%0,5 … %50). */
+  const riskAyar = () => {
+    const giris = el("input", { type: "number", class: "input", value: a.risk, min: 0.1, max: 50, step: 0.5, inputmode: "decimal",
+      onchange: (e) => yaz(+e.target.value) });
+    const uyari = el("small", { class: "negatif" });
+    const yaz = (v) => {
+      if (!(v >= 0.1 && v <= 50)) { giris.value = a.risk; return; }
+      a.risk = Math.round(v * 100) / 100; giris.value = a.risk; ayarYaz(a);
+      uyari.textContent = a.risk > 5 ? "⚠️ %5 üstü risk çok tehlikelidir: birkaç kayıp üst üste gelirse hesap hızla erir." : "";
+      ciz();
+    };
+    const adim = (yon) => yaz(yon > 0 ? (a.risk < 1 ? a.risk + 0.1 : a.risk < 5 ? a.risk + 0.5 : a.risk + 1) : (a.risk <= 1 ? a.risk - 0.1 : a.risk <= 5 ? a.risk - 0.5 : a.risk - 1));
+    uyari.textContent = a.risk > 5 ? "⚠️ %5 üstü risk çok tehlikelidir: birkaç kayıp üst üste gelirse hesap hızla erir." : "";
+    return el("label", { class: "risk-satir" }, "İşlem başı risk % (kaybeden işlemde hesabın ne kadarı gider)",
+      el("div", { class: "risk-ayar" }, el("button", { type: "button", class: "kucuk ikincil", onclick: (e) => { e.preventDefault(); adim(-1); } }, "−"),
+        giris, el("button", { type: "button", class: "kucuk ikincil", onclick: (e) => { e.preventDefault(); adim(1); } }, "+")), uyari);
+  };
   const ayarKutu = el("details", { class: "kart firsat-ayar" }, el("summary", {}, "⚙️ Hesap ve risk ayarları"),
-    el("div", { class: "form" }, sayi("hesap", "Hesap (USDT)", 10, 1e8, "any"), sayi("risk", "İşlem başı risk %", 0.05, 5, 0.05),
+    el("div", { class: "form" }, sayi("hesap", "Hesap (USDT)", 10, 1e8, "any"), riskAyar(),
       sayi("kaldirac", "Kaldıraç tavanı (x)", 1, 50, 1), sayi("esik", "Öneri için en az kazanma olasılığı %", 30, 90, 1)),
     el("p", { class: "not" }, "Kaldıraç, stop her zaman likidasyon mesafesinin en fazla yarısında kalacak şekilde hesaplanır. Kaldıraç riski değil, yalnız bağlanan teminatı değiştirir: risk = stop mesafesi × pozisyon."));
 
@@ -206,7 +222,7 @@ export function ekranKur(kok) {
   /** Sade 2 kat hesabı (kullanıcı istedi): işlem başı %10 risk, 10 işlem; 1:1 / 1:2 / 1:3 için kazanma olasılığı,
    *  2 kat için kaç kazanç gerektiği, bunun olasılığı ve en erken kaçıncı işlemde 2 kat olunacağı. */
   function ikiKatSatirlari(f) {
-    const n = a.islem, r = IKI_KAT_RISK;
+    const n = a.islem, r = a.risk / 100;
     const satirlar = [1, 2, 3].map((k) => f.hedefler.find((h) => h.k === k && /1:\d/.test(h.adi) && h.p > 0)).filter(Boolean).map((h) => {
       const s = H.senaryo(n, h.k, r, h.p, h.maliyet), ilk = H.ilkIkiKat(n, h.k, r, h.p, h.maliyet);
       return el("li", {}, el("b", {}, `1:${h.k}`), ` → kazanma ${oran(h.p)} · `,
@@ -214,7 +230,7 @@ export function ekranKur(kok) {
           : [`${n} işlemde `, el("b", {}, `${s.gereken} kazanç`), ` gerekir · olasılığı `, el("b", {}, `%${(s.ikiKat * 100).toFixed(1)}`),
             ilk.enErken ? ` · hiç kaybetmezsen en erken ${ilk.enErken}. işlemde 2 kat` : null]);
     });
-    return satirlar.length ? el("div", { class: "iki-kat" }, el("span", {}, `💰 Her işlemde paranın %${r * 100}'u riskte (stop), ${n} işlemde 2 kat:`), el("ul", {}, satirlar)) : null;
+    return satirlar.length ? el("div", { class: "iki-kat" }, el("span", {}, `💰 %${a.risk} riskle (ayarlardan değişir) ${n} işlemde 2 kat için:`), el("ul", {}, satirlar)) : null;
   }
 
   function kart(f) {
