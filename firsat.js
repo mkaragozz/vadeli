@@ -12,6 +12,7 @@ import { TF, tfTara, ist, istatistikYukle, alarmEkle, alarmIzle } from "./analiz
 import { riskHesapla } from "./strateji.js";
 import * as F from "./formasyon.js";
 import * as H from "./hesap.js";
+import { coinIkon } from "./coin_ikon.js";
 
 export const VADE = {
   kisa: { ad: "Kısa", alt: "4 saatlik · 1-5 gün", tfler: ["4h"] },
@@ -157,7 +158,31 @@ export function ekranKur(kok) {
       "Eksi ise geçmişte zarar ettirmiştir. Liste beklenen kazanca göre sıralıdır. Hiçbiri kâr garantisi değildir."));
   const hesapKutu = el("details", { class: "kart hesap-kutu" }, el("summary", {}, "💰 Hedef hesaplayıcı: kaç işlemde param 2 kat olur?"));
   hesapKutu.addEventListener("toggle", () => { if (hesapKutu.open) hesapCiz(); });
-  kok.replaceChildren(ayarKutu, hesapKutu, vadeler, el("div", { class: "filtre" }, yonSec, tipSec, pazarSec, hacimSec, yenile), bilgi, durum, icerik);
+  const serit = el("div", { class: "serit" });
+  const ayarYeri = document.getElementById("firsatAyarKok");
+  if (ayarYeri) {
+    ayarKutu.open = true; ayarKutu.querySelector("summary").textContent = "⚙️ Hesap, risk ve fırsat ayarları";
+    ayarYeri.replaceChildren(ayarKutu);
+  }
+  const ayarYolu = ayarYeri ? el("a", { class: "ayar-yolu", href: "#/ben" }, "⚙️ Ayarlar") : null;
+  const suzgec = el("details", { class: "suzgec" }, el("summary", {}, "🔽 Süzgeç"),
+    el("div", { class: "filtre" }, yonSec, tipSec, pazarSec, hacimSec), bilgi);
+  kok.replaceChildren(serit, ...(ayarYeri ? [] : [ayarKutu]), hesapKutu, vadeler, suzgec,
+    el("div", { class: "durum-satir" }, durum, yenile, ayarYolu), icerik);
+
+  /** Üstteki özet şeridi: Bitcoin fiyatı, piyasanın genel yönü, uygun fırsat sayısı. */
+  function seritCiz(liste) {
+    const st = d.evren?.satirlar || [];
+    const btc = st.find((x) => x.sembol === "BTCUSDT");
+    const kripto = st.filter((x) => x.tur === "kripto" && x.hacim24 >= a.minHacim && Number.isFinite(x.d24));
+    const artan = kripto.filter((x) => x.d24 > 0).length, oran2 = kripto.length ? artan / kripto.length : null;
+    const yon = oran2 == null ? ["-", ""] : oran2 >= 0.6 ? ["Yükselişte", "pozitif"] : oran2 <= 0.4 ? ["Düşüşte", "negatif"] : ["Kararsız", ""];
+    const kutu = (baslik, deger, alt, sinif) => el("div", {}, el("span", {}, baslik), el("b", {}, deger), el("i", { class: sinif || "" }, alt));
+    serit.replaceChildren(
+      kutu("Bitcoin", btc ? `${fiyatM(btc.fiyat)} $` : "…", btc ? `${btc.d24 >= 0 ? "▲" : "▼"} ${yz(btc.d24)}` : "", btc ? (btc.d24 >= 0 ? "pozitif" : "negatif") : ""),
+      kutu("Piyasa yönü", yon[0], oran2 == null ? "" : `${artan}/${kripto.length} coin artıda`, yon[1]),
+      kutu("Uygun fırsat", liste ? String(liste.filter((f) => f.oneri).length) : "…", `kazanma ≥ %${a.esik}`, "altin"));
+  }
 
   async function yukle(zorla = false) {
     ciz();
@@ -244,11 +269,13 @@ export function ekranKur(kok) {
       el("td", {}, "1:" + h.rr.toFixed(1)),
       el("td", { class: h.ev > 0 ? "pozitif" : "negatif" }, el("b", {}, (h.ev > 0 ? "+" : "") + h.ev.toFixed(2)), el("small", {}, `≈ ${h.ev > 0 ? "+" : ""}${usd(h.ev * riskUsdt)} $`)));
     const girisMetin = f.tip === "hemen" ? `~${fiyatM(f.giris)}` : `${sat ? "≤" : "≥"} ${fiyatM(f.giris)}`;
-    return el("div", { class: `kart firsat ${sat ? "sat" : "al"}` },
-      el("div", { class: "ust-satir" },
-        el("div", {}, el("span", { class: "yon-rozet " + (sat ? "sat" : "al") }, sat ? "SAT" : "AL"), " ", el("b", { class: "coin-ad" }, coin),
-          vadeli ? el("i", { class: "rozet-v" }, "V") : null, el("span", { class: "vade-rozet" }, `${VADE[f.vade].ad} · ${TF[f.tf].ad}`)),
-        f.etiket !== "yok" ? el("span", { class: f.etiket === "dogrulanmis" ? "yildiz" : f.etiket === "umut" ? "umut-rozet" : "ai-rozet deneysel" }, ETIKET_AD[f.etiket]) : null),
+    return el("div", { class: `kart firsat ${sat ? "sat" : "al"}${f.oneri ? " oneri-var" : ""}` },
+      el("div", { class: "ust-satir kbas" }, coinIkon(coin, 40),
+        el("div", { class: "kad" }, el("b", { class: "coin-ad" }, coin),
+          el("span", {}, `${VADE[f.vade].ad} vade · ${TF[f.tf].ad} · ${vadeli ? "Spot + Vadeli" : "Spot"}`)),
+        el("span", { class: "yon-rozet " + (sat ? "sat" : "al") }, sat ? "SAT" : "AL")),
+      f.etiket !== "yok" ? el("div", { class: "rozetler" },
+        el("span", { class: f.etiket === "dogrulanmis" ? "yildiz" : f.etiket === "umut" ? "umut-rozet" : "ai-rozet deneysel" }, ETIKET_AD[f.etiket])) : null,
       oneriKutusu(f, riskUsdt),
       el("div", { class: "form-ad" }, f.tip === "hemen" ? (F.AD[f.ad] || f.ad) + (f.teyitli ? " · trend teyitli" : "")
         : `${sat ? "Destek" : "Direnç"} kırılımı bekleniyor (şu an ${fiyatM(f.fiyat)})`),
@@ -317,11 +344,12 @@ export function ekranKur(kok) {
   function ciz() {
     $$("button", vadeler).forEach((b) => b.classList.toggle("secili", b.dataset.v === a.vade));
     yonSec.value = a.yon; tipSec.value = a.tip; pazarSec.value = a.pazar; hacimSec.value = String(a.minHacim);
-    if (!Object.keys(d.veri).length) { icerik.replaceChildren(); return; }
+    if (!Object.keys(d.veri).length) { seritCiz(null); icerik.replaceChildren(); return; }
     const l = listele();
     d.liste = l;
     if (hesapKutu.open) hesapCiz();
     const uygun = l.filter((f) => f.oneri).length;
+    seritCiz(l);
     durum.textContent = `${l.length} fırsat · ${uygun} tanesi uygun (kazanma ≥ %${a.esik} ve geçmişte net kazandırmış) · ${Object.keys(d.veri).length}/4 zaman dilimi tarandı`;
     icerik.replaceChildren(l.length ? el("div", { class: "kartlar" }, l.slice(0, 80).map(kart)) : el("p", { class: "soluk" }, "Bu süzgeçle şu an fırsat yok."));
   }

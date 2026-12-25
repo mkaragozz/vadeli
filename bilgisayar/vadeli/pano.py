@@ -8,6 +8,7 @@ Güvenlik:
 """
 from __future__ import annotations
 
+import re
 import asyncio
 import hmac
 import json
@@ -598,7 +599,17 @@ def uygulama_olustur(tarayici: Tarayici, cfg: A.Ayarlar) -> FastAPI:
             return FileResponse(yol, media_type=tur, headers={"Cache-Control": "no-cache"})
         return sun
 
-    for _ad in ("tema.js", "firsat.js", "hesap.js", "tarama.js", "tarama_baslat.js", "tarama_istatistik.json", "analiz.js", "formasyon.js", "strateji.js",
+    @app.get("/static/lib/coin/{ad}")
+    async def coin_ikon(ad: str):
+        # Coin simgeleri (CC0) telefonla ortak klasörden; yalnız güvenli dosya adları
+        if not re.fullmatch(r"[a-z0-9$]{1,20}\.svg", ad):
+            raise HTTPException(404)
+        yol = MOBIL / "lib" / "coin" / ad
+        if not yol.exists():
+            raise HTTPException(404)
+        return FileResponse(yol, media_type="image/svg+xml", headers={"Cache-Control": "max-age=86400"})
+
+    for _ad in ("tema.js", "firsat.js", "hesap.js", "coin_ikon.js", "tarama.js", "tarama_baslat.js", "tarama_istatistik.json", "analiz.js", "formasyon.js", "strateji.js",
                 "formasyon_istatistik.json", "meta.js", "meta_model.json"):
         app.add_api_route(f"/static/{_ad}", _ortak(_ad), methods=["GET"])
 

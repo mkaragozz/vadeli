@@ -10,7 +10,7 @@
     if (t === "otomatik") kok.removeAttribute("data-tema"); else kok.setAttribute("data-tema", t);
     var koyuMu = t === "koyu" || t === "karma" || (t === "otomatik" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute("content", koyuMu ? "#0b0e11" : "#ffffff");
+    if (m) m.setAttribute("content", koyuMu ? "#0b0e11" : "#fff8f0");
     var d = document.getElementById("temaDugme");
     if (d) { d.textContent = IKON[t]; d.title = "Tema: " + AD[t] + " (değiştirmek için dokun)"; d.setAttribute("aria-label", d.title); }
   }
