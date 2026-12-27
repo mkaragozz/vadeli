@@ -93,10 +93,37 @@ function grafikOlustur() {
 }
 $("#gSembol").addEventListener("change", () => { const s = $("#gSembol").value.trim().toUpperCase(); if (s) location.hash = `#/grafik?sembol=${encodeURIComponent(s)}`; });
 
+// ------------------------------------------------------------------ TradingView penceresi (isteğe bağlı; seçim cihazda saklanır)
+let tvSembol = null;
+function tvCiz(sembol) {
+  $("#tvBag").href = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent("BINANCE:" + sembol + ".P")}`;
+  if (depo.al("grafikTuru", "uygulama") !== "tv" || tvSembol === sembol + document.documentElement.dataset.tema) return;
+  tvSembol = sembol + document.documentElement.dataset.tema;
+  const t = document.documentElement.dataset.tema;
+  const koyu = t === "koyu" || t === "karma" || (!t && matchMedia("(prefers-color-scheme: dark)").matches);
+  const q = new URLSearchParams({ frameElementId: "tvGrafik", symbol: "BINANCE:" + sembol + ".P", interval: "240", hidesidetoolbar: "1",
+    symboledit: "1", saveimage: "0", studies: "[]", theme: koyu ? "dark" : "light", style: "1", timezone: "Europe/Istanbul", locale: "tr",
+    withdateranges: "1", allow_symbol_change: "1" });
+  $("#tvKutu").replaceChildren(el("iframe", { src: "https://s.tradingview.com/widgetembed/?" + q, title: "TradingView grafiği",
+    loading: "lazy", referrerpolicy: "no-referrer", allowfullscreen: true }));
+}
+function grafikTuru(tur) {
+  depo.koy("grafikTuru", tur);
+  document.querySelectorAll(".gt-dugme").forEach((b) => b.classList.toggle("secili", b.dataset.tur === tur));
+  const tv = tur === "tv";
+  $("#grafik").classList.toggle("gizli", tv); $("#grafikBilgi").classList.toggle("gizli", tv);
+  $("#tvKutu").classList.toggle("gizli", !tv); $("#tvNot").classList.toggle("gizli", !tv);
+  tvCiz($("#gSembol").value || "BTCUSDT");
+}
+document.querySelectorAll(".gt-dugme").forEach((b) => b.addEventListener("click", () => grafikTuru(b.dataset.tur)));
+document.addEventListener("tema-degisti", () => tvCiz($("#gSembol").value || "BTCUSDT"));
+grafikTuru(depo.al("grafikTuru", "uygulama"));
+
 async function grafikAc(sembol) {
   sembol = sembol || $("#gSembol").value || "BTCUSDT";
   if (!sembol || !/^[A-Z0-9]{2,30}$/.test(sembol)) return;
   $("#gSembol").value = sembol;
+  tvCiz(sembol);
   let satir;
   try { satir = await satirAl(sembol); }
   catch (e) { $("#grafikBilgi").textContent = "Veri alınamadı: " + e.message; return; }

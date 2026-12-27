@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Borsa Veri Analisti">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://fapi.binance.com https://data-api.binance.vision https://api.binance.com; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src https://s.tradingview.com https://www.tradingview.com; connect-src 'self' https://fapi.binance.com https://data-api.binance.vision https://api.binance.com; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Borsa Veri Analisti</title>
 <link rel="manifest" href="manifest.json">
@@ -62,11 +62,19 @@
       <h3 class="kart-baslik">📈 4 saatlik grafik</h3>
       <div class="filtre"><input id="gSembol" list="sembolListe" placeholder="Sembol (ör. BTCUSDT)" maxlength="20" aria-label="Sembol">
         <datalist id="sembolListe"></datalist></div>
+      <div class="grafik-tur" role="tablist">
+        <button type="button" class="gt-dugme secili" data-tur="uygulama" role="tab">📈 Uygulama grafiği</button>
+        <button type="button" class="gt-dugme" data-tur="tv" role="tab">📊 TradingView</button>
+      </div>
       <div id="grafikBilgi" class="soluk"></div>
       <div id="grafik" class="grafik"></div>
+      <div id="tvKutu" class="grafik tv-kutu gizli"></div>
+      <p id="tvNot" class="not gizli">Grafik TradingView'den gelir (Binance vadeli, 4 saat). Göstergeler TradingView'in kendi araçlarıyla eklenebilir.
+        <a id="tvBag" target="_blank" rel="noopener">TradingView'de tam ekran aç ↗</a></p>
       <details class="ayrinti"><summary>ℹ️ Ayrıntı</summary>
         <p class="not">4 saatlik mumlar · turuncu: EMA200 trend çizgisi · yatay çizgiler: kayıtlı pozisyonlarının girişi, stopu ve likidasyonu.
-        Grafik: TradingView Lightweight Charts™ (Apache 2.0, yerel dosya; veri doğrudan Binance'ten).</p></details>
+        Grafik: TradingView Lightweight Charts™ (Apache 2.0, yerel dosya; veri doğrudan Binance'ten). Vadeli sunucusuna ulaşılamazsa aynı coinin spot fiyatları kullanılır.
+        "TradingView" sekmesi TradingView'in ücretsiz grafik penceresidir; açıldığında TradingView'e bağlanılır.</p></details>
     </div>
     <details class="kart ayrinti" id="analizAc"><summary>📋 Tüm coinlerin formasyon sinyalleri (gelişmiş)</summary>
       <div id="analizKok"></div></details>
