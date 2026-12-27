@@ -4,7 +4,7 @@
  * ne yaptığı, BTC günlük mumlarından (Binance spot) hesaplanır. */
 import { el, spotAl, acilir } from "./tarama.js";
 import { veriAl, once } from "./veri_dosya.js";
-import { korkuEtiket, korkuSonrasi, lsYuzde, oiYorum, vadeliOzet, genelVadeli } from "./piyasa_veri.js";
+import { korkuEtiket, korkuSonrasi, lsYuzde, oiYorum, vadeliOzet, genelVadeli, korkuDagilim, korkuBolge, KORKU_BOLGE } from "./piyasa_veri.js";
 
 const yz = (x, n = 1) => (x == null || !isFinite(x) ? "-" : (x > 0 ? "+" : "") + (x * 100).toFixed(n).replace(".", ",") + "%");
 const oran = (x) => (x == null ? "-" : "%" + Math.round(x * 100));
@@ -13,20 +13,84 @@ export const usd = (x) => { if (x == null || !isFinite(x)) return "-"; const a =
 const sayi = (x, n = 2) => (x == null || !isFinite(x) ? "-" : x.toFixed(n).replace(".", ","));
 
 /** Yarım daire ibreli gösterge (0-100) */
-export function ibre(deger) {
+export function ibre(deger, { mini = false, renk = "currentColor" } = {}) {
   const NS = "http://www.w3.org/2000/svg";
   const s = (ad, oz) => { const e = document.createElementNS(NS, ad); for (const [k, v] of Object.entries(oz)) e.setAttribute(k, v); return e; };
-  const svg = s("svg", { viewBox: "0 0 200 115", class: "ibre", role: "img", "aria-label": `Korku ve açgözlülük endeksi ${deger}` });
+  const svg = s("svg", { viewBox: "0 0 200 115", class: mini ? "ibre ibre-mini" : "ibre", role: "img", "aria-label": `Korku ve açgözlülük endeksi ${deger}` });
   const RENK = ["#e5484d", "#f0883e", "#c9b458", "#7cc47f", "#30a46c"];
   const yay = (a0, a1, r) => { const p = (a) => [100 + r * Math.cos(Math.PI * (1 - a)), 100 - r * Math.sin(Math.PI * (1 - a))];
     const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}`; };
   [[0, .25], [.25, .45], [.45, .55], [.55, .75], [.75, 1]].forEach(([a, b], i) => svg.appendChild(s("path", { d: yay(a + .005, b - .005, 80), stroke: RENK[i], "stroke-width": 16, fill: "none" })));
   const a = Math.PI * (1 - Math.max(0, Math.min(100, deger)) / 100);
-  svg.appendChild(s("line", { x1: 100, y1: 100, x2: 100 + 62 * Math.cos(a), y2: 100 - 62 * Math.sin(a), stroke: "currentColor", "stroke-width": 4, "stroke-linecap": "round" }));
-  svg.appendChild(s("circle", { cx: 100, cy: 100, r: 6, fill: "currentColor" }));
+  svg.appendChild(s("line", { x1: 100, y1: 100, x2: 100 + 62 * Math.cos(a), y2: 100 - 62 * Math.sin(a), stroke: renk, "stroke-width": mini ? 7 : 4, "stroke-linecap": "round" }));
+  svg.appendChild(s("circle", { cx: 100, cy: 100, r: mini ? 9 : 6, fill: renk }));
+  if (mini) return svg;
   const t = s("text", { x: 100, y: 88, "text-anchor": "middle", "font-size": 26, "font-weight": 700, fill: "currentColor" }); t.textContent = deger;
   svg.appendChild(t);
   return svg;
+}
+
+/** Bitcoin günlük kapanışları: 3 sayfa (≈8 yıl, endeks geçmişinin tamamı), her sayfa için 2 deneme. */
+async function btcGunluk() {
+  let hepsi = [], bitis = null;
+  for (let sayfa = 0; sayfa < 3; sayfa++) {
+    let m = null;
+    for (let d = 0; d < 2 && !m; d++) {
+      try { m = await spotAl(`/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=1000${bitis ? `&endTime=${bitis}` : ""}`); }
+      catch (e) { if (d === 1) { if (hepsi.length) return hepsi; throw e; } await new Promise((r) => setTimeout(r, 1500)); }
+    }
+    if (!m?.length) break;
+    hepsi = [...m, ...hepsi];
+    bitis = m[0][0] - 1;
+    if (m.length < 1000) break;
+  }
+  return hepsi;
+}
+
+const tarihTR = (gun, uzun = false) => new Date(gun * 864e5).toLocaleDateString("tr-TR", uzun ? { day: "2-digit", month: "2-digit", year: "numeric", weekday: "short" } : { day: "numeric", month: "long", year: "numeric" });
+
+/** 📅 Geçmiş veriler: Gün gün · Son 1 yıl · Tüm zamanlar (kapalı başlar, dokununca açılır) */
+function korkuGecmisi(gecmis) {
+  if (!gecmis?.length) return null;
+  const sira = [...gecmis].sort((a, b) => b[0] - a[0]);          // yeniden eskiye
+  const ic = el("div", { class: "kg-ic" });
+  let sekme = "gun", goster = 10;
+  const sek = (k, ad) => el("button", { type: "button", "data-k": k, onclick: () => { sekme = k; ciz(); } }, ad);
+  const sekmeler = el("div", { class: "bolumler kg-sekme" }, sek("gun", "Gün gün"), sek("yil", "Son 1 yıl"), sek("tum", "Tüm zamanlar"));
+  const cip = (v) => { const b = KORKU_BOLGE[korkuBolge(v)]; return el("span", { class: "kg-cip", style: `--r:${b.renk}` }, `${v} · ${b.ad}`); };
+  function gunGun() {
+    const son90 = sira.slice(0, 90).reverse();
+    const serit = el("div", { class: "kg-serit", title: "Son 90 gün (soldan sağa: eskiden bugüne)" },
+      ...son90.map(([g, v]) => el("i", { style: `background:${KORKU_BOLGE[korkuBolge(v)].renk};height:${8 + v * 0.32}px`, title: `${tarihTR(g)}: ${v}` })));
+    const satirlar = sira.slice(0, goster).map(([g, v], i) => {
+      const onceki = sira[i + 1]?.[1], fark = onceki == null ? null : v - onceki;
+      return el("div", { class: "kg-satir" }, el("span", { class: "kg-tarih" }, i === 0 ? "Bugün" : i === 1 ? "Dün" : tarihTR(g, true)), cip(v),
+        el("span", { class: "kg-fark " + (fark > 0 ? "pozitif" : fark < 0 ? "negatif" : "soluk") }, fark == null ? "" : fark > 0 ? `▲ ${fark}` : fark < 0 ? `▼ ${-fark}` : "="));
+    });
+    return [el("small", { class: "soluk" }, "Son 90 gün (soldan sağa eskiden bugüne; yükseklik = endeks değeri)"), serit, ...satirlar,
+      goster < sira.length ? el("button", { type: "button", class: "kucuk ikincil kg-daha", onclick: () => { goster += 30; ciz(); } }, `Daha eski günler (${sira.length - goster} gün daha)`) : null];
+  }
+  function dagilim(sonGun) {
+    const d = korkuDagilim(gecmis, sonGun);
+    if (!d) return [el("p", { class: "soluk" }, "Veri yok.")];
+    const enCok = Math.max(...d.bolgeler.map((b) => b.gun));
+    return [el("small", { class: "soluk" }, `${tarihTR(d.bas)} – ${tarihTR(d.bit)} · ${d.toplam.toLocaleString("tr-TR")} gün`),
+      ...[...d.bolgeler].reverse().map((b) => el("div", { class: "kg-bolge" + (b.gun === enCok ? " en-cok" : "") },
+        ibre((b.alt + b.ust) / 2, { mini: true, renk: b.renk }),
+        el("div", { class: "kg-bolge-ic" },
+          el("div", { class: "kg-bolge-ust" }, el("b", { style: `color:${b.renk}` }, b.ad), el("span", {}, `${b.gun.toLocaleString("tr-TR")} gün · %${b.gun && b.oran < 0.01 ? (b.oran * 100).toFixed(1).replace(".", ",") : Math.round(b.oran * 100)}`)),
+          el("div", { class: "kg-cubuk" }, el("i", { style: `width:${Math.max(1, b.oran * 100)}%;background:${b.renk}` }))))),
+      el("div", { class: "kg-ozet" },
+        el("div", {}, el("span", {}, "Ortalama"), el("b", {}, Math.round(d.ort)), el("small", {}, korkuEtiket(Math.round(d.ort)).ad)),
+        el("div", {}, el("span", {}, "En düşük"), el("b", { class: "negatif" }, d.min[1]), el("small", {}, tarihTR(d.min[0]))),
+        el("div", {}, el("span", {}, "En yüksek"), el("b", { class: "pozitif" }, d.max[1]), el("small", {}, tarihTR(d.max[0]))))];
+  }
+  function ciz() {
+    sekmeler.querySelectorAll("button").forEach((b) => b.classList.toggle("secili", b.dataset.k === sekme));
+    ic.replaceChildren(...(sekme === "gun" ? gunGun() : dagilim(sekme === "yil" ? 365 : null)));
+  }
+  ciz();
+  return el("details", { class: "kg" }, el("summary", {}, "📅 Geçmiş veriler"), sekmeler, ic);
 }
 
 const ARALIK = [[0, 24], [25, 44], [45, 55], [56, 74], [75, 100]];
@@ -50,18 +114,19 @@ export function nabizKur(kok) {
           el("div", {}, el("b", { class: "korku-ad " + e.sinif }, e.ad),
             el("small", { class: "soluk" }, `dün ${f.dun ?? "-"} · 1 hafta önce ${f.hafta ?? "-"}`))),
         gecmisYer,
+        korkuGecmisi(f.gecmis),
         el("details", { class: "ayrinti" }, el("summary", {}, "ℹ️ Bu nedir?"),
           el("p", { class: "not" }, "0 = aşırı korku, 100 = aşırı açgözlülük. Fiyat oynaklığı, hacim, sosyal medya ve Bitcoin hakimiyetinden hesaplanır (alternative.me, günde 1 kez). ",
             "Aşırı korku çoğu zaman dibe yakın, aşırı açgözlülük tepeye yakın dönemlerde görülür; ama tek başına al-sat sinyali değildir."))));
       // Geçmiş: endeks bu aralıktayken 30 gün sonra BTC
-      spotAl("/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=1000").then((m) => {
+      btcGunluk().then((m) => {
         const t = m.map((x) => x[0]), c = m.map((x) => +x[4]);
         const [alt, ust] = ARALIK.find(([a, b]) => f.deger >= a && f.deger <= b);
         const r = korkuSonrasi(f.gecmis, t, c, alt, ust, 30);
         gecmisYer.textContent = r.n >= 10
-          ? `📜 Son ${Math.round(f.gecmis.length)} günde endeks ${alt}-${ust} arasındayken (${r.n} gün) Bitcoin 30 gün sonra ${oran(r.p)} oranında daha yüksekteydi (ortanca ${yz(r.medyan)}).`
+          ? `📜 Geçmişte endeks ${alt}-${ust} arasındayken (${r.n.toLocaleString("tr-TR")} gün) Bitcoin 30 gün sonra ${oran(r.p)} oranında daha yüksekteydi (ortanca ${yz(r.medyan)}).`
           : "📜 Bu seviye için geçmişte yeterli gün yok.";
-      }).catch(() => { gecmisYer.textContent = ""; });
+      }).catch(() => { gecmisYer.textContent = "📜 Geçmiş karşılaştırma şu an hesaplanamadı (Binance'ten Bitcoin fiyatı alınamadı). Sayfayı yenileyince tekrar denenir."; });
     }
     // 2) Bitcoin ve genel piyasa vadeli verileri (sayılar + sade yorum + kısa özet)
     const hl = v.hyperliquid?.BTC, ar = v.binance_arsiv?.coin?.BTC, gun = v.binance_arsiv?.gun;

@@ -3,7 +3,7 @@
 Telefonun internet sağlayıcısı vadeli borsalarını (Binance vadeli, OKX, Bybit) engellediği için bu veriler GitHub'da toplanır,
 telefon hazır dosyayı (vadeli.json) okur. Hiçbir sayı tahmin edilmez; her alanın kaynağı ve zamanı dosyada yazar.
 
-  • Korku ve Açgözlülük Endeksi ...... alternative.me (günlük, son 400 gün)
+  • Korku ve Açgözlülük Endeksi ...... alternative.me (günlük, 2018'den bugüne tüm geçmiş)
   • Fonlama oranı + açık pozisyon .... Hyperliquid (büyük vadeli borsası; canlı, 30 dakikada bir)
   • Long/short oranı + açık pozisyon .. Binance'in herkese açık arşivi data.binance.vision (günlük dosya, 1 gün gecikmeli)
   • Vadeli coin listesi .............. aynı arşiv: dün dosyası yayınlanan USDT-M sözleşmeleri (kapanmışlar elenir)
@@ -24,7 +24,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 UA = "Mozilla/5.0 (compatible; BorsaVeriAnalisti-nabiz/1.0; +https://github.com/mkaragozz/vadeli)"
-FNG = "https://api.alternative.me/fng/?limit=400&format=json"
+FNG = "https://api.alternative.me/fng/?limit=0&format=json"   # limit=0: tüm geçmiş (Şubat 2018'den beri)
 HL = "https://api.hyperliquid.xyz/info"
 SPOT_TICKER = ["https://data-api.binance.vision/api/v3/ticker/24hr", "https://api.binance.com/api/v3/ticker/24hr"]
 ARSIV = "https://data.binance.vision/data/futures/um/daily/metrics/{s}/{s}-metrics-{g}.zip"

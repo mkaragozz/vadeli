@@ -203,3 +203,24 @@ export function genelVadeli(v) {
     fonlama_pozitif: hl.length ? hl.filter((x) => x.fonlama8s > 0).length / hl.length : null,
   };
 }
+
+// ------------------------------------------------------------------ korku endeksi geçmişi
+export const KORKU_BOLGE = [
+  { ad: "Aşırı korku", alt: 0, ust: 24, renk: "#e5484d" }, { ad: "Korku", alt: 25, ust: 44, renk: "#f0883e" },
+  { ad: "Nötr", alt: 45, ust: 55, renk: "#c9b458" }, { ad: "Açgözlülük", alt: 56, ust: 74, renk: "#7cc47f" },
+  { ad: "Aşırı açgözlülük", alt: 75, ust: 100, renk: "#30a46c" }];
+export const korkuBolge = (v) => KORKU_BOLGE.findIndex((b) => v >= b.alt && v <= b.ust);
+
+/** gecmis: [[gün (1970'ten beri), değer], ...]. sonGun verilirse yalnız son o kadar gün. Döner: bölge başına gün sayısı ve oran, ortalama, en düşük/yüksek. */
+export function korkuDagilim(gecmis, sonGun = null) {
+  if (!gecmis?.length) return null;
+  const sira = [...gecmis].sort((a, b) => a[0] - b[0]);
+  const bitis = sira[sira.length - 1][0];
+  const l = sonGun ? sira.filter(([g]) => g > bitis - sonGun) : sira;
+  if (!l.length) return null;
+  const sayac = KORKU_BOLGE.map(() => 0);
+  let top = 0, min = l[0], max = l[0];
+  for (const x of l) { sayac[korkuBolge(x[1])]++; top += x[1]; if (x[1] < min[1]) min = x; if (x[1] > max[1]) max = x; }
+  return { toplam: l.length, bas: l[0][0], bit: bitis, ort: top / l.length, min, max,
+    bolgeler: KORKU_BOLGE.map((b, i) => ({ ...b, gun: sayac[i], oran: sayac[i] / l.length })) };
+}
