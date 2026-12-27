@@ -1,0 +1,1309 @@
+{
+ "olusturma": "2026-12-27",
+ "kural": "DENEYLER.md §12",
+ "hucreler": {
+  "1d|short|1:1": {
+   "yontemler": {
+    "Y0": {
+     "ad": "Rastgele (taban)",
+     "n_test": 19113,
+     "isabet_test": 0.5405744781039084,
+     "ort_r_test": 0.055431181569453994,
+     "ort_r_2025": 0.09043279222179149,
+     "ort_r_2026": -0.005013888388584671,
+     "n_egitim": 51913,
+     "isabet_egitim": 0.4590757613699844,
+     "ort_r_egitim": -0.21601322001770565,
+     "t_taban": null,
+     "gecti": false
+    },
+    "Y1": {
+     "ad": "Mevcut yöntem",
+     "n_test": 5179,
+     "isabet_test": 0.5597605715389071,
+     "ort_r_test": 0.09654877051475973,
+     "ort_r_2025": 0.09967738236791374,
+     "ort_r_2026": 0.08914906476720899,
+     "n_egitim": 9922,
+     "isabet_egitim": 0.5388026607538803,
+     "ort_r_egitim": 0.05602072806261326,
+     "t_taban": 0.6392049149323383,
+     "kosullar": [
+      true,
+      false,
+      false,
+      1.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y2": {
+     "ad": "Teyitli mum/grafik formasyonları",
+     "n_test": 5234,
+     "isabet_test": 0.568972105464272,
+     "ort_r_test": 0.1148239056996046,
+     "ort_r_2025": 0.12802105666402705,
+     "ort_r_2026": 0.08569637029896139,
+     "n_egitim": 7843,
+     "isabet_egitim": 0.4695907178375622,
+     "ort_r_egitim": -0.08658199980908685,
+     "t_taban": 1.0128345945326573,
+     "kosullar": [
+      true,
+      false,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y3": {
+     "ad": "Ayna (benzer grafik)",
+     "n_test": 9685,
+     "isabet_test": 0.5647909137842023,
+     "ort_r_test": 0.10298386962213082,
+     "ort_r_2025": 0.14897545046936594,
+     "ort_r_2026": 0.002837504109302982,
+     "n_egitim": 24851,
+     "isabet_egitim": 0.46613818357410164,
+     "ort_r_egitim": -0.11072948723612662,
+     "t_taban": 0.4698705762221619,
+     "kosullar": [
+      true,
+      false,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y4": {
+     "ad": "Kaos (Hurst + entropi)",
+     "n_test": 2402,
+     "isabet_test": 0.551623646960866,
+     "ort_r_test": 0.08120981991581568,
+     "ort_r_2025": 0.15719248651711712,
+     "ort_r_2026": -0.02477198524392581,
+     "n_egitim": 5899,
+     "isabet_egitim": 0.4497372436006103,
+     "ort_r_egitim": -0.12174697340908891,
+     "t_taban": 2.194405010952004,
+     "kosullar": [
+      true,
+      true,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y5": {
+     "ad": "Korku endeksi",
+     "n_test": 314,
+     "isabet_test": 0.9171974522292994,
+     "ort_r_test": 0.8154302756856555,
+     "ort_r_2025": 0.8154302756856555,
+     "ort_r_2026": null,
+     "n_egitim": 8110,
+     "isabet_egitim": 0.4545006165228113,
+     "ort_r_egitim": -0.1153565930369309,
+     "t_taban": NaN,
+     "kosullar": [
+      true,
+      false,
+      1.0,
+      false,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y6": {
+     "ad": "Hacim patlaması",
+     "n_test": 1727,
+     "isabet_test": 0.5512449334105385,
+     "ort_r_test": 0.08254177607080236,
+     "ort_r_2025": 0.08098070469138627,
+     "ort_r_2026": 0.08513474209084947,
+     "n_egitim": 4001,
+     "isabet_egitim": 0.45638590352411895,
+     "ort_r_egitim": -0.1087287141292825,
+     "t_taban": 1.66769168861637,
+     "kosullar": [
+      true,
+      false,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y7": {
+     "ad": "Eski kırılım stratejisi",
+     "n_test": 2409,
+     "isabet_test": 0.5122457451224575,
+     "ort_r_test": -0.00013865771544846033,
+     "ort_r_2025": -0.14553537123030355,
+     "ort_r_2026": 0.1410936654777864,
+     "n_egitim": 4107,
+     "isabet_egitim": 0.4767470172875578,
+     "ort_r_egitim": -0.06593787991124651,
+     "t_taban": 0.6749200228296941,
+     "kosullar": [
+      true,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    }
+   },
+   "kazanan": null
+  },
+  "1d|short|1:2": {
+   "yontemler": {
+    "Y0": {
+     "ad": "Rastgele (taban)",
+     "n_test": 9867,
+     "isabet_test": 0.35542718151413805,
+     "ort_r_test": 0.039806954404142454,
+     "ort_r_2025": 0.08862752683768095,
+     "ort_r_2026": -0.03843989289371559,
+     "n_egitim": 29563,
+     "isabet_egitim": 0.27240131245137506,
+     "ort_r_egitim": -0.4034211972475885,
+     "t_taban": null,
+     "gecti": false
+    },
+    "Y1": {
+     "ad": "Mevcut yöntem",
+     "n_test": 3105,
+     "isabet_test": 0.3333333333333333,
+     "ort_r_test": -0.022402310700407553,
+     "ort_r_2025": -0.07233000805227398,
+     "ort_r_2026": 0.0837883205253144,
+     "n_egitim": 6763,
+     "isabet_egitim": 0.32441224308738725,
+     "ort_r_egitim": -0.0488197054697799,
+     "t_taban": -0.6498474302042753,
+     "kosullar": [
+      true,
+      0.0,
+      false,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y2": {
+     "ad": "Teyitli mum/grafik formasyonları",
+     "n_test": 3115,
+     "isabet_test": 0.37849117174959873,
+     "ort_r_test": 0.11160939719026637,
+     "ort_r_2025": 0.15573654457505973,
+     "ort_r_2026": 0.010434151230840648,
+     "n_egitim": 5214,
+     "isabet_egitim": 0.2803989259685462,
+     "ort_r_egitim": -0.1843985732104185,
+     "t_taban": -1.0916462731905585,
+     "kosullar": [
+      true,
+      false,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y3": {
+     "ad": "Ayna (benzer grafik)",
+     "n_test": 5656,
+     "isabet_test": 0.36757425742574257,
+     "ort_r_test": 0.07621216946291452,
+     "ort_r_2025": 0.1493096635786842,
+     "ort_r_2026": -0.0597092579171668,
+     "n_egitim": 16453,
+     "isabet_egitim": 0.2830486841305537,
+     "ort_r_egitim": -0.20721309242730965,
+     "t_taban": -1.4802479148219923,
+     "kosullar": [
+      true,
+      false,
+      1.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y4": {
+     "ad": "Kaos (Hurst + entropi)",
+     "n_test": 1289,
+     "isabet_test": 0.3227307990690458,
+     "ort_r_test": -0.055021836912379635,
+     "ort_r_2025": 0.05012380544105089,
+     "ort_r_2026": -0.1880708043894798,
+     "n_egitim": 3830,
+     "isabet_egitim": 0.26475195822454306,
+     "ort_r_egitim": -0.22728256534876823,
+     "t_taban": 0.27272290373589453,
+     "kosullar": [
+      true,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y5": {
+     "ad": "Korku endeksi",
+     "n_test": 263,
+     "isabet_test": 0.8859315589353612,
+     "ort_r_test": 1.6388460754207763,
+     "ort_r_2025": 1.6388460754207763,
+     "ort_r_2026": null,
+     "n_egitim": 5702,
+     "isabet_egitim": 0.26569624693090144,
+     "ort_r_egitim": -0.22902875478395385,
+     "t_taban": NaN,
+     "kosullar": [
+      true,
+      false,
+      1.0,
+      false,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y6": {
+     "ad": "Hacim patlaması",
+     "n_test": 1403,
+     "isabet_test": 0.34568781183178904,
+     "ort_r_test": 0.016051979030788997,
+     "ort_r_2025": 0.052688616758497266,
+     "ort_r_2026": -0.04521843606431165,
+     "n_egitim": 3480,
+     "isabet_egitim": 0.253448275862069,
+     "ort_r_egitim": -0.4052847624899261,
+     "t_taban": 0.0005653408907211574,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      0.0,
+      0.0
+     ],
+     "gecti": false
+    },
+    "Y7": {
+     "ad": "Eski kırılım stratejisi",
+     "n_test": 1560,
+     "isabet_test": 0.2833333333333333,
+     "ort_r_test": -0.17175786031350082,
+     "ort_r_2025": -0.5600220204473643,
+     "ort_r_2026": 0.20185482207946212,
+     "n_egitim": 2972,
+     "isabet_egitim": 0.2294751009421265,
+     "ort_r_egitim": -0.3313750830241273,
+     "t_taban": 0.15018069838402026,
+     "kosullar": [
+      true,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    }
+   },
+   "kazanan": null
+  },
+  "1d|long|1:1": {
+   "yontemler": {
+    "Y0": {
+     "ad": "Rastgele (taban)",
+     "n_test": 19113,
+     "isabet_test": 0.44948464395960863,
+     "ort_r_test": -0.12674848671914538,
+     "ort_r_2025": -0.14965312978746165,
+     "ort_r_2026": -0.08719394260459265,
+     "n_egitim": 51913,
+     "isabet_egitim": 0.5312156877853331,
+     "ort_r_egitim": 0.038242074230188994,
+     "t_taban": null,
+     "gecti": false
+    },
+    "Y1": {
+     "ad": "Mevcut yöntem",
+     "n_test": 6208,
+     "isabet_test": 0.42831829896907214,
+     "ort_r_test": -0.1699485730710962,
+     "ort_r_2025": -0.22508822555081268,
+     "ort_r_2026": -0.018879211939921325,
+     "n_egitim": 12404,
+     "isabet_egitim": 0.5574814575943244,
+     "ort_r_egitim": 0.09073801304079984,
+     "t_taban": -1.055337266807762,
+     "kosullar": [
+      true,
+      0.0,
+      false,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y2": {
+     "ad": "Teyitli mum/grafik formasyonları",
+     "n_test": 469,
+     "isabet_test": 0.4157782515991471,
+     "ort_r_test": -0.20075216352347824,
+     "ort_r_2025": -0.2504766699348018,
+     "ort_r_2026": 0.03392325088118264,
+     "n_egitim": 3945,
+     "isabet_egitim": 0.5031685678073511,
+     "ort_r_egitim": -0.016489116154260023,
+     "t_taban": 1.7017723679273935,
+     "kosullar": [
+      true,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "gecti": false
+    },
+    "Y3": {
+     "ad": "Ayna (benzer grafik)",
+     "n_test": 14369,
+     "isabet_test": 0.44651680701510194,
+     "ort_r_test": -0.13240834486312425,
+     "ort_r_2025": -0.15969203513106028,
+     "ort_r_2026": -0.08049216736136881,
+     "n_egitim": 38105,
+     "isabet_egitim": 0.5344705419236321,
+     "ort_r_egitim": 0.04476660691375752,
+     "t_taban": -0.7307572836435915,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y4": {
+     "ad": "Kaos (Hurst + entropi)",
+     "n_test": 2412,
+     "isabet_test": 0.44776119402985076,
+     "ort_r_test": -0.13163299006275242,
+     "ort_r_2025": -0.21935105791929527,
+     "ort_r_2026": -0.04900002758919759,
+     "n_egitim": 9181,
+     "isabet_egitim": 0.5125803289402026,
+     "ort_r_egitim": 0.0007541998250206033,
+     "t_taban": -0.8427277655729359,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      0.0,
+      0.0
+     ],
+     "gecti": false
+    },
+    "Y5": {
+     "ad": "Korku endeksi",
+     "n_test": 5003,
+     "isabet_test": 0.41854887067759344,
+     "ort_r_test": -0.1839385391303146,
+     "ort_r_2025": -0.1975684517793528,
+     "ort_r_2026": -0.17347288535421568,
+     "n_egitim": 6571,
+     "isabet_egitim": 0.5110333282605387,
+     "ort_r_egitim": 0.004362199107481388,
+     "t_taban": 0.30589253512288417,
+     "kosullar": [
+      true,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "gecti": false
+    },
+    "Y6": {
+     "ad": "Hacim patlaması",
+     "n_test": 4188,
+     "isabet_test": 0.44340974212034384,
+     "ort_r_test": -0.13727262900995202,
+     "ort_r_2025": -0.15612160550224355,
+     "ort_r_2026": -0.11116744061060523,
+     "n_egitim": 11867,
+     "isabet_egitim": 0.5078789921631415,
+     "ort_r_egitim": -0.009521336134235317,
+     "t_taban": -1.050156904769439,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      0.0,
+      0.0
+     ],
+     "gecti": false
+    },
+    "Y7": {
+     "ad": "Eski kırılım stratejisi",
+     "n_test": 769,
+     "isabet_test": 0.4343302990897269,
+     "ort_r_test": -0.16957075075978933,
+     "ort_r_2025": -0.21314471493304882,
+     "ort_r_2026": -0.06013842064429752,
+     "n_egitim": 6261,
+     "isabet_egitim": 0.5142948410796997,
+     "ort_r_egitim": 0.001063919179855115,
+     "t_taban": -0.4286220627947307,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      0.0,
+      0.0
+     ],
+     "gecti": false
+    }
+   },
+   "kazanan": null
+  },
+  "1d|long|1:2": {
+   "yontemler": {
+    "Y0": {
+     "ad": "Rastgele (taban)",
+     "n_test": 11364,
+     "isabet_test": 0.27956705385427666,
+     "ort_r_test": -0.1856927110242073,
+     "ort_r_2025": -0.222907626187669,
+     "ort_r_2026": -0.12288153916837426,
+     "n_egitim": 29529,
+     "isabet_egitim": 0.3642520911646178,
+     "ort_r_egitim": 0.0686166451864529,
+     "t_taban": null,
+     "gecti": false
+    },
+    "Y1": {
+     "ad": "Mevcut yöntem",
+     "n_test": 5620,
+     "isabet_test": 0.26281138790035585,
+     "ort_r_test": -0.23646880888212957,
+     "ort_r_2025": -0.3361877029592935,
+     "ort_r_2026": 0.05407704962682179,
+     "n_egitim": 10648,
+     "isabet_egitim": 0.38345229151014276,
+     "ort_r_egitim": 0.1260118157957356,
+     "t_taban": -0.17699041969068643,
+     "kosullar": [
+      true,
+      0.0,
+      false,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y2": {
+     "ad": "Teyitli mum/grafik formasyonları",
+     "n_test": 345,
+     "isabet_test": 0.26956521739130435,
+     "ort_r_test": -0.2236172887200597,
+     "ort_r_2025": -0.31087660180775256,
+     "ort_r_2026": 0.1452516256960964,
+     "n_egitim": 3010,
+     "isabet_egitim": 0.34485049833887044,
+     "ort_r_egitim": 0.011900493199362129,
+     "t_taban": 1.3798715579282752,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      0.0,
+      0.0
+     ],
+     "gecti": false
+    },
+    "Y3": {
+     "ad": "Ayna (benzer grafik)",
+     "n_test": 9122,
+     "isabet_test": 0.2785573339180004,
+     "ort_r_test": -0.18862982260821232,
+     "ort_r_2025": -0.23829989461655715,
+     "ort_r_2026": -0.09450732182692795,
+     "n_egitim": 23241,
+     "isabet_egitim": 0.37136956241125596,
+     "ort_r_egitim": 0.09033900595459257,
+     "t_taban": -1.4116925049520328,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y4": {
+     "ad": "Kaos (Hurst + entropi)",
+     "n_test": 1726,
+     "isabet_test": 0.28968713789107764,
+     "ort_r_test": -0.15754579826751783,
+     "ort_r_2025": -0.2929616731782795,
+     "ort_r_2026": -0.02766337568001086,
+     "n_egitim": 6177,
+     "isabet_egitim": 0.3530840213695969,
+     "ort_r_egitim": 0.03435386739305468,
+     "t_taban": 0.17400772091041794,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      0.0,
+      0.0
+     ],
+     "gecti": false
+    },
+    "Y5": {
+     "ad": "Korku endeksi",
+     "n_test": 3619,
+     "isabet_test": 0.23929262227134568,
+     "ort_r_test": -0.30248603708292066,
+     "ort_r_2025": -0.3169041232707275,
+     "ort_r_2026": -0.28793185568956553,
+     "n_egitim": 4483,
+     "isabet_egitim": 0.3330359134508142,
+     "ort_r_egitim": -0.018962990546635215,
+     "t_taban": 0.16943863771579457,
+     "kosullar": [
+      true,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "gecti": false
+    },
+    "Y6": {
+     "ad": "Hacim patlaması",
+     "n_test": 3584,
+     "isabet_test": 0.28292410714285715,
+     "ort_r_test": -0.1754422631160453,
+     "ort_r_2025": -0.22736146498771487,
+     "ort_r_2026": -0.10289429474820734,
+     "n_egitim": 9873,
+     "isabet_egitim": 0.354907323002127,
+     "ort_r_egitim": 0.039094806090458865,
+     "t_taban": -1.316429908497728,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      0.0,
+      0.0
+     ],
+     "gecti": false
+    },
+    "Y7": {
+     "ad": "Eski kırılım stratejisi",
+     "n_test": 702,
+     "isabet_test": 0.2606837606837607,
+     "ort_r_test": -0.25652407363885293,
+     "ort_r_2025": -0.29877170328560754,
+     "ort_r_2026": -0.14898465271984124,
+     "n_egitim": 5435,
+     "isabet_egitim": 0.37092916283348665,
+     "ort_r_egitim": 0.0854712665298947,
+     "t_taban": -0.785693141009005,
+     "kosullar": [
+      true,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    }
+   },
+   "kazanan": null
+  },
+  "4h|short|1:1": {
+   "yontemler": {
+    "Y0": {
+     "ad": "Rastgele (taban)",
+     "n_test": 148384,
+     "isabet_test": 0.5153385809790813,
+     "ort_r_test": -0.04285807599489016,
+     "ort_r_2025": -0.017599576112322764,
+     "ort_r_2026": -0.094313945822796,
+     "n_egitim": 342750,
+     "isabet_egitim": 0.48256163384390954,
+     "ort_r_egitim": -0.11648065763422225,
+     "t_taban": null,
+     "gecti": false
+    },
+    "Y1": {
+     "ad": "Mevcut yöntem",
+     "n_test": 14863,
+     "isabet_test": 0.561999596312992,
+     "ort_r_test": 0.04469432856144055,
+     "ort_r_2025": 0.09865642454063052,
+     "ort_r_2026": -0.07062146328940333,
+     "n_egitim": 30482,
+     "isabet_egitim": 0.5390722393543731,
+     "ort_r_egitim": 0.013000181799940159,
+     "t_taban": -5.454610961265915,
+     "kosullar": [
+      true,
+      false,
+      false,
+      1.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y2": {
+     "ad": "Teyitli mum/grafik formasyonları",
+     "n_test": 35671,
+     "isabet_test": 0.5298982366628353,
+     "ort_r_test": -0.011871137079627966,
+     "ort_r_2025": -0.005002669242991797,
+     "ort_r_2026": -0.02932079492047555,
+     "n_egitim": 58080,
+     "isabet_egitim": 0.4878271349862259,
+     "ort_r_egitim": -0.09242341656679202,
+     "t_taban": -2.560334573835608,
+     "kosullar": [
+      true,
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y3": {
+     "ad": "Ayna (benzer grafik)",
+     "n_test": 91945,
+     "isabet_test": 0.5178965686007939,
+     "ort_r_test": -0.03930708445338773,
+     "ort_r_2025": -0.012577070715249558,
+     "ort_r_2026": -0.09481810649202356,
+     "n_egitim": 204847,
+     "isabet_egitim": 0.48505958105317626,
+     "ort_r_egitim": -0.12045459532751321,
+     "t_taban": -0.11217991820420371,
+     "kosullar": [
+      true,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "gecti": false
+    },
+    "Y4": {
+     "ad": "Kaos (Hurst + entropi)",
+     "n_test": 28950,
+     "isabet_test": 0.5020379965457685,
+     "ort_r_test": -0.06140627531391947,
+     "ort_r_2025": -0.06125909468369468,
+     "ort_r_2026": -0.061762685186591205,
+     "n_egitim": 46979,
+     "isabet_egitim": 0.4909640477660231,
+     "ort_r_egitim": -0.07769175197598079,
+     "t_taban": -2.1212450203923043,
+     "kosullar": [
+      true,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y5": {
+     "ad": "Korku endeksi",
+     "n_test": 401,
+     "isabet_test": 0.8354114713216958,
+     "ort_r_test": 0.6267176820276847,
+     "ort_r_2025": 0.6267176820276847,
+     "ort_r_2026": null,
+     "n_egitim": 31971,
+     "isabet_egitim": 0.47045760220199556,
+     "ort_r_egitim": -0.1055954105150148,
+     "t_taban": NaN,
+     "kosullar": [
+      true,
+      false,
+      1.0,
+      false,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y6": {
+     "ad": "Hacim patlaması",
+     "n_test": 16487,
+     "isabet_test": 0.5104021350154667,
+     "ort_r_test": -0.047147303619422556,
+     "ort_r_2025": -0.041125859600523236,
+     "ort_r_2026": -0.05938846952318568,
+     "n_egitim": 33817,
+     "isabet_egitim": 0.5022621758287252,
+     "ort_r_egitim": -0.05336378720901933,
+     "t_taban": -0.6250191226465711,
+     "kosullar": [
+      true,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y7": {
+     "ad": "Eski kırılım stratejisi",
+     "n_test": 18754,
+     "isabet_test": 0.5234083395542284,
+     "ort_r_test": -0.017078185235832263,
+     "ort_r_2025": -0.0013569352480056747,
+     "ort_r_2026": -0.05385628038185536,
+     "n_egitim": 38472,
+     "isabet_egitim": 0.5137762528592222,
+     "ort_r_egitim": -0.0324920189922565,
+     "t_taban": -6.595868144484984,
+     "kosullar": [
+      true,
+      0.0,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "gecti": false
+    }
+   },
+   "kazanan": null
+  },
+  "4h|short|1:2": {
+   "yontemler": {
+    "Y0": {
+     "ad": "Rastgele (taban)",
+     "n_test": 78262,
+     "isabet_test": 0.34807441670286987,
+     "ort_r_test": -0.029865386250766877,
+     "ort_r_2025": 0.014370326289539246,
+     "ort_r_2026": -0.12003877938384812,
+     "n_egitim": 184622,
+     "isabet_egitim": 0.3001375784034405,
+     "ort_r_egitim": -0.1996860221431819,
+     "t_taban": null,
+     "gecti": false
+    },
+    "Y1": {
+     "ad": "Mevcut yöntem",
+     "n_test": 12873,
+     "isabet_test": 0.3905072632641964,
+     "ort_r_test": 0.09313545439001594,
+     "ort_r_2025": 0.15916145704240933,
+     "ort_r_2026": -0.047841156728720864,
+     "n_egitim": 26457,
+     "isabet_egitim": 0.3597913595645765,
+     "ort_r_egitim": 0.014115974009600421,
+     "t_taban": -5.1660084079888415,
+     "kosullar": [
+      true,
+      false,
+      false,
+      1.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y2": {
+     "ad": "Teyitli mum/grafik formasyonları",
+     "n_test": 22858,
+     "isabet_test": 0.3585178055822907,
+     "ort_r_test": 0.003372962590243496,
+     "ort_r_2025": 0.014382427277097909,
+     "ort_r_2026": -0.02480996390996299,
+     "n_egitim": 38235,
+     "isabet_egitim": 0.3109977769059762,
+     "ort_r_egitim": -0.13485597125966098,
+     "t_taban": -4.011592842689071,
+     "kosullar": [
+      true,
+      false,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y3": {
+     "ad": "Ayna (benzer grafik)",
+     "n_test": 56128,
+     "isabet_test": 0.35408352337514254,
+     "ort_r_test": -0.012646208519794524,
+     "ort_r_2025": 0.03552018502082488,
+     "ort_r_2026": -0.11400876059023074,
+     "n_egitim": 127402,
+     "isabet_egitim": 0.29886500996844634,
+     "ort_r_egitim": -0.2118326440563758,
+     "t_taban": -2.4468519749134225,
+     "kosullar": [
+      true,
+      0.0,
+      0.0,
+      1.0,
+      0.0
+     ],
+     "gecti": false
+    },
+    "Y4": {
+     "ad": "Kaos (Hurst + entropi)",
+     "n_test": 17405,
+     "isabet_test": 0.32841137604136744,
+     "ort_r_test": -0.08120622354405026,
+     "ort_r_2025": -0.07625829105036812,
+     "ort_r_2026": -0.0938192137772314,
+     "n_egitim": 28712,
+     "isabet_egitim": 0.30962663694622455,
+     "ort_r_egitim": -0.1571955745464146,
+     "t_taban": -3.0467646380170663,
+     "kosullar": [
+      true,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y5": {
+     "ad": "Korku endeksi",
+     "n_test": 353,
+     "isabet_test": 0.7677053824362606,
+     "ort_r_test": 1.2588008963618578,
+     "ort_r_2025": 1.2588008963618578,
+     "ort_r_2026": null,
+     "n_egitim": 19443,
+     "isabet_egitim": 0.2825181299182225,
+     "ort_r_egitim": -0.2005686573183327,
+     "t_taban": NaN,
+     "kosullar": [
+      true,
+      false,
+      1.0,
+      false,
+      0.0
+     ],
+     "gecti": false
+    },
+    "Y6": {
+     "ad": "Hacim patlaması",
+     "n_test": 14281,
+     "isabet_test": 0.3424129962887753,
+     "ort_r_test": -0.040672579032829934,
+     "ort_r_2025": -0.015506627556081853,
+     "ort_r_2026": -0.09353419009178299,
+     "n_egitim": 29552,
+     "isabet_egitim": 0.3109434217650244,
+     "ort_r_egitim": -0.12575054388976267,
+     "t_taban": -4.904207603724822,
+     "kosullar": [
+      true,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y7": {
+     "ad": "Eski kırılım stratejisi",
+     "n_test": 14037,
+     "isabet_test": 0.35862363752938664,
+     "ort_r_test": 0.01209532628653008,
+     "ort_r_2025": 0.026590303755564943,
+     "ort_r_2026": -0.021738912095466502,
+     "n_egitim": 29023,
+     "isabet_egitim": 0.34572580367294903,
+     "ort_r_egitim": -0.02365995756735427,
+     "t_taban": -6.349316519736414,
+     "kosullar": [
+      true,
+      false,
+      0.0,
+      1.0,
+      1.0
+     ],
+     "gecti": false
+    }
+   },
+   "kazanan": null
+  },
+  "4h|long|1:1": {
+   "yontemler": {
+    "Y0": {
+     "ad": "Rastgele (taban)",
+     "n_test": 148384,
+     "isabet_test": 0.47850172525339657,
+     "ort_r_test": -0.11652965004122844,
+     "ort_r_2025": -0.12287469348677965,
+     "ort_r_2026": -0.10360371496572456,
+     "n_egitim": 342750,
+     "isabet_egitim": 0.5116177972283005,
+     "ort_r_egitim": -0.037718007556787926,
+     "t_taban": null,
+     "gecti": false
+    },
+    "Y1": {
+     "ad": "Mevcut yöntem",
+     "n_test": 7060,
+     "isabet_test": 0.47719546742209634,
+     "ort_r_test": -0.15227337657686418,
+     "ort_r_2025": -0.14180047172836624,
+     "ort_r_2026": -0.1668984718065724,
+     "n_egitim": 25608,
+     "isabet_egitim": 0.5378787878787878,
+     "ort_r_egitim": 0.01835202600735826,
+     "t_taban": -2.99925939192072,
+     "kosullar": [
+      true,
+      0.0,
+      false,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y2": {
+     "ad": "Teyitli mum/grafik formasyonları",
+     "n_test": 10326,
+     "isabet_test": 0.4695913228742979,
+     "ort_r_test": -0.14387581608977865,
+     "ort_r_2025": -0.19564323437661188,
+     "ort_r_2026": -0.0772751295870105,
+     "n_egitim": 42350,
+     "isabet_egitim": 0.5188902007083825,
+     "ort_r_egitim": -0.01668145108095362,
+     "t_taban": -1.4183387630735025,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y3": {
+     "ad": "Ayna (benzer grafik)",
+     "n_test": 99706,
+     "isabet_test": 0.47908852024953363,
+     "ort_r_test": -0.11595599456995359,
+     "ort_r_2025": -0.12123986276818018,
+     "ort_r_2026": -0.1049251915625447,
+     "n_egitim": 234701,
+     "isabet_egitim": 0.5140157050886021,
+     "ort_r_egitim": -0.03351828465138529,
+     "t_taban": -1.1079300932720455,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y4": {
+     "ad": "Kaos (Hurst + entropi)",
+     "n_test": 29427,
+     "isabet_test": 0.47605940123016277,
+     "ort_r_test": -0.1177609786855991,
+     "ort_r_2025": -0.11606868747585397,
+     "ort_r_2026": -0.12181384823141124,
+     "n_egitim": 51293,
+     "isabet_egitim": 0.5175754976312558,
+     "ort_r_egitim": -0.027764726413740354,
+     "t_taban": -4.627320169343563,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y5": {
+     "ad": "Korku endeksi",
+     "n_test": 29452,
+     "isabet_test": 0.4747385576531305,
+     "ort_r_test": -0.12444674044096697,
+     "ort_r_2025": -0.13643964660154737,
+     "ort_r_2026": -0.11836220803041203,
+     "n_egitim": 36066,
+     "isabet_egitim": 0.5319691676371098,
+     "ort_r_egitim": 0.016875165176973763,
+     "t_taban": -0.8784574638978295,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y6": {
+     "ad": "Hacim patlaması",
+     "n_test": 23423,
+     "isabet_test": 0.48332835247406397,
+     "ort_r_test": -0.10414307841585976,
+     "ort_r_2025": -0.11328873612928574,
+     "ort_r_2026": -0.08918671760750621,
+     "n_egitim": 61440,
+     "isabet_egitim": 0.504150390625,
+     "ort_r_egitim": -0.04950027117072109,
+     "t_taban": -5.470539969052692,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      1.0,
+      0.0
+     ],
+     "gecti": false
+    },
+    "Y7": {
+     "ad": "Eski kırılım stratejisi",
+     "n_test": 11292,
+     "isabet_test": 0.49194119730782854,
+     "ort_r_test": -0.10052280595699564,
+     "ort_r_2025": -0.11239379303439441,
+     "ort_r_2026": -0.08011659917983453,
+     "n_egitim": 36779,
+     "isabet_egitim": 0.49030696865058865,
+     "ort_r_egitim": -0.08367880387377223,
+     "t_taban": -6.960432138393632,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      1.0,
+      0.0
+     ],
+     "gecti": false
+    }
+   },
+   "kazanan": null
+  },
+  "4h|long|1:2": {
+   "yontemler": {
+    "Y0": {
+     "ad": "Rastgele (taban)",
+     "n_test": 81845,
+     "isabet_test": 0.3047223410104466,
+     "ort_r_test": -0.15699613813548635,
+     "ort_r_2025": -0.1750427366251689,
+     "ort_r_2026": -0.1207383925909004,
+     "n_egitim": 187173,
+     "isabet_egitim": 0.3431264124633361,
+     "ort_r_egitim": -0.030788171895602623,
+     "t_taban": null,
+     "gecti": false
+    },
+    "Y1": {
+     "ad": "Mevcut yöntem",
+     "n_test": 6215,
+     "isabet_test": 0.28447304907481896,
+     "ort_r_test": -0.24737843957967967,
+     "ort_r_2025": -0.29812145970697695,
+     "ort_r_2026": -0.17430211534453005,
+     "n_egitim": 21345,
+     "isabet_egitim": 0.3790114780979152,
+     "ort_r_egitim": 0.079602382608202,
+     "t_taban": -3.9159232100991614,
+     "kosullar": [
+      true,
+      0.0,
+      false,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y2": {
+     "ad": "Teyitli mum/grafik formasyonları",
+     "n_test": 7487,
+     "isabet_test": 0.2864965940964338,
+     "ort_r_test": -0.22163126072470388,
+     "ort_r_2025": -0.34292180234683445,
+     "ort_r_2026": -0.05833945038040022,
+     "n_egitim": 29917,
+     "isabet_egitim": 0.36437477019754655,
+     "ort_r_egitim": 0.0391320548175767,
+     "t_taban": -1.6837337118535176,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y3": {
+     "ad": "Ayna (benzer grafik)",
+     "n_test": 62060,
+     "isabet_test": 0.30240090235256206,
+     "ort_r_test": -0.16437970903030158,
+     "ort_r_2025": -0.1844350657200582,
+     "ort_r_2026": -0.12356674431129963,
+     "n_egitim": 143107,
+     "isabet_egitim": 0.34716680525760446,
+     "ort_r_egitim": -0.019450935379596565,
+     "t_taban": -1.0147879643887832,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y4": {
+     "ad": "Kaos (Hurst + entropi)",
+     "n_test": 19192,
+     "isabet_test": 0.3069508128386828,
+     "ort_r_test": -0.1484899783835293,
+     "ort_r_2025": -0.15371705956825077,
+     "ort_r_2026": -0.13653635360881006,
+     "n_egitim": 32325,
+     "isabet_egitim": 0.3524825986078886,
+     "ort_r_egitim": -0.005874443407749324,
+     "t_taban": -3.669985631059369,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y5": {
+     "ad": "Korku endeksi",
+     "n_test": 17869,
+     "isabet_test": 0.2915104370697857,
+     "ort_r_test": -0.19364732239373428,
+     "ort_r_2025": -0.24644184714981318,
+     "ort_r_2026": -0.16257045998175007,
+     "n_egitim": 22302,
+     "isabet_egitim": 0.34324275849699576,
+     "ort_r_egitim": -0.018164796564341078,
+     "t_taban": -0.3148346797844438,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      0.0,
+      1.0
+     ],
+     "gecti": false
+    },
+    "Y6": {
+     "ad": "Hacim patlaması",
+     "n_test": 19706,
+     "isabet_test": 0.321983152339389,
+     "ort_r_test": -0.10406160905300008,
+     "ort_r_2025": -0.12414448552214266,
+     "ort_r_2026": -0.07042476735994312,
+     "n_egitim": 50417,
+     "isabet_egitim": 0.33617628974353886,
+     "ort_r_egitim": -0.050124428890684476,
+     "t_taban": -5.1159216842235065,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      1.0,
+      0.0
+     ],
+     "gecti": false
+    },
+    "Y7": {
+     "ad": "Eski kırılım stratejisi",
+     "n_test": 9640,
+     "isabet_test": 0.32437759336099586,
+     "ort_r_test": -0.10925922493966339,
+     "ort_r_2025": -0.15375994759995384,
+     "ort_r_2026": -0.0329865899295709,
+     "n_egitim": 31205,
+     "isabet_egitim": 0.3356833840730652,
+     "ort_r_egitim": -0.0568609737900537,
+     "t_taban": -4.983351645611032,
+     "kosullar": [
+      true,
+      0.0,
+      1.0,
+      1.0,
+      0.0
+     ],
+     "gecti": false
+    }
+   },
+   "kazanan": null
+  }
+ },
+ "kabul_y1": {
+  "1d": {
+   "long": [
+    "rsi",
+    "macd"
+   ],
+   "short": [
+    "donchian",
+    "dd_kirilim",
+    "dd_kirilim_hacim",
+    "ikili",
+    "ucgen"
+   ]
+  },
+  "4h": {
+   "long": [
+    "delen+2tf",
+    "marubozu",
+    "macd+2tf"
+   ],
+   "short": [
+    "dd_kirilim_hacim",
+    "dd_kirilim_hacim+2tf",
+    "ikili",
+    "obo",
+    "obo+2tf"
+   ]
+  }
+ },
+ "esik": {
+  "1d": {
+   "H": 0.5047002054195993,
+   "PE": 0.9650622740762133
+  },
+  "4h": {
+   "H": 0.49119935103014506,
+   "PE": 0.9645909865686516
+  }
+ }
+}

@@ -483,3 +483,37 @@ t istatistiği giriş gününe göre gruplanarak (aynı günkü işlemler ortala
 Birden çok yöntem geçerse test ort. R'si en yüksek olan seçilir. Hiçbiri geçmezse o hücrede mevcut hesap kalır.
 Birleşimler bu turda denenmez (sonradan eklenirse ayrıca ön kayıt yazılır). Yeni nesil modeller (TabICLv2, Chronos-2), dipten
 alım ve 1:4 Aşama 4'ün sonraki parçalarıdır.
+
+### D21 — Yöntem yarışması sonuçları (§12; `raporlar/yarisma.json`, telefon özeti `yarisma_ozet.json`)
+Veri: 717 spot USDT çifti (listeden çıkarılanlar dahil); evrene giren 553 (günlük) ve 603 (4s) sembol. Test 2025-01 → 2026-09.
+Tablo: test dönemi, 1:1 hedef, maliyet sonrası işlem başına ortalama R (parantezde işlem sayısı). Taban = Y0 rastgele.
+
+| Yöntem | Günlük long | Günlük short | 4s long | 4s short |
+|---|---|---|---|---|
+| Y0 Rastgele | −0,127 (19 113) | +0,055 (19 113) | −0,117 (148 384) | −0,043 (148 384) |
+| Y1 Mevcut yöntem | −0,170 (6 208) | +0,097 (5 179) | −0,152 (7 060) | +0,045 (14 863) |
+| Y2 Teyitli formasyonlar | −0,201 (469) | **+0,115** (5 234) | −0,144 (10 326) | −0,012 (35 671) |
+| Y3 Ayna | −0,132 (14 369) | +0,103 (9 685) | −0,116 (99 706) | −0,039 (91 945) |
+| Y4 Kaos | −0,132 (2 412) | +0,081 (2 402) | −0,118 (29 427) | −0,061 (28 950) |
+| Y5 Korku endeksi | −0,184 (5 003) | +0,815 (314) | −0,124 (29 452) | +0,627 (401) |
+| Y6 Hacim patlaması | −0,137 (4 188) | +0,083 (1 727) | −0,104 (23 423) | −0,047 (16 487) |
+| Y7 Eski kırılım | −0,170 (769) | −0,000 (2 409) | −0,101 (11 292) | −0,017 (18 754) |
+
+**Karar: dört hücrenin hiçbirinde kurallarını geçen yöntem yok → uygulamada mevcut hesap kalır.**
+* En yakın aday: günlük short'ta Y2 (teyitli formasyonlar) +0,115 R, rastgele +0,055; 2025 ve 2026'da ayrı ayrı tabandan iyi,
+  mevcut yöntemden iyi; ama aynı günkü rastgele işlemlere göre fark t = 1,0 (gerekli ≥ 2) → kesinlik yetmedi. Eğitimde de −0,087 R.
+* Y5 korku endeksi short'u +0,8 R görünüyor ama test dönemindeki 314 işlemin hepsi **tek gün** (2025-01-22, endeks ≥ 80): tek olay.
+  2026'da hiç işlem yok → kural 4 geçmedi. Eğitimde aynı kural 159 günde −0,115 R.
+* Long tarafı 2025-26'da bütün yöntemlerde zararda: altcoin piyasası düştü (rastgele long −0,12 R). Hiçbir yöntem bunu tersine çeviremedi;
+  mevcut yöntemin long sinyalleri testte rastgeleden de kötü (günlük −0,170, 4s −0,152). Short sinyalleri ise testte kârda.
+* 4s'te mevcut yöntemin short'u ortalamada tabandan iyi (+0,045 / −0,043) ama aynı günkü rastgele short'lar daha da iyi (t = −5,5):
+  avantajı formasyondan değil, piyasanın düştüğü günlere denk gelmesinden.
+
+**Ölçüde sonuç görüldükten sonra yapılan düzeltme (kararı değiştirmedi):** ilk sürüm t'yi eşleştirmesiz hesaplıyordu (yöntemin gün
+ortalamaları ile rastgelenin bütün gün ortalamaları). Bu, işlem ağırlıklı ortalama R ile ters işaret verebiliyordu (4s short Y1:
+ortalama tabandan iyi, t −3,7). Ön kayıttaki "aynı günkü işlemler ortalanır" tanımına daha uygun olan **gün eşleştirmeli** t'ye
+geçildi. İki sürümde de geçen yöntem yok. (Gün kümeli, işlem ağırlıklı bir t ile Y2 günlük short 2,2 çıkıyor; bu ölçü ön kayıtta
+yazılı olmadığı için kullanılmadı.)
+
+**Sağlık kontrolü:** aynı motor, getirileri karıştırılmış (trend yapısı silinmiş) günlük veride: bütün yöntemler %48-51 isabet,
+hiçbiri geçmedi. Motor kenarsız veride sahte kazanan üretmiyor. Ortak işlem kuralı `formasyon.sonuclar` ile birebir aynı (test: `tests/test_yarisma.py`).

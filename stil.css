@@ -817,3 +817,21 @@ details.kg-acilir .kg-puan::after { content: " ▾"; font-size: 11px; } details.
 details.kg-acilir[open] .kg-bolge-ust b::after { content: none; }
 .kg-bolge-ust { flex-direction: column; align-items: flex-start; gap: 1px; } .kg-bolge-ust b { white-space: nowrap; }
 .kg-bolge-ust b { white-space: normal; } .kg-bolge-ic { overflow-wrap: anywhere; }
+/* Yöntem yarışması */
+details.yarisma { margin-top: 14px; }
+details.yarisma > summary { cursor: pointer; font-weight: 700; font-size: 16px; }
+.yr-hukum { margin: 10px 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--kenar); background: color-mix(in srgb, var(--kenar) 40%, transparent); }
+.yr-hukum p { margin: 4px 0 0; font-size: 14px; } .yr-hukum.gecti { border-color: var(--yesil, #30a46c); }
+.bolumler.yr-sekme { grid-template-columns: repeat(2, 1fr); gap: 4px; margin: 8px 0; }
+.bolumler.yr-sekme button { padding: 9px 4px; }
+.yr-tablo { width: 100%; border-collapse: collapse; font-size: 14px; }
+.yr-tablo th, .yr-tablo td { padding: 7px 4px; border-bottom: 1px solid var(--kenar); text-align: right; white-space: nowrap; }
+.yr-tablo th:first-child, .yr-tablo td:first-child { text-align: left; white-space: normal; }
+.yr-tablo tr.taban td { color: var(--soluk); font-style: italic; }
+.yr-tablo tr.mevcut td:first-child { font-weight: 700; }
+.yr-tablo td small { font-size: 11px; }
+.yr-notlar { margin: 6px 0; padding-left: 18px; font-size: 14px; } .yr-notlar li { margin: 4px 0; }
+html[data-boyut="cokbuyuk"] .yr-tablo { font-size: 13px; }
+.yr-tablo th { white-space: normal; font-size: 12px; color: var(--soluk); }
+html[data-boyut="cokbuyuk"] .yr-tablo th, html[data-boyut="cokbuyuk"] .yr-tablo td { padding: 6px 2px; }
+html[data-boyut="cokbuyuk"] .yr-tablo td:first-child { font-size: 12px; }
