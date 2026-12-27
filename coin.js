@@ -83,7 +83,7 @@ let LISTE = null;
 async function coinListesi() {
   if (LISTE) return LISTE;
   try {
-    const o = JSON.parse(localStorage.getItem("tarama:v2") || "null");
+    const o = JSON.parse(localStorage.getItem("tarama:v3") || "null");
     if (o?.satirlar?.length && Date.now() - o.zaman < 6 * 3600e3) return (LISTE = [...o.satirlar].sort((a, b) => b.hacim24 - a.hacim24));
   } catch { /* yok */ }
   const t = await spotAl("/api/v3/ticker/24hr");
@@ -204,6 +204,7 @@ export function ekranKur(kok) {
         minikGrafik(m1.c.slice(-60))),
       el("p", { class: "durum-cumle " + (durum === 1 ? "pozitif" : "negatif") },
         durum === 1 ? "📈 Fiyat 50 günlük ortalamanın üstünde: yükseliş eğiliminde." : "📉 Fiyat 50 günlük ortalamanın altında: düşüş eğiliminde."),
+      ortalamaSatiri(m1.c, fiyat),
       genelOneri(vade));
     // Yükselme olasılığı
     const kutu = (k) => {
@@ -271,4 +272,24 @@ export function ekranKur(kok) {
       el("p", { class: "not" }, `"Gelirse": hedef gelirse ${T} $ için kazanç · "Ortalama": geçmişteki tüm sonuçların (kazanç, stop, süre dolması) maliyetler düşülmüş ortalaması.`));
   }
   return { analiz: git };
+}
+
+/** 50 / 100 / 200 günlük ortalamalar: fiyat üstünde mi altında mı, ne kadar uzakta? (yeterli geçmiş yoksa o ortalama yazılmaz) */
+function ortalamaSatiri(kapanis, fiyat) {
+  // Üstteki "50 günlük ortalama" cümlesiyle aynı yöntem: üssel ortalama (EMA), kapanmış son günlük mum (m1 zaten yalnız kapanmış mumlar)
+  const l = kapanis, kap = l[l.length - 1];
+  const o = [50, 100, 200].filter((n) => l.length >= n * 2).map((n) => {
+    const e = ema(l, n), ma = e[e.length - 1], f = kap / ma - 1;
+    return { n, ust: f > 0, f };
+  }).filter((x) => isFinite(x.f));
+  if (!o.length) return null;
+  const alt = o.filter((x) => !x.ust).length;
+  const yorum = alt === o.length ? `Fiyat ${o.map((x) => x.n).join(", ")} günlük ortalamaların hepsinin altında: güçlü düşüş eğilimi.`
+    : alt === 0 ? `Fiyat ${o.map((x) => x.n).join(", ")} günlük ortalamaların hepsinin üstünde: güçlü yükseliş eğilimi.`
+    : o.find((x) => x.n === 50)?.ust ? "Kısa vadede toparlanma var ama uzun vadeli ortalamaların altında: yükseliş henüz onaylanmadı."
+    : "Uzun vadede yükseliş sürüyor ama kısa vadede zayıflama var.";
+  return el("div", { class: "ortalama-satir" },
+    el("div", { class: "ortalama-ciplar" }, ...o.map((x) => el("span", { class: "ortalama-cip " + (x.ust ? "pozitif" : "negatif") },
+      `${x.ust ? "▲" : "▼"} ${x.n} gün `, el("small", {}, (x.f >= 0 ? "+" : "") + (x.f * 100).toFixed(0) + "%")))),
+    el("small", { class: "soluk" }, yorum + " (Yüzdeler: dünkü kapanışın o ortalamaya uzaklığı.)"));
 }

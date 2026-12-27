@@ -743,3 +743,8 @@ a.coin::after { content: " ›"; color: var(--soluk); font-weight: 400; }
 .nabiz-oge .ls-deger .ls-cubuk { display: flex; background: var(--kart); }
 .nabiz-oge .ls-deger { display: block; font-size: 17px; color: var(--yazi); }
 .vadeli-ozet li, .vadeli-ozet b { font-size: 14px; }
+.ortalama-satir { margin: 6px 0 10px; }
+.ortalama-ciplar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.ortalama-cip { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid currentColor; }
+.ortalama-cip small { font-weight: 500; opacity: .85; }
+.ortalama-cip.pozitif { color: var(--yesil); } .ortalama-cip.negatif { color: var(--kirmizi); }
