@@ -107,3 +107,25 @@ def test_uctan_uca(tmp_path, monkeypatch):
     assert j["takvim"] == [{"tarih": j["takvim"][0]["tarih"], "olay_tr": "FED faiz kararı", "olay_en": "Federal Funds Rate", "tahmin": "4.25%",
                             "onceki": "4.50%", "gercek": None, "fed": True}]
     assert j["kaynak_durumu"]["Koin Finans"].startswith("HATA")
+
+
+def test_bozuk_xml_okunur():
+    bozuk = b'<?xml version="1.0"?><rss><channel><item a="1" a="2"><title><![CDATA[Bitcoin rekor kirdi]]></title>' \
+            b'<link>https://ornek.com/x</link><pubDate>Sun, 27 Dec 2026 10:00:00 +0000</pubDate></item></channel></rss>'
+    o = T.rss_coz(bozuk)
+    assert o[0]["baslik"] == "Bitcoin rekor kirdi" and o[0]["link"] == "https://ornek.com/x" and o[0]["tarih"].year == 2026
+
+
+def test_gecmise_bakis_elenir():
+    assert T.puan("Crypto's 12 biggest stories of 2026: from bitcoin's bear market to ETF approvals", 2) < 0
+    assert T.puan("Here's what happened in crypto today", 2) < 0
+    assert T.puan("SEC approves spot Solana ETF", 2) >= T.ESIK
+
+
+def test_diller_arasi_birlesme():
+    t = "2026-12-27T10:00:00+00:00"
+    en = {"baslik_en": "Bitcoin went mainstream, but can it stay revolutionary?", "baslik_tr": "Bitcoin ana akım oldu, ancak devrimci kalabilir mi?",
+          "kaynak": ["Cointelegraph"], "onem": 3, "coinler": ["BTC"], "tarih": t}
+    tr = {"baslik_en": None, "baslik_tr": "Bitcoin ana akım oldu, ancak devrimci kalabilir mi?", "kaynak": ["Cointelegraph Türkçe"], "onem": 3, "coinler": ["BTC"], "tarih": t}
+    out = T.birlestir([en, tr])
+    assert len(out) == 1 and out[0]["kaynak"] == ["Cointelegraph", "Cointelegraph Türkçe"]

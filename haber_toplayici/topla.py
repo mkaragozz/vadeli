@@ -35,14 +35,16 @@ RSS = [
     ("Decrypt", "https://decrypt.co/feed", "en", "kripto", 1),
     ("The Block", "https://www.theblock.co/rss.xml", "en", "kripto", 2),
     ("Bitcoin Magazine", "https://bitcoinmagazine.com/.rss/full/", "en", "kripto", 1),
+    ("CryptoSlate", "https://cryptoslate.com/feed/", "en", "kripto", 1),
     ("Cointelegraph Türkçe", "https://tr.cointelegraph.com/rss", "tr", "kripto", 2),
     ("Koin Finans", "https://koinfinans.com/feed/", "tr", "kripto", 1),
     ("BTCHaber", "https://www.btchaber.com/feed/", "tr", "kripto", 1),
     ("Bitcoin Sistemi", "https://www.bitcoinsistemi.com/feed/", "tr", "kripto", 1),
     ("FED", "https://www.federalreserve.gov/feeds/press_monetary.xml", "en", "fed", 4),
 ]
-BINANCE = "https://www.binance.com/bapi/composite/v1/public/cms/article/list/query?type=1&pageNo=1&pageSize=30"
-TAKVIM = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
+BINANCE = ["https://www.binance.com/bapi/apex/v1/public/apex/cms/article/list/query?type=1&pageNo=1&pageSize=20",
+           "https://www.binance.com/bapi/composite/v1/public/cms/article/list/query?type=1&pageNo=1&pageSize=20"]
+TAKVIM = ["https://nfs.faireconomy.media/ff_calendar_thisweek.json", "https://nfs.faireconomy.media/ff_calendar_nextweek.json"]
 
 # ------------------------------------------------------------------ önem kuralları
 ONEMLI = [  # (desen, puan) — İngilizce ve Türkçe
@@ -57,7 +59,10 @@ ONEMLI = [  # (desen, puan) — İngilizce ve Türkçe
     (r"\b(\d{2,3}(\.\d)?\s?%|%\s?\d{2,3})", 1),
     (r"\$\d+(\.\d+)?\s?(billion|milyar|million|milyon)\b", 1),
 ]
-BOSLUK = [r"\b(price prediction|fiyat tahmini|how to|nasıl yapılır|sponsored|sponsorlu|quiz|podcast|webinar|giveaway|çekiliş)\b"]
+BOSLUK = [r"\b(price prediction|fiyat tahmini|how to|nasıl yapılır|sponsored|sponsorlu|quiz|podcast|webinar|giveaway|çekiliş)\b",
+          # geçmişe bakış / yorum yazıları: önemli haber değil
+          r"\b(year in review|the year in|biggest stories|year in \w+ \d{4}|what happened in crypto today|kriptoda yaşananlar|"
+          r"kripto paralarda yaşananlar|opinion|op-ed|can it stay|plan b|explained|explainer|nedir\?|weekly recap|haftalık özet)\b"]
 
 # FED: gerçek KARAR (Fed öznesi + fiil + faiz) ile BEKLENTİ ("faiz indirimi umutları", "piyasalar 3 indirim fiyatlıyor") ayrılır.
 _OZNE = r"(fed|fomc|federal reserve|central bank|powell)"
@@ -141,9 +146,26 @@ def tarih_coz(s: str | None) -> datetime | None:
     return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
 
 
+def rss_coz_gevsek(veri: bytes) -> list[dict]:
+    """Bozuk XML yayınlayan siteler için: <item> bloklarını düz metinden okur."""
+    m = veri.decode("utf-8", "replace")
+    out = []
+    for blok in re.findall(r"<(?:item|entry)\b.*?</(?:item|entry)>", m, flags=re.S | re.I):
+        def alan(ad):
+            x = re.search(rf"<{ad}\b[^>]*>(.*?)</{ad}>", blok, flags=re.S | re.I)
+            return re.sub(r"^<!\[CDATA\[|\]\]>$", "", x.group(1).strip()) if x else ""
+        link = alan("link") or (re.search(r'<link[^>]+href="([^"]+)"', blok) or [None, ""])[1]
+        out.append({"baslik": temizle(alan("title")), "link": temizle(link), "tarih": tarih_coz(alan("pubDate") or alan("published") or alan("updated")),
+                    "ozet": temizle(alan("description") or alan("summary"))[:300]})
+    return out
+
+
 def rss_coz(veri: bytes) -> list[dict]:
     """RSS 2.0 ve Atom: başlık, bağlantı, tarih, özet."""
-    kok = ET.fromstring(veri)
+    try:
+        kok = ET.fromstring(veri)
+    except ET.ParseError:
+        return rss_coz_gevsek(veri)
     out = []
     for it in kok.iter():
         etiket = it.tag.split("}")[-1]
@@ -209,17 +231,22 @@ def birlestir(liste: list[dict]) -> list[dict]:
     """Aynı olayın farklı sitelerdeki başlıkları (kelime benzerliği ≥ %50) tek kayıtta toplanır."""
     out: list[dict] = []
     for h in sorted(liste, key=lambda x: -x["onem"]):
-        kh = kelimeler(h["baslik_en"] or h["baslik_tr"])
         es = None
         for o in out:
-            ko = kelimeler(o["baslik_en"] or o["baslik_tr"])
-            if kh and ko and len(kh & ko) / len(kh | ko) >= 0.5 and (o["baslik_en"] is None) == (h["baslik_en"] is None):
-                es = o
+            for a, b in ((h["baslik_en"], o["baslik_en"]), (h["baslik_tr"], o["baslik_tr"])):
+                ka, kb = kelimeler(a or ""), kelimeler(b or "")
+                if ka and kb and len(ka & kb) / len(ka | kb) >= 0.5:
+                    es = o
+                    break
+            if es:
                 break
         if es:
-            if h["kaynak"][0] not in es["kaynak"]:
-                es["kaynak"].append(h["kaynak"][0])
-                es["onem"] += 1                         # çok kaynakta çıkan haber daha önemli
+            for k in h["kaynak"]:
+                if k not in es["kaynak"]:
+                    es["kaynak"].append(k)
+                    es["onem"] += 1                     # çok kaynakta çıkan haber daha önemli
+            if not es.get("baslik_en") and h.get("baslik_en"):
+                es["baslik_en"] = h["baslik_en"]
             es["coinler"] = sorted(set(es["coinler"]) | set(h["coinler"]))
         else:
             out.append(h)
@@ -340,7 +367,15 @@ def topla(cevirmen: Cevirmen, durum: dict) -> tuple[list[dict], list[dict]]:
                         "coinler": coinler(o["baslik"])})
     # Binance duyuruları
     try:
-        j = al(BINANCE, json_mi=True)
+        j, son_hata = None, None
+        for adres in BINANCE:
+            try:
+                j = al(adres, deneme=2, json_mi=True)
+                break
+            except Exception as e:  # noqa: BLE001
+                son_hata = e
+        if j is None:
+            raise RuntimeError(son_hata)
         katalog = (j.get("data") or {}).get("catalogs") or []
         n = 0
         for k in katalog:
@@ -360,21 +395,35 @@ def topla(cevirmen: Cevirmen, durum: dict) -> tuple[list[dict], list[dict]]:
     except Exception as e:  # noqa: BLE001
         durum["Binance"] = f"HATA: {str(e)[:120]}"
     secili = [h for h in ham if h["onem"] >= ESIK or h["fed"] in ("indirim", "artis", "sabit", "beklenti")]
-    secili = birlestir(secili)
-    secili.sort(key=lambda h: h["tarih"], reverse=True)
-    secili = secili[:EN_FAZLA]
-    # Çeviri (İngilizce başlıklar; Binance kalıbı tutmayanlar dahil)
+    secili.sort(key=lambda h: (h["onem"], h["tarih"]), reverse=True)
+    secili = secili[:EN_FAZLA * 2]
+    # Çeviri (İngilizce başlıklar; Binance kalıbı tutmayanlar dahil), sonra Türkçe başlıklar üzerinden de birleştirme
     cev = cevirmen.cevir([h["baslik_en"] for h in secili if h["baslik_en"] and not h["baslik_tr"]])
     for h in secili:
         if h["baslik_en"] and not h["baslik_tr"]:
             h["baslik_tr"] = cev.get(h["baslik_en"]) or h["baslik_en"]
+    secili = birlestir(secili)
+    secili.sort(key=lambda h: h["tarih"], reverse=True)
+    secili = secili[:EN_FAZLA]
+    for h in secili:
         h["onem_seviye"] = "cok" if h["onem"] >= 7 else "yuksek" if h["onem"] >= 5 else "orta"
     # Ekonomi takvimi
     takvim: list[dict] = []
     try:
-        for o in al(TAKVIM, json_mi=True):
-            if o.get("country") != "USD" or o.get("impact") not in ("High",):
+        olaylar, gorulen = [], set()
+        for adres in TAKVIM:
+            try:
+                olaylar += al(adres, deneme=2, json_mi=True)
+            except Exception:  # noqa: BLE001 — gelecek hafta dosyası bazen henüz yok
+                if adres == TAKVIM[0]:
+                    raise
+        for o in olaylar:
+            fed_olay = bool(re.search(r"FOMC|Federal Funds|Powell", o.get("title", "")))
+            if o.get("country") != "USD" or not (o.get("impact") == "High" or fed_olay):
                 continue
+            if (o.get("title"), o.get("date")) in gorulen:
+                continue
+            gorulen.add((o.get("title"), o.get("date")))
             takvim.append({"tarih": o.get("date"), "olay_tr": takvim_adi(o.get("title", "")), "olay_en": o.get("title"),
                            "tahmin": o.get("forecast") or None, "onceki": o.get("previous") or None, "gercek": o.get("actual") or None,
                            "fed": bool(re.search(r"FOMC|Federal Funds|Powell", o.get("title", "")))})
