@@ -178,6 +178,10 @@ if (typeof Element !== "undefined" && !Element.prototype.replaceChildren.__bos) 
   Element.prototype.replaceChildren = function (...c) { return asil.apply(this, c.filter((x) => x != null && x !== false)); };
   Element.prototype.replaceChildren.__bos = true;
 }
+/** Dokununca açılan bilgi: uzun açıklamalar doğrudan görünmesin, başlığa dokununca açılsın. */
+export function acilir(baslik, ...icerik) {
+  return el("details", { class: "acilir" }, el("summary", {}, baslik), el("div", { class: "acilir-ic" }, ...icerik));
+}
 export function el(etiket, oz = {}, ...cocuk) {
   const e = document.createElement(etiket);
   for (const [k, v] of Object.entries(oz || {})) {
@@ -260,11 +264,11 @@ export function ekranKur(kok, secenek = {}) {
       liste = liste.filter((x) => x[g] != null).sort((a, b) => (d.sekme === "dusen" ? a[g] - b[g] : b[g] - a[g])).slice(0, 50);
       const ad = DONEMLER[d.donem].ad;
       const anlat = d.sekme === "dusen"
-        ? el("div", { class: "liste-anlat" }, el("b", {}, `Bu liste ne anlatıyor? `), `Son ${ad}da fiyatı en çok düşen 50 coin. Örneğin "-80%" demek, ${ad} önce 100 $ olan coin bugün 20 $ demektir. `,
+        ? acilir("ℹ️ Bu liste ne anlatıyor?", `Son ${ad}da fiyatı en çok düşen 50 coin. Örneğin "-80%" demek, ${ad} önce 100 $ olan coin bugün 20 $ demektir. `,
             el("br"), "Ne işe yarar: çok düşmüş coinler bazen ucuzlamış fırsat olur, ama çoğu zaman düşüş sürer. Burada olmak tek başına alım nedeni değildir; coine dokunup Coin sayfasındaki sinyallere bak.")
-        : el("div", { class: "liste-anlat" }, el("b", {}, `Bu liste ne anlatıyor? `), `Son ${ad}da fiyatı en çok yükselen 50 coin. Örneğin "+200%" demek, ${ad} önce 100 $ olan coin bugün 300 $ demektir. `,
+        : acilir("ℹ️ Bu liste ne anlatıyor?", `Son ${ad}da fiyatı en çok yükselen 50 coin. Örneğin "+200%" demek, ${ad} önce 100 $ olan coin bugün 300 $ demektir. `,
             el("br"), "Ne işe yarar: güçlü giden coinleri gösterir, ama çok yükselmiş coinde geç kalıp tepeden alma riski vardır. Coine dokunup Coin sayfasındaki sinyallere bak.");
-      icerik.replaceChildren(anlat, el("p", { class: "not" }, `Sütunlar: ${ad} = o dönemdeki değişim · Fiyat = şu anki fiyat ($) · 24s = son 24 saatteki değişim · 24s hacim = son 24 saatte el değiştiren para · Zirveden = en yüksek fiyatından ne kadar aşağıda. Tablo yana kayar.`), tabloCiz(liste, [["Coin", coinHucre], [DONEMLER[d.donem].ad, (x) => yuzde(x[g]), renk(g)],
+      icerik.replaceChildren(anlat, acilir("ℹ️ Sütunlar ne demek?", `Sütunlar: ${ad} = o dönemdeki değişim · Fiyat = şu anki fiyat ($) · 24s = son 24 saatteki değişim · 24s hacim = son 24 saatte el değiştiren para · Zirveden = en yüksek fiyatından ne kadar aşağıda. Tablo yana kayar.`), tabloCiz(liste, [["Coin", coinHucre], [DONEMLER[d.donem].ad, (x) => yuzde(x[g]), renk(g)],
         ["Fiyat", (x) => fiyatMetin(x.fiyat)], ["24s", (x) => yuzde(x.d24), renk("d24")], ["24s hacim $", (x) => usd(x.hacim24)],
         ["Hacim eğilimi", (x) => kat(x.hacim_egilim)], ["Zirveden", (x) => yuzde(x.zirveden, 0)], ["Hacim durumu", hacimEtiket]]),
         el("p", { class: "not" }, `${DONEMLER[d.donem].ad}lık geçmişi olmayan ${eksik} yeni coin bu listeye girmez. Hacim eğilimi: son 7 gün / son 30 gün ortalama hacim.`));
@@ -276,7 +280,7 @@ export function ekranKur(kok, secenek = {}) {
         [["hacim24", "En yüksek 24s hacim"], ["egilim", "Hacmi en çok artan (7g/30g)"], ["patlama", "En büyük hacim patlaması (dün/20g)"],
           ["kuruma", "Hacmi en çok kuruyan (7g/90g)"]].map(([v, t]) => el("option", { value: v }, t)));
       sirSec.value = d.siralama;
-      icerik.replaceChildren(el("div", { class: "liste-anlat" }, el("b", {}, "Bu liste ne anlatıyor? "),
+      icerik.replaceChildren(acilir("ℹ️ Bu liste ne anlatıyor?",
         "Coinlerin ne kadar alınıp satıldığını (hacim) gösterir. Hacim, bir coine olan ilgiyi ölçer: fiyat hareketi yüksek hacimle geliyorsa daha güvenilirdir, düşük hacimle geliyorsa kolay geri döner. ",
         el("br"), "7g/30g gibi sayılar oran: 2,0x = son 7 günün hacmi 30 günlük ortalamanın 2 katı, yani ilgi artıyor."),
         el("div", { class: "filtre" }, sirSec), tabloCiz(liste, [["Coin", coinHucre], ["24s hacim $", (x) => usd(x.hacim24)],
@@ -291,7 +295,7 @@ export function ekranKur(kok, secenek = {}) {
       liste.sort((a, b) => sir(a) - sir(b));
       const ist = d.istat && d.istat.siniflar && d.istat.siniflar[d.sinif];
       icerik.replaceChildren(...[secim,
-        el("p", { class: "aciklama" }, SINIF_ACIKLAMA[d.sinif].replace("{e}", esik()[d.sinif === "patlama" ? "patlama" : d.sinif === "artan" ? "artan" : "kuruma"])),
+        acilir(`ℹ️ "${SINIF_AD[d.sinif]}" ne demek?`, SINIF_ACIKLAMA[d.sinif].replace("{e}", esik()[d.sinif === "patlama" ? "patlama" : d.sinif === "artan" ? "artan" : "kuruma"])),
         istatistikKutusu(ist),
         aiAciklama(),
         tabloCiz(liste.slice(0, 50), [["Coin", coinHucre], ["🤖 30g yükselme", (x) => el("span", { class: "ai-hucre", "data-s": x.sembol }, "…")],
@@ -306,7 +310,7 @@ export function ekranKur(kok, secenek = {}) {
   function aiAciklama() {
     const b = MM && MM.tf && MM.tf["1d"] && MM.tf["1d"].C;
     if (!b) return null;
-    return el("p", { class: "not" }, `🤖 Yapay zekâ skoru: bu coinin 30 gün sonra bugünkünden yüksek olma olasılığı. `,
+    return acilir("🤖 Yapay zekâ skoru nedir?", `🤖 Yapay zekâ skoru: bu coinin 30 gün sonra bugünkünden yüksek olma olasılığı. `,
       b.durum === "dogrulanmis" ? `Doğrulanmış: geçmiş testte (${b.n_test} olay) en yüksek skorlu üçte bir %${Math.round(b.isabet_ust * 100)} yükseldi, tümü %${Math.round(b.isabet * 100)}.`
         : "🧪 Deneysel: geçmiş testi geçemedi.");
   }

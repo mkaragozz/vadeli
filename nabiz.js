@@ -2,7 +2,7 @@
  * Veri GitHub otomatiğinden (vadeli.json): korku endeksi alternative.me, fonlama ve açık pozisyon Hyperliquid,
  * long/short oranı Binance arşivi (1 gün gecikmeli). Endeksin geçmişte bu seviyedeyken BTC'nin 30 gün sonra
  * ne yaptığı, BTC günlük mumlarından (Binance spot) hesaplanır. */
-import { el, spotAl } from "./tarama.js";
+import { el, spotAl, acilir } from "./tarama.js";
 import { veriAl, once } from "./veri_dosya.js";
 import { korkuEtiket, korkuSonrasi, lsYuzde, oiYorum, vadeliOzet, genelVadeli } from "./piyasa_veri.js";
 
@@ -133,7 +133,7 @@ export function vadeliKart(baslik, d, notMetin) {
       el("p", { class: "not" }, "Vadeliye para girişi: açık duran sözleşmelerin toplamındaki değişim. Tek başına yön söylemez; fiyatla birlikte okunur. Fiyat ve para girişi birlikte artıyorsa hareket güçlüdür; fiyat artıp para çıkıyorsa yükselişi short'ların kapanması itiyordur ve zayıftır."),
       el("p", { class: "not" }, "Long/short oranı: hesapların ya da pozisyonların ne kadarının yükselişe (long), ne kadarının düşüşe (short) oynadığı. Büyük oyuncular en büyük %20 hesaptır."),
       el("p", { class: "not" }, "Önemli: kalabalığın bir tarafa yığılması o yönün kazanacağı anlamına gelmez. Tersine, herkes aynı taraftaysa ters yönde küçük bir hareket zorunlu kapanmalarla büyüyebilir. Bu bilgiler yön tahmini değil, risk göstergesidir.")),
-    el("p", { class: "not" }, notMetin));
+    acilir("ℹ️ Veriler nereden, ne zaman?", el("p", { class: "not" }, notMetin)));
 }
 
 function oge(ad, deger, aciklama, sinif = "", alt = null) {

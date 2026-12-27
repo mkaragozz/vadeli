@@ -748,3 +748,31 @@ a.coin::after { content: " ›"; color: var(--soluk); font-weight: 400; }
 .ortalama-cip { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid currentColor; }
 .ortalama-cip small { font-weight: 500; opacity: .85; }
 .ortalama-cip.pozitif { color: var(--yesil); } .ortalama-cip.negatif { color: var(--kirmizi); }
+/* İşlem planı kartı */
+.plan-grup { margin-top: 10px; } .plan-grup h4 { margin: 4px 0 6px; font-size: 15px; }
+.plan-senaryo { padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; border: 1px solid var(--kenar); border-left: 4px solid var(--soluk); overflow-wrap: anywhere; }
+.plan-senaryo.long { border-left-color: var(--yesil); } .plan-senaryo.short { border-left-color: var(--kirmizi); }
+.plan-senaryo p { margin: 4px 0 6px; font-size: 14px; line-height: 1.45; }
+.plan-satirlar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; }
+.plan-satirlar div { display: flex; flex-direction: column; padding: 6px 8px; border-radius: 8px; background: var(--kenar); min-width: 0; }
+.plan-satirlar span { font-size: 11px; color: var(--soluk); } .plan-satirlar b { font-size: 13px; }
+.plan-satirlar .pozitif { color: var(--yesil); } .plan-satirlar .negatif { color: var(--kirmizi); }
+.plan-ist { display: block; color: var(--soluk); line-height: 1.4; margin: 4px 0 6px; }
+.plan-alarm { margin-top: 2px; }
+@media (max-width: 400px) { .plan-satirlar div { padding: 5px 6px; } .plan-satirlar b { font-size: 12px; } }
+html[data-boyut="cokbuyuk"] .plan-satirlar { grid-template-columns: 1fr; }
+/* Dokununca açılan bilgi */
+details.acilir { margin: 6px 0; }
+details.acilir > summary { cursor: pointer; color: var(--soluk); font-size: 13px; font-weight: 600; list-style: none; padding: 4px 0; }
+details.acilir > summary::-webkit-details-marker { display: none; }
+details.acilir > summary::after { content: " ▾"; font-size: 11px; }
+details.acilir[open] > summary::after { content: " ▴"; }
+.acilir-ic { padding: 8px 10px; margin-top: 2px; border-radius: 10px; background: color-mix(in srgb, var(--vurgu) 7%, var(--kart)); font-size: 13px; line-height: 1.5; color: var(--yazi); }
+.acilir-ic .not, .acilir-ic small { color: var(--soluk); }
+/* İşlem planı: senaryolar kapalıyken tek satır */
+details.plan-senaryo > summary { cursor: pointer; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+details.plan-senaryo > summary::-webkit-details-marker { display: none; }
+details.plan-senaryo > summary b::after { content: " ▾"; color: var(--soluk); font-size: 11px; }
+details.plan-senaryo[open] > summary b::after { content: " ▴"; }
+.plan-kisa { color: var(--soluk); font-size: 12.5px; }
+details.plan-senaryo[open] > summary { margin-bottom: 4px; }

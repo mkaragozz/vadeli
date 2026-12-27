@@ -8,8 +8,9 @@
  *   beklenen  = kazanç / kayıp / süre dolunca kapanış ortalaması, alım-satım maliyeti düşülmüş.
  * Geçmiş geleceğin garantisi değildir; emir göndermez; yatırım tavsiyesi değildir.
  */
-import { el, spotAl } from "./tarama.js";
+import { el, spotAl, acilir } from "./tarama.js";
 import { ekKur } from "./coin_ek.js";
+import { planKart } from "./islem_plani.js";
 import { ema, atr } from "./strateji.js";
 import { coinIkon } from "./coin_ikon.js";
 
@@ -234,7 +235,7 @@ export function ekranKur(kok) {
         `(kısa 5 gün, orta 4 hafta, uzun 4 ay içinde; gelmezse süre sonunda satılır). Aynı mumda hem hedef hem stop varsa kayıp sayılır. `,
         `Öneri: kazanma olasılığı en az %51 ve maliyetler düşüldükten sonra ortalamada kazandırmış hedefler arasından en kârlısı. `,
         `Günler birbirine yakın olduğu için olaylar bağımsız değildir; sayılar kabaca okunmalı. Geçmiş geleceğin garantisi değildir.`));
-    icerik.replaceChildren(baslik, olas, yatirim, vadeKartlari, ekKur(sembol, m1), ayrinti, el("p", { class: "alt-uyari" }, "Yatırım tavsiyesi değildir. Uygulama emir göndermez."));
+    icerik.replaceChildren(baslik, planKart(sembol, m1, durum), olas, yatirim, vadeKartlari, ekKur(sembol, m1), ayrinti, el("p", { class: "alt-uyari" }, "Yatırım tavsiyesi değildir. Uygulama emir göndermez."));
   }
 
   function genelOneri(vade) {
@@ -291,5 +292,6 @@ function ortalamaSatiri(kapanis, fiyat) {
   return el("div", { class: "ortalama-satir" },
     el("div", { class: "ortalama-ciplar" }, ...o.map((x) => el("span", { class: "ortalama-cip " + (x.ust ? "pozitif" : "negatif") },
       `${x.ust ? "▲" : "▼"} ${x.n} gün `, el("small", {}, (x.f >= 0 ? "+" : "") + (x.f * 100).toFixed(0) + "%")))),
-    el("small", { class: "soluk" }, yorum + " (Yüzdeler: dünkü kapanışın o ortalamaya uzaklığı.)"));
+    el("small", { class: "soluk" }, yorum),
+    acilir("ℹ️ Bu ne demek?", "Fiyat bir ortalamanın üstündeyse o vadede yükseliş, altındaysa düşüş eğilimi vardır. 50 gün kısa-orta, 200 gün uzun vadeyi gösterir. Yüzdeler, dünkü kapanışın o ortalamaya uzaklığıdır."));
 }
