@@ -811,3 +811,7 @@ details.kg-bolge.kg-acilir { display: block; }
 .kg-donem-satir { display: flex; align-items: center; gap: 8px; } .kg-donem-satir i { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; }
 .kg-donem button { align-self: flex-start; margin-top: 4px; }
 html[data-boyut="cokbuyuk"] .kg-donem { margin-left: 4px; }
+.kg-puan { color: var(--soluk); font-weight: 500; font-size: 12px; white-space: nowrap; }
+details.kg-acilir .kg-bolge-ust b::after { content: none; }
+details.kg-acilir .kg-puan::after { content: " ▾"; font-size: 11px; } details.kg-acilir[open] .kg-puan::after { content: " ▴"; }
+details.kg-acilir[open] .kg-bolge-ust b::after { content: none; }

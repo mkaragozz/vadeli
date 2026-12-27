@@ -73,7 +73,7 @@ function korkuGecmisi(gecmis) {
       ...[...d.bolgeler].map((b, i) => ({ b, i })).reverse().map(({ b, i }) => {
         const satir = [ibre((b.alt + b.ust) / 2, { mini: true, renk: b.renk }),
           el("div", { class: "kg-bolge-ic" },
-            el("div", { class: "kg-bolge-ust" }, el("b", { style: `color:${b.renk}` }, b.ad), el("span", {}, `${b.gun.toLocaleString("tr-TR")} gün · %${b.gun && b.oran < 0.01 ? (b.oran * 100).toFixed(1).replace(".", ",") : Math.round(b.oran * 100)}`)),
+            el("div", { class: "kg-bolge-ust" }, el("b", { style: `color:${b.renk}` }, b.ad, el("small", { class: "kg-puan" }, ` ${b.alt}–${b.ust}`)), el("span", {}, `${b.gun.toLocaleString("tr-TR")} gün · %${b.gun && b.oran < 0.01 ? (b.oran * 100).toFixed(1).replace(".", ",") : Math.round(b.oran * 100)}`)),
             el("div", { class: "kg-cubuk" }, el("i", { style: `width:${b.gun ? Math.max(1, b.oran * 100) : 0}%;background:${b.renk}` })))];
         const sinif = "kg-bolge" + (b.gun === enCok ? " en-cok" : "");
         if (!b.gun) return el("div", { class: sinif }, ...satir);
