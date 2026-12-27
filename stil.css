@@ -725,3 +725,21 @@ a.coin::after { content: " ›"; color: var(--soluk); font-weight: 400; }
 .tara-sekme.yenile-kucuk { flex: 0 0 auto; min-height: 40px; padding: 6px 18px; font-size: 14px; }
 .haber-durum { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .liste-anlat { padding: 10px 12px; margin: 0 0 8px; border-radius: 12px; border-left: 3px solid var(--vurgu); background: color-mix(in srgb, var(--vurgu) 8%, var(--kart)); font-size: 14px; line-height: 1.5; }
+.vadeli-ozet { margin: 12px 0 6px; padding: 10px 12px; border-radius: 12px; border-left: 3px solid var(--vurgu); background: color-mix(in srgb, var(--vurgu) 8%, var(--kart)); }
+.vadeli-ozet ul { margin: 6px 0 0; padding-left: 18px; } .vadeli-ozet li { margin: 3px 0; line-height: 1.45; font-size: 14px; }
+.nabiz-alt { display: block; margin-top: 3px; opacity: .85; }
+/* Long/short: long yeşil, short kırmızı; eşitse normal yazı rengi; altında oran çubuğu */
+.ls-deger { display: block; }
+.ls-deger .pozitif { color: var(--yesil); } .ls-deger .negatif { color: var(--kirmizi); }
+.ls-cubuk { display: flex; height: 6px; margin-top: 6px; border-radius: 6px; overflow: hidden; background: var(--kenar); }
+.ls-cubuk i { display: block; height: 100%; }
+.ls-cubuk .ls-l { background: var(--yesil); } .ls-cubuk .ls-s { background: var(--kirmizi); }
+.ls-cubuk.esit .ls-l, .ls-cubuk.esit .ls-s { background: var(--soluk); opacity: .6; }
+.ls-cubuk.esit .ls-l { border-right: 2px solid var(--kart); }
+.nabiz-oge .ls-deger span { display: inline; font-size: inherit; }
+.nabiz-oge .ls-deger span.pozitif { color: var(--yesil); } .nabiz-oge .ls-deger span.negatif { color: var(--kirmizi); }
+.nabiz-oge .ls-deger span:not(.pozitif):not(.negatif):not(.soluk) { color: var(--yazi); }
+.nabiz-oge .ls-deger span.soluk { color: var(--soluk); }
+.nabiz-oge .ls-deger .ls-cubuk { display: flex; background: var(--kart); }
+.nabiz-oge .ls-deger { display: block; font-size: 17px; color: var(--yazi); }
+.vadeli-ozet li, .vadeli-ozet b { font-size: 14px; }

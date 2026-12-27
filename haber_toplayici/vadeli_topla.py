@@ -101,6 +101,7 @@ def arsiv_gun(sembol: str, gun: str) -> dict | None:
     with zipfile.ZipFile(io.BytesIO(b)) as z:
         satir = list(csv.DictReader(io.TextIOWrapper(z.open(z.namelist()[0]), "utf-8")))
     satir = [s for s in satir if s.get("sum_open_interest_value")]
+    satir.sort(key=lambda s: s.get("create_time", ""))  # dosyada satırlar saat sırasında değil (00:00 satırı sonda olabiliyor)
     if len(satir) < 2:
         return None
     f = lambda s, k: float(s[k]) if s.get(k) not in (None, "") else None  # noqa: E731
@@ -110,6 +111,39 @@ def arsiv_gun(sembol: str, gun: str) -> dict | None:
             "ls_hesap": f(son, "count_long_short_ratio"),             # tüm hesaplar: long hesap / short hesap
             "ls_buyuk": f(son, "sum_toptrader_long_short_ratio"),     # büyük oyuncuların pozisyon oranı
             "alici_satici": round(sum(f(s, "sum_taker_long_short_vol_ratio") or 0 for s in satir) / len(satir), 3)}
+
+
+MUM = "https://data.binance.vision/data/futures/um/daily/klines/{s}/1d/{s}-1d-{g}.zip"
+
+
+def gun_hacmi(sembol: str, gun: str) -> float | None:
+    """Vadeli piyasada o gün el değiştiren para ($, quote_volume)."""
+    try:
+        b = al(MUM.format(s=sembol + "USDT", g=gun), deneme=2, ham=True)
+    except urllib.error.HTTPError:
+        return None
+    with zipfile.ZipFile(io.BytesIO(b)) as z:
+        satir = list(csv.DictReader(io.TextIOWrapper(z.open(z.namelist()[0]), "utf-8")))
+    return float(satir[0]["quote_volume"]) if satir and satir[0].get("quote_volume") else None
+
+
+def hacim_ozeti(gunluk: list) -> dict | None:
+    """gunluk: eskiden yeniye 14 günlük hacim. 1 gün = dün / önceki gün; 3 gün = son 3 gün toplamı / önceki 3 gün; 7 gün aynı şekilde."""
+    if len(gunluk) < 14 or any(x is None or x <= 0 for x in gunluk):
+        return None
+    d = lambda n: round(sum(gunluk[-n:]) / sum(gunluk[-2 * n:-n]) - 1, 4)  # noqa: E731
+    return {"dun": round(gunluk[-1]), "d1": d(1), "d3": d(3), "d7": d(7)}
+
+
+def vadeli_hacim(coinler: list, gun: str) -> dict:
+    from concurrent.futures import ThreadPoolExecutor
+    son = datetime.strptime(gun, "%Y-%m-%d")
+    gunler = [(son - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(13, -1, -1)]
+    with ThreadPoolExecutor(16) as h:
+        seri = {c: list(h.map(lambda g, c=c: gun_hacmi(c, g), gunler)) for c in coinler}
+    tam = {c: l for c, l in seri.items() if hacim_ozeti(l)}
+    toplam = [sum(l[i] for l in tam.values()) for i in range(14)] if tam else []
+    return {"gun": gun, "coin": {c: hacim_ozeti(l) for c, l in tam.items()}, "genel": hacim_ozeti(toplam), "genel_coin": len(tam)}
 
 
 S3_LISTE = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision?prefix=data/futures/um/daily/metrics/&delimiter=/"
@@ -177,6 +211,14 @@ def main(argv=None) -> int:
             sonuc["kaynak_durumu"][ad] = f"tamam ({n})"
         except Exception as e:  # noqa: BLE001 — bir kaynak düşerse diğerleri yazılır
             sonuc["kaynak_durumu"][ad] = f"HATA: {str(e)[:150]}"
+    try:                                                  # vadeli işlem hacmi: 1 gün / 3 gün / 1 hafta değişim
+        ar = sonuc.get("binance_arsiv") or {}
+        if not ar.get("gun"):
+            raise RuntimeError("arşiv günü yok")
+        sonuc["vadeli_hacim"] = vadeli_hacim(list(ar["coin"]), ar["gun"])
+        sonuc["kaynak_durumu"]["vadeli_hacim"] = f"tamam ({len(sonuc['vadeli_hacim']['coin'])})"
+    except Exception as e:  # noqa: BLE001
+        sonuc["kaynak_durumu"]["vadeli_hacim"] = f"HATA: {str(e)[:150]}"
     try:                                                  # telefondaki "V" işaretleri için
         gun = (sonuc.get("binance_arsiv") or {}).get("gun") or (simdi - timedelta(days=1)).strftime("%Y-%m-%d")
         sonuc["vadeli_liste"] = {"gun": gun, "coinler": vadeli_liste(gun)}

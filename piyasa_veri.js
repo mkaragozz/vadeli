@@ -143,3 +143,63 @@ export function duvarlar(bids, asks, fiyat, { aralik = 0.05, kova = 0.0025, kat 
   const a2 = yakin(alis, 0.02), s2 = yakin(satis, 0.02);
   return { alisDuvar: secic(alis), satisDuvar: secic(satis), alis2: a2, satis2: s2, denge: a2 + s2 > 0 ? a2 / (a2 + s2) : null, ortanca };
 }
+
+// ------------------------------------------------------------------ vadeli verilerini sade dille yorumlama
+/** Long/short oranını yüzdeye çevirir: 1,5 → %60 long, %40 short. */
+export function lsYuzde(r) {
+  if (r == null || !isFinite(r) || r <= 0) return null;
+  const l = Math.round((r / (1 + r)) * 100);
+  return { long: l, short: 100 - l };
+}
+
+/** Açık pozisyon değişimi + fiyat değişimi → ne oluyor? (klasik dört durum; %1'in altı "belirgin değişim yok") */
+export function oiYorum(oiDeg, fiyatDeg) {
+  if (oiDeg == null || !isFinite(oiDeg)) return null;
+  if (Math.abs(oiDeg) < 0.01) return { kod: "sabit", metin: "Açık pozisyon neredeyse değişmedi: yeni para girmiyor, çıkmıyor; piyasa bekliyor." };
+  if (fiyatDeg == null || !isFinite(fiyatDeg)) return { kod: oiDeg > 0 ? "artis" : "azalis",
+    metin: oiDeg > 0 ? "Açık pozisyon arttı: vadeliye yeni para giriyor, hareketler sertleşebilir." : "Açık pozisyon azaldı: pozisyonlar kapanıyor, piyasa soğuyor." };
+  const y = fiyatDeg >= 0;
+  if (oiDeg > 0 && y) return { kod: "guclu-yukselis", metin: "Fiyat yükselirken açık pozisyon da arttı: yeni alıcılar giriyor, yükseliş güçlü görünüyor." };
+  if (oiDeg > 0 && !y) return { kod: "guclu-dusus", metin: "Fiyat düşerken açık pozisyon arttı: yeni short'lar açılıyor, düşüş baskısı güçlü." };
+  if (oiDeg < 0 && y) return { kod: "zayif-yukselis", metin: "Fiyat yükselirken açık pozisyon azaldı: yükselişi short'ların kapanması itiyor; yeni alıcı az, yükseliş zayıf olabilir." };
+  return { kod: "yorgun-dusus", metin: "Fiyat düşerken açık pozisyon azaldı: long'lar kapanıyor ya da tasfiye oluyor; düşüş yorulmaya başlamış olabilir." };
+}
+
+/** Bütün sayılardan kısa özet cümleler. Yön tahmini yapmaz; kalabalığın nerede olduğunu söyler. */
+export function vadeliOzet({ ls_hesap, ls_buyuk, alici_satici, fonlama8s, oi_degisim, fiyat_degisim } = {}) {
+  const c = [];
+  const h = lsYuzde(ls_hesap), b = lsYuzde(ls_buyuk);
+  if (b) c.push(b.long >= 55 ? `Büyük oyuncular ağırlıklı yükselişe oynuyor (pozisyonları: %${b.long} long, %${b.short} short).`
+    : b.long <= 45 ? `Büyük oyuncular ağırlıklı düşüşe oynuyor (pozisyonları: %${b.long} long, %${b.short} short).` : "Büyük oyuncular kararsız: long ve short pozisyonları yaklaşık eşit.");
+  if (h) c.push(h.long >= 55 ? `Hesapların çoğu long (%${h.long} long, %${h.short} short): kalabalık yükseliş bekliyor.`
+    : h.long <= 45 ? `Hesapların çoğu short (%${h.long} long, %${h.short} short): kalabalık düşüş bekliyor.` : "Hesaplar long ve short arasında dengeli dağılmış.");
+  if (h && b && (h.long >= 55) !== (b.long >= 55) && Math.abs(h.long - b.long) >= 8)
+    c.push("Küçük hesaplarla büyük oyuncular farklı yönde: böyle zamanlarda genellikle büyük oyuncuların tarafı daha dikkatle izlenir.");
+  if (alici_satici != null) c.push(alici_satici >= 1.05 ? "Piyasa fiyatından alanlar satanlardan fazla (alım iştahı var)."
+    : alici_satici <= 0.95 ? "Piyasa fiyatından satanlar alanlardan fazla (satış baskısı var)." : "Alım ve satım baskısı dengede.");
+  const o = oiYorum(oi_degisim, fiyat_degisim); if (o) c.push(o.metin);
+  const kalabalik = (h && h.long >= 67) || (fonlama8s != null && fonlama8s > 0.0003);
+  const kalabalikS = (h && h.long <= 40) || (fonlama8s != null && fonlama8s < -0.0001);
+  if (kalabalik) c.push("⚠️ Long tarafı çok kalabalık: ani bir düşüşte zorunlu kapanmalar (likidasyon) düşüşü hızlandırabilir.");
+  else if (kalabalikS) c.push("⚠️ Short tarafı kalabalık: ani bir yükselişte short sıkışması yaşanabilir.");
+  return c;
+}
+
+/** Toplanan coinlerin verisinden genel piyasa: açık pozisyon ağırlıklı ortalamalar. */
+export function genelVadeli(v) {
+  const ar = Object.values(v?.binance_arsiv?.coin || {}).filter((x) => x && x.oi_usd > 0);
+  const hl = Object.values(v?.hyperliquid || {}).filter((x) => x && x.oi_usd > 0);
+  if (!ar.length && !hl.length) return null;
+  const ort = (l, k) => { const g = l.filter((x) => x[k] != null && isFinite(x[k])); const w = g.reduce((s, x) => s + x.oi_usd, 0);
+    return w ? g.reduce((s, x) => s + x[k] * x.oi_usd, 0) / w : null; };
+  const oiAr = ar.reduce((s, x) => s + x.oi_usd, 0);
+  const oncekiAr = ar.reduce((s, x) => s + (x.oi_degisim != null ? x.oi_usd / (1 + x.oi_degisim) : x.oi_usd), 0);
+  return {
+    coin_ar: ar.length, coin_hl: hl.length,
+    oi_ar: oiAr || null, oi_degisim: oiAr && oncekiAr ? oiAr / oncekiAr - 1 : null,
+    ls_hesap: ort(ar, "ls_hesap"), ls_buyuk: ort(ar, "ls_buyuk"), alici_satici: ort(ar, "alici_satici"),
+    buyuk_long_coin: ar.filter((x) => x.ls_buyuk > 1).length,
+    oi_hl: hl.reduce((s, x) => s + x.oi_usd, 0) || null, fonlama8s: ort(hl, "fonlama8s"),
+    fonlama_pozitif: hl.length ? hl.filter((x) => x.fonlama8s > 0).length / hl.length : null,
+  };
+}

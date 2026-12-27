@@ -37,6 +37,7 @@ def test_hepsi(tmp_path, monkeypatch):
         raise AssertionError(url)
     monkeypatch.setattr(V, "al", sahte)
     monkeypatch.setattr(V, "vadeli_liste", lambda gun: ["BTC", "1000PEPE"])
+    monkeypatch.setattr(V, "vadeli_hacim", lambda coinler, gun: {"gun": gun, "coin": {"BTC": {"dun": 1, "d1": 0, "d3": 0, "d7": 0}}, "genel": None, "genel_coin": 1})
     import datetime as dt
     monkeypatch.setattr(V, "datetime", type("D", (dt.datetime,), {"now": staticmethod(lambda tz=None: dt.datetime(2026, 12, 27, 12, tzinfo=dt.timezone.utc))}))
     cikti = tmp_path / "v.json"
@@ -84,3 +85,27 @@ def test_vadeli_liste(monkeypatch):
     monkeypatch.setattr(V.urllib.request, "urlopen", ac)
     l = V.vadeli_liste("2026-12-26")
     assert len(l) == 120 and "C0" in l and "LUNA" not in l and not any(x.startswith("BTCUSDC") for x in l)
+
+
+def test_arsiv_satir_sirasi(monkeypatch):
+    """Binance dosyasında 00:00 satırı sonda gelebilir: değişim saat sırasına göre ilk → son hesaplanmalı."""
+    import io as _io, zipfile as _zf
+    bas = "create_time,symbol,sum_open_interest,sum_open_interest_value,count_toptrader_long_short_ratio,sum_toptrader_long_short_ratio,count_long_short_ratio,sum_taker_long_short_vol_ratio\n"
+    sat = ["2026-12-26 00:05:00,X,1,110,1,2,1.5,1\n", "2026-12-26 23:55:00,X,1,120,1,3,2.0,1\n", "2026-12-26 00:00:00,X,1,100,1,1,1.0,1\n"]
+    b = _io.BytesIO()
+    with _zf.ZipFile(b, "w") as z:
+        z.writestr("X-metrics.csv", bas + "".join(sat))
+    monkeypatch.setattr(V, "al", lambda url, deneme=3, ham=False: b.getvalue())
+    r = V.arsiv_gun("X", "2026-12-26")
+    assert r["oi_usd"] == 120 and r["oi_degisim"] == 0.2 and r["ls_hesap"] == 2.0 and r["ls_buyuk"] == 3.0
+
+
+def test_hacim_ozeti_ve_genel(monkeypatch):
+    """1 gün: dün/önceki gün; 3 gün: son 3 gün toplamı / önceki 3 gün; eksik gün olan coin genele katılmaz."""
+    l = [10.0] * 7 + [10, 10, 10, 10, 20, 20, 30]
+    o = V.hacim_ozeti(l)
+    assert o == {"dun": 30, "d1": 0.5, "d3": round(70 / 30 - 1, 4), "d7": round(110 / 70 - 1, 4)}
+    assert V.hacim_ozeti(l[:-1]) is None and V.hacim_ozeti(l[:-1] + [None]) is None
+    monkeypatch.setattr(V, "gun_hacmi", lambda c, g: None if (c == "Y" and g.endswith("20")) else (2.0 if c == "X" else 1.0))
+    r = V.vadeli_hacim(["X", "Y"], "2026-12-26")
+    assert list(r["coin"]) == ["X"] and r["genel_coin"] == 1 and r["genel"]["dun"] == 2

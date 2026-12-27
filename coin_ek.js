@@ -2,7 +2,7 @@
  * emir defteri duvarları ve bu coinle ilgili son haberler. Her bölüm kendi verisini alır; biri gelmezse diğerleri görünür. */
 import { el, spotAl } from "./tarama.js";
 import { hacimDurumu, dagitim, btcIliski, duvarlar } from "./piyasa_veri.js";
-import { coinVadeli, usd } from "./nabiz.js";
+import { coinVadeli, usd, vadeliKart } from "./nabiz.js";
 import { veriAl, coinHaberleri, once } from "./veri_dosya.js";
 
 const yz = (x, n = 1) => (x == null || !isFinite(x) ? "-" : (x > 0 ? "+" : "") + (x * 100).toFixed(n).replace(".", ",") + "%");
@@ -29,7 +29,17 @@ export function ekKur(sembol, m1) {
     btcK.replaceChildren(...btcIcerik(btcIliski(m1.t, m1.c, kapali.map((x) => x[0]), kapali.map((x) => +x[4]))));
   }).catch(() => btcK.replaceChildren(el("h3", { class: "kart-baslik" }, "🔗 Bitcoin'le ilişki"), el("p", { class: "soluk" }, "Bitcoin verisi alınamadı.")));
   // Vadeli
-  coinVadeli(baz).then((v) => vadK.replaceChildren(...vadeliIcerik(v))).catch(() => vadK.remove());
+  coinVadeli(baz).then((v) => {
+    if (!v || (!v.hl && !v.ar)) { vadK.replaceChildren(...vadeliIcerik(v)); return; }
+    let fd = null;                                         // arşiv günündeki fiyat değişimi (para girişini fiyatla birlikte yorumlamak için)
+    const i = v.gun ? m1.t.findIndex((t) => new Date(t).toISOString().slice(0, 10) === v.gun) : -1;
+    if (i > 0) fd = m1.c[i] / m1.c[i - 1] - 1;
+    const k = vadeliKart("📊 Vadeli verileri", { fonlama8s: v.hl?.fonlama8s, hacim: v.hacim, oi_usd: v.ar?.oi_usd ?? v.hl?.oi_usd, oi_degisim: v.ar?.oi_degisim, fiyat_degisim: fd,
+      ls_hesap: v.ar?.ls_hesap, ls_buyuk: v.ar?.ls_buyuk, alici_satici: v.ar?.alici_satici },
+      `Fonlama: ${once(v.guncelleme)} · Diğerleri: ${v.gun || "-"} günü (1 gün gecikmeli). Bu veriler GitHub'da toplanır, çünkü internet sağlayıcın vadeli borsalarını engelliyor.`
+      + (v.ar ? "" : " Long/short verisi yalnız en büyük coinler için toplanır."));
+    vadK.replaceChildren(...k.childNodes);
+  }).catch(() => vadK.remove());
   // Emir defteri (sayfa açıkken 30 saniyede bir yenilenir)
   clearInterval(defterZamanlayici);
   const defterYenile = () => spotAl(`/api/v3/depth?symbol=${encodeURIComponent(sembol)}&limit=1000`).then((o) => {
