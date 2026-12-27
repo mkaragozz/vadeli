@@ -2,6 +2,7 @@
 import { ekranKur as taramaKur } from "./tarama.js";
 import { ekranKur as analizKur, alarmIzle, alarmlar } from "./analiz.js";
 import { ekranKur as firsatKur } from "./firsat.js";
+import { ekranKur as coinKur } from "./coin.js";
 
 const kurulu = {};
 async function istatistikAl() {
@@ -18,9 +19,13 @@ async function kontrol() {
   if ((h.startsWith("#/firsat") || document.getElementById("firsatAyarKok")) && !kurulu.firsat && document.getElementById("firsatKok")) {
     kurulu.firsat = firsatKur(document.getElementById("firsatKok"));
   }
-  if ((h.startsWith("#/analiz") || h.startsWith("#/coin")) && !kurulu.analiz && document.getElementById("analizKok")) {
-    kurulu.analiz = analizKur(document.getElementById("analizKok"));
+  if (h.startsWith("#/coin") && !kurulu.coin && document.getElementById("coinKok")) {
+    kurulu.coin = coinKur(document.getElementById("coinKok"));
   }
+  if (h.startsWith("#/analiz") && !kurulu.analiz && document.getElementById("analizKok")) analizKurulum();
+}
+function analizKurulum() {
+  if (!kurulu.analiz) kurulu.analiz = analizKur(document.getElementById("analizKok"));
 }
 // Ortak kısa bildirim (her iki arayüzde #bildirim kutusu var)
 document.addEventListener("analiz-bildirim", (e) => {
@@ -30,5 +35,7 @@ document.addEventListener("analiz-bildirim", (e) => {
   clearTimeout(t._z); t._z = setTimeout(() => t.classList.add("gizli"), 6000);
 });
 window.addEventListener("hashchange", kontrol);
+// Telefonda gelişmiş sinyal listesi yalnız açılınca kurulur (50 coini tarar)
+document.getElementById("analizAc")?.addEventListener("toggle", (e) => { if (e.target.open) analizKurulum(); });
 kontrol();
 if (alarmlar().some((x) => x.durum !== "teyit" && x.durum !== "iptal")) alarmIzle(); // bekleyen alarm varsa hangi sekmede olursa olsun izle

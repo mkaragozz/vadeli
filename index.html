@@ -14,13 +14,14 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="ikon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ikon-192.png">
-<link rel="stylesheet" href="stil.css?v=8">
+<link rel="stylesheet" href="stil.css?v=9">
 <script src="tema.js"></script>
 </head>
 <body>
 <header class="ust">
   <div class="baslik">
     <a class="marka" href="#/firsat"><svg class="marka-ikon" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--vurgu)"/><stop offset="1" stop-color="var(--vurgu2)"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#mg)"/><rect x="7" y="16" width="4" height="9" rx="1.5" fill="var(--marka-cubuk)"/><rect x="14" y="11" width="4" height="14" rx="1.5" fill="var(--marka-cubuk)"/><rect x="21" y="6" width="4" height="19" rx="1.5" fill="var(--marka-cubuk)"/></svg><strong class="marka-ad">Borsa Veri <b>Analisti</b></strong></a>
+    <button id="yardimDugme" type="button" class="ikon-dugme" aria-label="Bu sayfa nasıl kullanılır?" title="Bu sayfa nasıl kullanılır?">?</button>
     <button id="temaDugme" type="button" class="ikon-dugme" aria-label="Tema">◐</button>
   </div>
   <div id="kurBandi" class="kur-bandi gizli">
@@ -39,12 +40,24 @@
 
 <main>
   <section id="s-firsat" class="ekran gizli">
+    <p id="selam" class="selam gizli"></p>
+    <div id="tanitim" class="kart tanitim gizli">
+      <h3 class="kart-baslik">👋 Hoş geldin!</h3>
+      <p>Bu uygulama Binance'teki coinleri tarar ve geçmişte işe yaramış durumlara göre fırsatları, olasılıklarıyla gösterir.</p>
+      <ol>
+        <li><b>Fırsatlar:</b> altın kenarlı kartlar önerilenlerdir; kazanma olasılığı %51'in altındakiler gösterilmez.</li>
+        <li><b>Coin:</b> bir coinin kısa, orta ve uzun vadede yükselme olasılığını, stop ve hedeflerini incele.</li>
+        <li><b>Ben:</b> önce hesabını ve riskini ayarla; kullanma kılavuzu da orada.</li>
+      </ol>
+      <p class="not">⚠️ Olasılıklar geçmişe dayanır, geleceği garanti etmez. Yatırım tavsiyesi değildir; uygulama emir göndermez. Sağ üstteki <b>?</b> her sayfanın açıklamasını açar.</p>
+      <div class="dugme-satir"><button id="tanitimTamam" type="button">Anladım</button><a class="dugme-bag" href="#/ben?k=firsat">📖 Kılavuzu aç</a></div>
+    </div>
     <div id="firsatKok"></div>
     <p class="alt-uyari">Yatırım tavsiyesi değildir. Kaldıraç zararı büyütür; stop'u mutlaka borsada gir.</p>
   </section>
 
   <section id="s-coin" class="ekran gizli">
-    <div id="analizKok"></div>
+    <div id="coinKok"></div>
     <div class="kart">
       <h3 class="kart-baslik">📈 4 saatlik grafik</h3>
       <div class="filtre"><input id="gSembol" list="sembolListe" placeholder="Sembol (ör. BTCUSDT)" maxlength="20" aria-label="Sembol">
@@ -55,6 +68,8 @@
         <p class="not">4 saatlik mumlar · turuncu: EMA200 trend çizgisi · yatay çizgiler: kayıtlı pozisyonlarının girişi, stopu ve likidasyonu.
         Grafik: TradingView Lightweight Charts™ (Apache 2.0, yerel dosya; veri doğrudan Binance'ten).</p></details>
     </div>
+    <details class="kart ayrinti" id="analizAc"><summary>📋 Tüm coinlerin formasyon sinyalleri (gelişmiş)</summary>
+      <div id="analizKok"></div></details>
   </section>
 
   <section id="s-piyasa" class="ekran gizli">
@@ -98,6 +113,8 @@
       <div id="pozListe" class="kartlar"></div>
     </div>
 
+    <div id="benKok"></div>
+
     <div class="kart">
       <h3 class="kart-baslik">🔔 Bildirim</h3>
       <p class="soluk">Kurduğun fiyat alarmları için uygulama açıkken bildirim gelir. Uygulama kapalıyken de uyarı gönderen servis yakında eklenecek.</p>
@@ -117,7 +134,7 @@
 
 <div id="bildirim" class="toast gizli" role="status"></div>
 <script src="lib/lightweight-charts.standalone.production.js"></script>
-<script type="module" src="uygulama.js?v=3"></script>
-<script type="module" src="tarama_baslat.js?v=4"></script>
+<script type="module" src="uygulama.js?v=4"></script>
+<script type="module" src="tarama_baslat.js?v=5"></script>
 </body>
 </html>

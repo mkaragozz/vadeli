@@ -13,6 +13,7 @@ import { riskHesapla } from "./strateji.js";
 import * as F from "./formasyon.js";
 import * as H from "./hesap.js";
 import { coinIkon } from "./coin_ikon.js";
+import { hesaplayici } from "./islem_hesap.js";
 
 export const VADE = {
   kisa: { ad: "Kısa", alt: "4 saatlik · 1-5 gün", tfler: ["4h"] },
@@ -24,7 +25,6 @@ const TF_VADE = { "4h": "kisa", "1d": "orta", "3d": "orta", "1w": "uzun" };
 const YAKIN_ATR = 1.5;                              // bekleyen kırılım: seviyeye en çok 1,5 ATR kala gösterilir
 const AYAR_ANAHTAR = "firsat:ayar";
 const MALIYET_TEK = 0.0015;                         // spot: komisyon + kayma, yön başına (araştırmayla aynı)
-const GENEL_MALIYET = 0.05;                         // genel hesaplayıcı: maliyetin risk içindeki tipik payı (%5)
 
 // ------------------------------------------------------------------ hesap
 function etiketi(st) { return !st ? "yok" : st.dogrulanmis ? "dogrulanmis" : st.umut ? "umut" : "deneysel"; }
@@ -101,17 +101,21 @@ const oran = (x) => (x == null || !isFinite(x) ? "-" : "%" + Math.round(x * 100)
 const usd = (x) => (x == null || !isFinite(x) ? "-" : x >= 1e4 ? Math.round(x).toLocaleString("tr-TR") : x >= 100 ? x.toFixed(0) : x.toFixed(2));
 const ETIKET_AD = { dogrulanmis: "★ doğrulanmış", umut: "◆ umut verici", deneysel: "🧪 deneysel", yok: "" };
 const $$ = (s, k = document) => [...k.querySelectorAll(s)];
+const COIN_VAR = () => !!document.getElementById("coinKok");   // Coin sayfası yalnız telefon arayüzünde var
 
 function ayarOku() {
-  const v = { hesap: 1000, risk: 0.5, kaldirac: 5, vade: "hepsi", yon: "", tip: "", pazar: "", minHacim: 1e7, islem: 10, esik: 50 };
-  try { return { ...v, ...JSON.parse(localStorage.getItem(AYAR_ANAHTAR) || "{}") }; } catch { return v; }
+  const v = { hesap: 1000, risk: 0.5, kaldirac: 5, vade: "hepsi", yon: "", tip: "", pazar: "", minHacim: 1e7, islem: 10, esik: 51, dusukGoster: false };
+  let a;
+  try { a = { ...v, ...JSON.parse(localStorage.getItem(AYAR_ANAHTAR) || "{}") }; } catch { a = v; }
+  if (!(a.esik >= 51)) a.esik = 51;   // kullanıcı isteği: %51 altı öneri ve liste yok
+  return a;
 }
 function ayarYaz(a) { try { localStorage.setItem(AYAR_ANAHTAR, JSON.stringify(a)); } catch { /* yok */ } }
 
 // ------------------------------------------------------------------ ekran
 export function ekranKur(kok) {
   const a = ayarOku();
-  const d = { veri: {}, evren: null, liste: [] };  // liste: süzülmüş fırsatlar (hesaplayıcı ortalaması için)
+  const d = { veri: {}, evren: null, liste: [], ara: "" };
   const durum = el("p", { class: "soluk" });
   const icerik = el("div");
 
@@ -137,7 +141,7 @@ export function ekranKur(kok) {
   };
   const ayarKutu = el("details", { class: "kart firsat-ayar" }, el("summary", {}, "⚙️ Hesap ve risk ayarları"),
     el("div", { class: "form" }, sayi("hesap", "Hesap (USDT)", 10, 1e8, "any"), riskAyar(),
-      sayi("kaldirac", "Kaldıraç tavanı (x)", 1, 50, 1), sayi("esik", "Öneri için en az kazanma olasılığı %", 30, 90, 1)),
+      sayi("kaldirac", "Kaldıraç tavanı (x)", 1, 50, 1), sayi("esik", "En az kazanma olasılığı % (altındakiler gizlenir)", 51, 90, 1)),
     el("p", { class: "not" }, "Kaldıraç, stop her zaman likidasyon mesafesinin en fazla yarısında kalacak şekilde hesaplanır. Kaldıraç riski değil, yalnız bağlanan teminatı değiştirir: risk = stop mesafesi × pozisyon."));
 
   const btn = (grup, deger, metin) => el("button", { "data-g": grup, "data-v": deger, onclick: () => { a[grup] = deger; ayarYaz(a); ciz(); } }, metin);
@@ -156,8 +160,11 @@ export function ekranKur(kok) {
       "1:X: riske ettiğin her 1 birime karşı hedefte kazanacağın. ",
       "Beklenen: komisyon ve kayma düşüldükten sonra 1 birim riske karşı geçmişteki ortalama net kazanç (+0,10 = riske ettiğin her 100 TL'ye ortalama +10 TL). ",
       "Eksi ise geçmişte zarar ettirmiştir. Liste beklenen kazanca göre sıralıdır. Hiçbiri kâr garantisi değildir."));
-  const hesapKutu = el("details", { class: "kart hesap-kutu" }, el("summary", {}, "💰 Hedef hesaplayıcı: kaç işlemde param 2 kat olur?"));
-  hesapKutu.addEventListener("toggle", () => { if (hesapKutu.open) hesapCiz(); });
+  const hesap = hesaplayici(() => ({ hesap: a.hesap, risk: a.risk }));
+  const araKutu = el("input", { type: "search", class: "ara-kutu", placeholder: "🔎 Listede coin ara (ör. SOL)", maxlength: "15", "aria-label": "Listede coin ara",
+    oninput: (e) => { d.ara = e.target.value.trim().toUpperCase(); ciz(); } });
+  const dusukSec = el("label", { class: "onay-satir" }, el("input", { type: "checkbox", onchange: (e) => { a.dusukGoster = e.target.checked; ayarYaz(a); ciz(); } }),
+    " Kazanma olasılığı düşük olanları da göster");
   const serit = el("div", { class: "serit" });
   const ayarYeri = document.getElementById("firsatAyarKok");
   if (ayarYeri) {
@@ -166,8 +173,8 @@ export function ekranKur(kok) {
   }
   const ayarYolu = ayarYeri ? el("a", { class: "ayar-yolu", href: "#/ben" }, "⚙️ Ayarlar") : null;
   const suzgec = el("details", { class: "suzgec" }, el("summary", {}, "🔽 Süzgeç"),
-    el("div", { class: "filtre" }, yonSec, tipSec, pazarSec, hacimSec), bilgi);
-  kok.replaceChildren(serit, ...(ayarYeri ? [] : [ayarKutu]), hesapKutu, vadeler, suzgec,
+    el("div", { class: "filtre" }, yonSec, tipSec, pazarSec, hacimSec), dusukSec, bilgi);
+  kok.replaceChildren(serit, ...(ayarYeri ? [] : [ayarKutu]), hesap.kutu, vadeler, el("div", { class: "ara-satir" }, araKutu, suzgec),
     el("div", { class: "durum-satir" }, durum, yenile, ayarYolu), icerik);
 
   /** Üstteki özet şeridi: Bitcoin fiyatı, piyasanın genel yönü, uygun fırsat sayısı. */
@@ -211,7 +218,9 @@ export function ekranKur(kok) {
     }
     for (const f of out) f.oneri = oneriSec(f);
     return out.filter((f) => (a.vade === "hepsi" || f.vade === a.vade) && (!a.yon || String(f.yon) === a.yon) && (!a.tip || f.tip === a.tip)
-      && (!a.pazar || (a.pazar === "vadeli" ? f.meta.vadeli : !f.meta.vadeli)))
+      && (!a.pazar || (a.pazar === "vadeli" ? f.meta.vadeli : !f.meta.vadeli))
+      && (a.dusukGoster || f.hedefler.some((h) => h.p * 100 >= a.esik))
+      && (!d.ara || f.sembol.replace(/USDT$/, "").includes(d.ara)))
       .sort((x, y) => (!!y.oneri - !!x.oneri) || ((y.oneri || y.enIyi).ev - (x.oneri || x.enIyi).ev) || ETIKET_SIRA[y.etiket] - ETIKET_SIRA[x.etiket]);
   }
 
@@ -271,7 +280,7 @@ export function ekranKur(kok) {
     const girisMetin = f.tip === "hemen" ? `~${fiyatM(f.giris)}` : `${sat ? "≤" : "≥"} ${fiyatM(f.giris)}`;
     return el("div", { class: `kart firsat ${sat ? "sat" : "al"}${f.oneri ? " oneri-var" : ""}` },
       el("div", { class: "ust-satir kbas" }, coinIkon(coin, 40),
-        el("div", { class: "kad" }, el("b", { class: "coin-ad" }, coin),
+        el("div", { class: "kad" }, COIN_VAR() ? el("a", { class: "coin-ad coin-bag", href: `#/coin?sembol=${f.sembol}`, title: "Coin sayfasında incele" }, coin, " ›") : el("b", { class: "coin-ad" }, coin),
           el("span", {}, `${VADE[f.vade].ad} vade · ${TF[f.tf].ad} · ${vadeli ? "Spot + Vadeli" : "Spot"}`)),
         el("span", { class: "yon-rozet " + (sat ? "sat" : "al") }, sat ? "SAT" : "AL")),
       f.etiket !== "yok" ? el("div", { class: "rozetler" },
@@ -293,65 +302,29 @@ export function ekranKur(kok) {
         !sat ? el("div", {}, el("span", {}, "Spot"), el("b", {}, `${usd(Math.min(rk.notional, a.hesap))} $ al`),
           el("i", {}, `${(Math.min(rk.notional, a.hesap) / f.giris).toPrecision(4)} ${coin} · kaldıraçsız`)) : null) : null,
       sat && !vadeli ? el("p", { class: "not" }, "Spotta açığa satış yok: elinde varsa sat, yoksa alma.") : null,
+      el("div", { class: "kart-dugmeler" },
+        el("button", { class: "kucuk ikincil", onclick: () => hesap.doldur({ yon: f.yon, giris: f.giris, stop: f.oneri?.stop ?? f.stop, sembol: coin }) }, "🧮 Hesapla"),
+        COIN_VAR() ? el("a", { class: "dugme-bag", href: `#/coin?sembol=${f.sembol}` }, "🪙 Coin sayfası") : null),
       f.tip === "bekleyen" ? el("button", { class: "kucuk ikincil", onclick: () => {
         alarmEkle({ sembol: f.sembol, seviye: f.giris, yon: sat ? "asagi" : "yukari", tf: f.tf, not: `Fırsat: ${sat ? "destek" : "direnç"} kırılımı` });
         alarmIzle(); document.dispatchEvent(new CustomEvent("analiz-bildirim", { detail: `🔔 Alarm kuruldu: ${coin} ${fiyatM(f.giris)}` }));
       } }, "🔔 Kırılınca haber ver") : null);
   }
 
-  /** Listedeki fırsatların 1:1 / 1:2 / 1:3 için ortalama geçmiş tutma oranı (yoksa genel taban). */
-  function ortalamaP() {
-    const t = { 1: [], 2: [], 3: [] };
-    for (const f of d.liste) for (const h of f.hedefler) if (t[h.k]) t[h.k].push(h.p);
-    const v = { 1: 0.53, 2: 0.37, 3: 0.27 };
-    for (const k of [1, 2, 3]) if (t[k].length >= 10) v[k] = t[k].reduce((x, y) => x + y, 0) / t[k].length;
-    return v;
-  }
-
-  function hesapCiz() {
-    const n = a.islem, P = ortalamaP(), m = GENEL_MALIYET;
-    const riskler = [...new Set([a.risk, 1, 2, 5, 10, 20])].sort((x, y) => x - y);
-    const islemSec = el("select", { onchange: (e) => { a.islem = +e.target.value; ayarYaz(a); hesapCiz(); } },
-      [10, 20, 50, 100].map((v) => el("option", { value: v, selected: v === n || null }, `${v} işlem`)));
-    const hucre = (s, enIyi) => el("td", { class: enIyi ? "en-iyi" : "" }, s.gereken === null ? el("span", { class: "soluk" }, "imkânsız")
-      : [el("b", {}, "%" + (s.ikiKat * 100).toFixed(s.ikiKat < 0.01 ? 2 : 1)), el("small", {}, `${s.gereken}/${n} kazanç`),
-        el("small", { class: s.yari > s.ikiKat ? "negatif" : "" }, `yarı %${(s.yari * 100).toFixed(1)}`)]);
-    const satirlar = riskler.map((r) => {
-      const ss = [1, 2, 3].map((k) => H.senaryo(n, k, r / 100, P[k], m));
-      const en = Math.max(...ss.map((s) => s.ikiKat));
-      return el("tr", { class: r === a.risk ? "benim" : "" }, el("td", {}, `%${r}${r === a.risk ? " (senin)" : ""}`), ss.map((s) => hucre(s, en > 0 && s.ikiKat === en)));
-    });
-    const ters = [1, 2, 3].map((k) => ({ k, t: H.tersHesap(n, k, P[k], m) }));
-    const enTers = ters.reduce((x, y) => (y.t.ikiKat > x.t.ikiKat ? y : x));
-    const yavas = [1, 2, 3].map((k) => ({ k, i: H.ikiKatIslem(k, a.risk / 100, P[k], m) }));
-    hesapKutu.replaceChildren(hesapKutu.firstChild,
-      el("div", { class: "filtre" }, islemSec, el("span", { class: "soluk" }, `Tutma oranları (listedeki fırsatların geçmiş ortalaması): 1:1 %${Math.round(P[1] * 100)} · 1:2 %${Math.round(P[2] * 100)} · 1:3 %${Math.round(P[3] * 100)}`)),
-      el("h4", {}, `${n} işlemde paranın 2 katına çıkma olasılığı`),
-      el("p", { class: "not" }, "Her hücrede: 2 kat olasılığı · kaç işlemin kazanması gerektiği · paranın yarıya düşme olasılığı (kırmızı: 2 kattan olası)."),
-      el("div", { class: "tablo-kap" }, el("table", { class: "hesap-tablo" },
-        el("thead", {}, el("tr", {}, el("th", {}, "Risk/işlem"), el("th", {}, "1:1"), el("th", {}, "1:2"), el("th", {}, "1:3"))), el("tbody", {}, satirlar))),
-      el("h4", {}, "Ters hesap: 2 kat için en uygun risk"),
-      el("ul", { class: "hesap-liste" }, ters.map(({ k, t }) => el("li", { class: t === enTers.t ? "en-iyi" : "" },
-        `1:${k} → her işlemde %${(t.r * 100).toFixed(1)} risk: 2 kat olasılığı `, el("b", {}, `%${(t.ikiKat * 100).toFixed(1)}`),
-        `, yarıya düşme %${(t.yari * 100).toFixed(1)}`, t === enTers.t ? " ← en yüksek olasılık" : ""))),
-      el("h4", {}, `Senin riskinle (%${a.risk}) 2 kat için ortalama kaç işlem?`),
-      el("ul", { class: "hesap-liste" }, yavas.map(({ k, i }) => el("li", {}, `1:${k} → `, i ? el("b", {}, `~${i} işlem`) : el("span", { class: "negatif" }, "olmaz (geçmiş ortalamaya göre bu oranda para büyümüyor)")))),
-      el("p", { class: "not" }, `Varsayımlar: her işlemde o anki bakiyenin seçilen yüzdesi riske edilir; maliyet (komisyon + kayma) riskin %${m * 100}'i; işlemler birbirinden bağımsız. `,
-        "Gerçekte aynı anda açılan işlemler birlikte kazanıp birlikte kaybeder; uç sonuçlar (2 kat da, yarıya düşme de) bu tablodan daha sık olabilir. ",
-        "Yüksek risk, 2 kat olasılığını biraz artırırken yarıya düşme olasılığını çok daha hızlı artırır."));
-  }
-
   function ciz() {
     $$("button", vadeler).forEach((b) => b.classList.toggle("secili", b.dataset.v === a.vade));
     yonSec.value = a.yon; tipSec.value = a.tip; pazarSec.value = a.pazar; hacimSec.value = String(a.minHacim);
+    dusukSec.firstChild.checked = !!a.dusukGoster;
     if (!Object.keys(d.veri).length) { seritCiz(null); icerik.replaceChildren(); return; }
     const l = listele();
     d.liste = l;
-    if (hesapKutu.open) hesapCiz();
+    hesap.yenile();
     const uygun = l.filter((f) => f.oneri).length;
     seritCiz(l);
     durum.textContent = `${l.length} fırsat · ${uygun} tanesi uygun (kazanma ≥ %${a.esik} ve geçmişte net kazandırmış) · ${Object.keys(d.veri).length}/4 zaman dilimi tarandı`;
-    icerik.replaceChildren(l.length ? el("div", { class: "kartlar" }, l.slice(0, 80).map(kart)) : el("p", { class: "soluk" }, "Bu süzgeçle şu an fırsat yok."));
+    icerik.replaceChildren(l.length ? el("div", { class: "kartlar" }, l.slice(0, 80).map(kart))
+      : el("p", { class: "soluk" }, d.ara ? `"${d.ara}" için şu an kazanma olasılığı %${a.esik} ve üstünde fırsat yok.` + (COIN_VAR() ? " Coin sayfasında incelemek için: " : "")
+        : "Bu süzgeçle şu an fırsat yok.", d.ara && COIN_VAR() ? el("a", { href: `#/coin?sembol=${d.ara}USDT` }, `${d.ara} sayfasını aç`) : null));
   }
 
   ciz();

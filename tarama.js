@@ -224,7 +224,9 @@ export function ekranKur(kok, secenek = {}) {
         sutunlar.map(([, f, sinif]) => el("td", { class: sinif ? sinif(x) : "" }, f(x)))))));
     return el("div", { class: "tablo-kap" }, t);
   }
-  const coinHucre = (x) => el("span", { class: "coin" }, x.baz, x.vadeli ? el("i", { class: "rozet-v", title: "Vadelide de işlem görüyor" }, "V") : null);
+  // Telefonda (Coin sayfası varsa) coin adına dokununca o coinin sayfası açılır
+  const coinHucre = (x) => el(document.getElementById("coinKok") ? "a" : "span", { class: "coin", href: document.getElementById("coinKok") ? `#/coin?sembol=${x.sembol}` : null },
+    x.baz, x.vadeli ? el("i", { class: "rozet-v", title: "Vadelide de işlem görüyor" }, "V") : null);
   const renk = (v) => (x) => (x[v] > 0 ? "pozitif" : x[v] < 0 ? "negatif" : "");
   const hacimEtiket = (x) => hacimSiniflari(x, esik()).map((s) => el("i", { class: "rozet-h " + s, title: SINIF_AD[s] }, SINIF_AD[s])) ;
 

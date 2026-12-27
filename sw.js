@@ -1,6 +1,6 @@
 /* Vadeli Tarayıcı (telefon) — yalnızca uygulama kabuğunu önbellekler; Binance verisini ASLA önbelleklemez. */
-const SURUM = "vadeli-9.2";
-const KABUK = ["./", "index.html", "stil.css?v=8", "tema.js", "lib/exo-2-latin-800-normal.woff2", "lib/exo-2-latin-ext-800-normal.woff2", "uygulama.js?v=3", "tarama.js", "tarama_baslat.js?v=4", "firsat.js", "hesap.js", "coin_ikon.js", "analiz.js", "meta.js", "meta_model.json", "formasyon.js", "formasyon_istatistik.json", "tarama_istatistik.json", "strateji.js", "binance.js",
+const SURUM = "vadeli-9.3";
+const KABUK = ["./", "index.html", "stil.css?v=9", "tema.js", "lib/exo-2-latin-800-normal.woff2", "lib/exo-2-latin-ext-800-normal.woff2", "uygulama.js?v=4", "tarama.js", "tarama_baslat.js?v=5", "firsat.js", "hesap.js", "coin_ikon.js", "coin.js", "islem_hesap.js", "ben.js", "analiz.js", "meta.js", "meta_model.json", "formasyon.js", "formasyon_istatistik.json", "tarama_istatistik.json", "strateji.js", "binance.js",
   "lib/lightweight-charts.standalone.production.js", "manifest.json", "ikon.svg", "ikon-192.png", "ikon-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(SURUM).then((c) => c.addAll(KABUK))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {

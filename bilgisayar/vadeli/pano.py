@@ -609,7 +609,7 @@ def uygulama_olustur(tarayici: Tarayici, cfg: A.Ayarlar) -> FastAPI:
             raise HTTPException(404)
         return FileResponse(yol, media_type="image/svg+xml", headers={"Cache-Control": "max-age=86400"})
 
-    for _ad in ("tema.js", "firsat.js", "hesap.js", "coin_ikon.js", "tarama.js", "tarama_baslat.js", "tarama_istatistik.json", "analiz.js", "formasyon.js", "strateji.js",
+    for _ad in ("tema.js", "firsat.js", "hesap.js", "coin_ikon.js", "coin.js", "islem_hesap.js", "tarama.js", "tarama_baslat.js", "tarama_istatistik.json", "analiz.js", "formasyon.js", "strateji.js",
                 "formasyon_istatistik.json", "meta.js", "meta_model.json"):
         app.add_api_route(f"/static/{_ad}", _ortak(_ad), methods=["GET"])
 

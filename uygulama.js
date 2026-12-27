@@ -1,4 +1,5 @@
 /* BORSA VERİ ANALİSTİ: telefon sürümü (kabuk: sekmeler, Coin grafiği, Pozisyonlarım, kurulum). Tüm veri textContent ile basılır (HTML kaçışı); kayıtlar yalnızca bu cihazda. */
+import { benKur, kilavuzAc, selamCiz, tanitimKur } from "./ben.js";
 import * as B from "./binance.js";
 import * as S from "./strateji.js";
 
@@ -70,7 +71,8 @@ function ekranYenile() {
   $("#s-" + hedef).classList.remove("gizli");
   $$("#sekmeler a").forEach((a) => a.classList.toggle("secili", a.dataset.sekme === hedef));
   if (hedef === "coin") { sembolListesi(); grafikAc(p.get("sembol")); }
-  if (hedef === "ben") pozCiz(p);
+  if (hedef === "ben") { pozCiz(p); benKur(); if (p.get("k")) { kilavuzAc(p.get("k")); return; } }
+  if (hedef === "firsat") selamCiz();
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", ekranYenile);
@@ -200,5 +202,8 @@ function bantGoster() {
 // ------------------------------------------------------------------ başlat
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 bantGoster();
+tanitimKur();
+// ❓ düğmesi: açık sekmenin kılavuz bölümüne gider
+$("#yardimDugme").addEventListener("click", () => { const { ad } = rota(); location.hash = `#/ben?k=${$("#s-" + ad) ? ad : "firsat"}`; });
 ekranYenile();
 caches?.keys?.().then((k) => { const v = k.find((x) => x.startsWith("vadeli-")); if (v && $("#uygSurum")) $("#uygSurum").textContent = v; }).catch(() => {});
