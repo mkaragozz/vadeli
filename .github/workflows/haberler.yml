@@ -1,4 +1,5 @@
 # 📰 Haberleri 30 dakikada bir toplar, Türkçeye çevirir ve 'veri' dalına haberler.json olarak yazar.
+# 📊 Aynı anda piyasa nabzını (korku endeksi, fonlama, açık pozisyon, long/short) vadeli.json olarak yazar.
 # Telefon uygulaması bu dosyayı okur. Açık depo olduğu için GitHub Actions ücretsizdir.
 name: Haberler
 
@@ -43,6 +44,9 @@ jobs:
         run: |
           python haber_toplayici/topla.py --cikti cikti/haberler.json \
             --onceki "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/veri/haberler.json"
+      - name: Piyasa nabzını topla
+        continue-on-error: true
+        run: python haber_toplayici/vadeli_topla.py --cikti cikti/vadeli.json
       - name: "veri dalına yaz (tek commit, geçmiş birikmez)"
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -51,6 +55,6 @@ jobs:
           git init -q -b veri
           git config user.name "haber-toplayici"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add haberler.json
-          git commit -q -m "haberler: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git add haberler.json $(test -f vadeli.json && echo vadeli.json)
+          git commit -q -m "veri: $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" veri
