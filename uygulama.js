@@ -112,7 +112,7 @@ async function grafikAc(sembol) {
     ekle(p.giris, "#c9d1d9", "poz"); ekle(p.stop, "#f0b429", "stop"); ekle(e.onerilen_stop, "#26a69a", "önerilen"); ekle(e.likidasyon, "#ef5350", "likid.");
   }
   const s = satir[satir.length - 1];
-  $("#grafikBilgi").textContent = `${sembol} · 4 saat · son fiyat ${fmt.f(s?.c)} · ${s?.rejim > 0 ? "EMA200 üstü (yükseliş eğilimi)" : "EMA200 altı (düşüş eğilimi)"}`;
+  $("#grafikBilgi").textContent = `${sembol} · 4 saat${B.kaynak.vadeliKapali ? " (spot fiyatı)" : ""} · son fiyat ${fmt.f(s?.c)} · ${s?.rejim > 0 ? "EMA200 üstü (yükseliş eğilimi)" : "EMA200 altı (düşüş eğilimi)"}`;
   g.chart.timeScale().fitContent();
 }
 

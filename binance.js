@@ -56,8 +56,33 @@ export async function evren(n) {
 }
 
 /** Yalnızca KAPANMIŞ mumlar: {t, o, h, l, c} dizileri. */
+// Vadeli sunucusu (fapi) bazı ülkelerde / internet sağlayıcılarında kapalı: o zaman aynı coinin SPOT mumları kullanılır.
+// Spot ve vadeli fiyatlar neredeyse aynıdır (fark genelde %0,1'in altında); grafik ve trend hesabı için yeterlidir.
+const SPOT = ["https://data-api.binance.vision", "https://api.binance.com"];
+export const kaynak = { vadeliKapali: false };
+async function spotMum(yol) {
+  let son = null;
+  for (const taban of SPOT) {
+    try {
+      const r = await fetch(taban + yol, { cache: "no-store" });
+      if (r.ok) return r.json();
+      son = new BinanceHatasi(r.status === 400 ? "Bu coin Binance spot'ta yok." : `Binance spot hatası (HTTP ${r.status}).`, "http");
+      if (r.status === 400) break;
+    } catch { son = new BinanceHatasi("Binance'e ulaşılamadı. İnternet bağlantınızı kontrol edin.", "ag"); }
+  }
+  throw son;
+}
 export async function mumlar(sembol, aralik = "4h", limit = 1000) {
-  const ham = await al(`/fapi/v1/klines?symbol=${encodeURIComponent(sembol)}&interval=${aralik}&limit=${limit}`);
+  const yol = `symbol=${encodeURIComponent(sembol)}&interval=${aralik}&limit=${limit}`;
+  let ham;
+  if (!kaynak.vadeliKapali) {
+    try { ham = await al(`/fapi/v1/klines?${yol}`, 2); }
+    catch (e) {
+      if (e.kod !== "ag" && e.kod !== "bolge") throw e;
+      kaynak.vadeliKapali = true;            // bu oturumda bir daha vadeliyi bekleme
+    }
+  }
+  if (!ham) ham = await spotMum(`/api/v3/klines?${yol}`);
   const simdi = Date.now();
   const m = { t: [], o: [], h: [], l: [], c: [] };
   for (const k of ham) {
