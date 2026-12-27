@@ -4,7 +4,7 @@
  * ne yaptığı, BTC günlük mumlarından (Binance spot) hesaplanır. */
 import { el, spotAl, acilir } from "./tarama.js";
 import { veriAl, once } from "./veri_dosya.js";
-import { korkuEtiket, korkuSonrasi, lsYuzde, oiYorum, vadeliOzet, genelVadeli, korkuDagilim, korkuBolge, KORKU_BOLGE } from "./piyasa_veri.js";
+import { korkuEtiket, korkuSonrasi, lsYuzde, oiYorum, vadeliOzet, genelVadeli, korkuDagilim, korkuBolge, KORKU_BOLGE, korkuDonemler } from "./piyasa_veri.js";
 
 const yz = (x, n = 1) => (x == null || !isFinite(x) ? "-" : (x > 0 ? "+" : "") + (x * 100).toFixed(n).replace(".", ",") + "%");
 const oran = (x) => (x == null ? "-" : "%" + Math.round(x * 100));
@@ -47,6 +47,15 @@ async function btcGunluk() {
   return hepsi;
 }
 
+const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+/** {bas, bit, gun} → "22 Eylül 2026" ya da "3 – 5 Mart 2026 (3 gün)" ya da "28 Şubat – 2 Mart 2026 (3 gün)" */
+function aralikTR({ bas, bit, gun }) {
+  const a = new Date(bas * 864e5), b = new Date(bit * 864e5);
+  const g = (d) => d.getUTCDate(), ay = (d) => AYLAR[d.getUTCMonth()], yil = (d) => d.getUTCFullYear();
+  if (gun === 1) return `${g(a)} ${ay(a)} ${yil(a)}`;
+  const sol = yil(a) !== yil(b) ? `${g(a)} ${ay(a)} ${yil(a)}` : ay(a) !== ay(b) ? `${g(a)} ${ay(a)}` : `${g(a)}`;
+  return `${sol} – ${g(b)} ${ay(b)} ${yil(b)} (${gun} gün)`;
+}
 const tarihTR = (gun, uzun = false) => new Date(gun * 864e5).toLocaleDateString("tr-TR", uzun ? { day: "2-digit", month: "2-digit", year: "numeric", weekday: "short" } : { day: "numeric", month: "long", year: "numeric" });
 
 /** 📅 Geçmiş veriler: Bu ay · Son 1 yıl · Tüm zamanlar (kapalı başlar, dokununca açılır) */
@@ -61,15 +70,30 @@ function korkuGecmisi(gecmis) {
     if (!d) return [el("p", { class: "soluk" }, "Veri yok.")];
     const enCok = Math.max(...d.bolgeler.map((b) => b.gun));
     return [el("small", { class: "soluk" }, `${tarihTR(d.bas)} – ${tarihTR(d.bit)} · ${d.toplam.toLocaleString("tr-TR")} gün`),
-      ...[...d.bolgeler].reverse().map((b) => el("div", { class: "kg-bolge" + (b.gun === enCok ? " en-cok" : "") },
-        ibre((b.alt + b.ust) / 2, { mini: true, renk: b.renk }),
-        el("div", { class: "kg-bolge-ic" },
-          el("div", { class: "kg-bolge-ust" }, el("b", { style: `color:${b.renk}` }, b.ad), el("span", {}, `${b.gun.toLocaleString("tr-TR")} gün · %${b.gun && b.oran < 0.01 ? (b.oran * 100).toFixed(1).replace(".", ",") : Math.round(b.oran * 100)}`)),
-          el("div", { class: "kg-cubuk" }, el("i", { style: `width:${b.gun ? Math.max(1, b.oran * 100) : 0}%;background:${b.renk}` }))))),
+      ...[...d.bolgeler].map((b, i) => ({ b, i })).reverse().map(({ b, i }) => {
+        const satir = [ibre((b.alt + b.ust) / 2, { mini: true, renk: b.renk }),
+          el("div", { class: "kg-bolge-ic" },
+            el("div", { class: "kg-bolge-ust" }, el("b", { style: `color:${b.renk}` }, b.ad), el("span", {}, `${b.gun.toLocaleString("tr-TR")} gün · %${b.gun && b.oran < 0.01 ? (b.oran * 100).toFixed(1).replace(".", ",") : Math.round(b.oran * 100)}`)),
+            el("div", { class: "kg-cubuk" }, el("i", { style: `width:${b.gun ? Math.max(1, b.oran * 100) : 0}%;background:${b.renk}` })))];
+        const sinif = "kg-bolge" + (b.gun === enCok ? " en-cok" : "");
+        if (!b.gun) return el("div", { class: sinif }, ...satir);
+        // Dokununca: hangi tarihlerde? Ardışık günler tek aralık
+        const liste = el("div", { class: "kg-donem" });
+        const det = el("details", { class: sinif + " kg-acilir" }, el("summary", {}, ...satir), liste);
+        det.addEventListener("toggle", () => { if (det.open && !liste.childNodes.length) donemCiz(liste, korkuDonemler(gecmis, i, sonGun, basGun), b.renk); });
+        return det;
+      }),
       el("div", { class: "kg-ozet" },
         el("div", {}, el("span", {}, "Ortalama"), el("b", {}, Math.round(d.ort)), el("small", {}, korkuEtiket(Math.round(d.ort)).ad)),
         el("div", {}, el("span", {}, "En düşük"), el("b", { class: "negatif" }, d.min[1]), el("small", {}, tarihTR(d.min[0]))),
         el("div", {}, el("span", {}, "En yüksek"), el("b", { class: "pozitif" }, d.max[1]), el("small", {}, tarihTR(d.max[0]))))];
+  }
+  function donemCiz(kutu, donem, renk, adet = 6) {
+    const enUzun = donem.reduce((m, x) => (x.gun > m.gun ? x : m), donem[0]);
+    kutu.replaceChildren(
+      donem.length > 1 ? el("small", { class: "soluk" }, `${donem.length} ayrı dönem · en uzunu ${aralikTR(enUzun)}`) : null,
+      ...donem.slice(0, adet).map((x) => el("div", { class: "kg-donem-satir" }, el("i", { style: `background:${renk}` }), el("span", {}, aralikTR(x)))),
+      donem.length > adet ? el("button", { type: "button", class: "kucuk ikincil", onclick: () => donemCiz(kutu, donem, renk, adet + 20) }, `Daha eski dönemler (${donem.length - adet})`) : null);
   }
   function ciz() {
     sekmeler.querySelectorAll("button").forEach((b) => b.classList.toggle("secili", b.dataset.k === sekme));

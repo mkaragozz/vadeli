@@ -802,3 +802,12 @@ details.kg > summary::after { content: " ▾"; color: var(--soluk); font-size: 1
 .kg-ozet div { display: flex; flex-direction: column; padding: 8px; border-radius: 10px; background: var(--kenar); text-align: center; }
 .kg-ozet span { font-size: 11px; color: var(--soluk); } .kg-ozet b { font-size: 20px; } .kg-ozet small { font-size: 11px; color: var(--soluk); }
 html[data-boyut="cokbuyuk"] .kg-satir { grid-template-columns: minmax(0, 1fr) auto; } html[data-boyut="cokbuyuk"] .kg-fark { grid-column: 2; }
+details.kg-acilir > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; }
+details.kg-acilir > summary::-webkit-details-marker { display: none; }
+details.kg-acilir .kg-bolge-ust b::after { content: " ▾"; color: var(--soluk); font-size: 11px; }
+details.kg-acilir[open] .kg-bolge-ust b::after { content: " ▴"; }
+details.kg-bolge.kg-acilir { display: block; }
+.kg-donem { margin: 8px 0 2px 66px; display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; }
+.kg-donem-satir { display: flex; align-items: center; gap: 8px; } .kg-donem-satir i { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; }
+.kg-donem button { align-self: flex-start; margin-top: 4px; }
+html[data-boyut="cokbuyuk"] .kg-donem { margin-left: 4px; }

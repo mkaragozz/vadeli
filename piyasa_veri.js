@@ -224,3 +224,18 @@ export function korkuDagilim(gecmis, sonGun = null, basGun = null) {   // basGun
   return { toplam: l.length, bas: l[0][0], bit: bitis, ort: top / l.length, min, max,
     bolgeler: KORKU_BOLGE.map((b, i) => ({ ...b, gun: sayac[i], oran: sayac[i] / l.length })) };
 }
+
+/** Bir bölgedeki günleri ardışık dönemlere ayırır: [{bas, bit, gun}] (yeniden eskiye). Arada veri eksik gün varsa dönem bölünür. */
+export function korkuDonemler(gecmis, bolge, sonGun = null, basGun = null) {
+  const sira = [...gecmis].sort((a, b) => a[0] - b[0]);
+  if (!sira.length) return [];
+  const bitis = sira[sira.length - 1][0];
+  const l = sira.filter(([g]) => (sonGun ? g > bitis - sonGun : true) && (basGun != null ? g >= basGun : true));
+  const d = [];
+  for (const [g, v] of l) {
+    if (korkuBolge(v) !== bolge) continue;
+    const son = d[d.length - 1];
+    if (son && g === son.bit + 1) { son.bit = g; son.gun++; } else d.push({ bas: g, bit: g, gun: 1 });
+  }
+  return d.reverse();
+}
