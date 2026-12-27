@@ -41,6 +41,8 @@ const KILAVUZ = {
     "Karttaki 🧮 Hesapla, giriş ve stopu hesaplayıcıya aktarır. Coin adına ya da 🪙 Coin sayfası'na dokununca o coini ayrıntılı incelersin.",
     "🔔 Kırılınca haber ver: bekleyen kırılım fırsatlarında fiyat seviyeyi geçince uygulama açıkken bildirim gelir."]],
   coin: ["🪙 Coin", [
+    "🎯 İşlem planı: günlük grafikteki destek ve dirençlerden dört senaryo çıkar. Alım için \"şu direnci kırarsa\" ya da \"şu bölgeye inip tutunursa\", short için \"şu desteği kırarsa\" ya da \"şu dirençte geri dönerse\". Her birinde giriş, stop ve hedef yazar; dokununca geçmişteki başarı oranı ve 🔔 alarm düğmesi açılır.",
+    "50, 100 ve 200 günlük ortalama satırı fiyatın kısa, orta ve uzun vadeli eğilimini gösterir.",
     "Coin adını yaz (BTC, ETH, SOL gibi; sonuna USDT yazman gerekmez) ve 🔍 Tara'ya bas ya da alttaki hazır düğmelerden birine dokun.",
     "Yükselme olasılığı: geçmişte bugünkü gibi bir eğilimdeyken fiyatın 1 gün, 1 hafta ve 1 ay sonra daha yüksek olma oranı. \"normalde\" eğilime bakmadan tüm geçmiştir.",
     "Ne kadar yatıracaksın kutusuna tutarı yaz: her vade kartında stopta ne kaybedeceğin ve her hedefte ne kazanacağın bu tutara göre yazılır.",
