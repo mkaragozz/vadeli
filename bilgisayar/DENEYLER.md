@@ -442,3 +442,44 @@ yüzde cevabı. 2021-01 → 2026-10.
 ## 11. 1:3 hedefi eklendi (2026-12-05, betimleyici)
 Kullanıcının "10 işlemde 2 kat" hesaplayıcısı için §4-7 araştırmasına 1:3 hedefi (stop 1,5×ATR, hedef 3× stop mesafesi)
 eklendi; aynı veri, aynı kurallar. Kabul kuralı değişmedi; yeni hedef için de aynı ölçütler uygulanır.
+
+## 12. Ön kayıt — Yöntem yarışması (Aşama 4, 2026-12-27, sonuçlar görülmeden yazıldı)
+
+**Soru (kullanıcı, PLAN.md Aşama 4):** Hangi yöntem hiç görülmemiş dönemde gerçekten işe yarıyor? Kazanan geçerse
+uygulamadaki yüzdeler onunla hesaplanır, geçemezse mevcut hesap kalır. Zaman dilimleri: günlük ve 4 saatlik (kullanıcı seçimi).
+
+**Veri:** Binance spot arşivindeki tüm USDT çiftleri (listeden çıkarılanlar dahil; stabil, sarılı ve kaldıraçlı tokenler hariç),
+günlük (2018+) ve 4 saatlik (2020+) mumlar. Korku endeksi: alternative.me tüm geçmiş (2018-02+), bir gün gecikmeli kullanılır.
+**Evren (her mum için, geleceğe bakmadan):** o ana kadar en az 200 mum geçmişi ve son 30 günün ortalama günlük hacmi ≥ 1 milyon USDT.
+
+**Dönemler:** Eğitim/ayar: 2019-01-01 → 2024-12-31 (4s'te 2020-07'den). **Test (hiç görülmemiş):** girişler 2025-01-01 → 2026-09-30.
+Eşikler, kütüphaneler ve "kabul edilen sinyal" listeleri yalnız eğitim döneminden çıkarılır.
+
+**Ortak işlem kuralı (bütün yöntemlere aynı):** sinyal mumun kapanışında bilinir, giriş sonraki mumun açılışında; stop 1,5×ATR(14);
+ana hedef 1:1, ikincil 1:2; 50 mumda sonuçlanmayan sayılmaz; maliyet %0,15/yön (spot). **Üst üste binme yok:** aynı coinde aynı
+yönde önceki işlem kapanmadan yeni işlem açılmaz (bir hareket 30 kez sayılmasın; sık sinyal veren yöntem avantaj kazanmasın).
+
+**Yarışanlar (parametreler şimdi sabitlendi):**
+| Kod | Yöntem | Kural |
+|---|---|---|
+| Y0 | Rastgele (taban) | Evrendeki her mumda, işlem açık değilse giriş |
+| Y1 | Mevcut yöntem | §4-7 sinyalleri (20 sinyal + teyitli sürümleri); eğitim döneminde n≥300, z≥3,5, ort. R>0 olanlar; testte biri çıkarsa giriş |
+| Y2 | Teyitli mum/grafik formasyonları | Bütün mum ve grafik formasyonları, yalnız kendi trendi ve bir üst zaman dilimi trendi aynı yöndeyse (4s→günlük, günlük→haftalık); seçme yok |
+| Y3 | Ayna (geçmişte benzer grafik) | Son 30 mumun z-normalize log getirileri; eğitim kütüphanesinde (en çok 300 bin örnek) en yakın 50 komşu; komşuların 1:1 tutma oranı ≥ 0,55 olan yönde giriş |
+| Y4 | Kaos (Hurst + entropi) | Hurst (§10 tanımı, 100 mum) eğitimdeki üst üçte birde ve permütasyon entropisi eğitim medyanının altında iken, son 20 mumun getirisi yönünde giriş |
+| Y5 | Korku endeksi | Dünkü endeks ≤ 20 → long; ≥ 80 → short |
+| Y6 | Hacim patlaması | Mum hacmi önceki 20 mum ortalamasının ≥ 3 katı: yeşil mum → long, kırmızı → short |
+| Y7 | Eski kırılım stratejisi | Donchian 20 kırılımı, fiyat EMA200'ün aynı tarafında ve BTC de kendi EMA200'ünün aynı tarafında (4s_tetik_btc); çıkış ortak kural |
+
+**Ölçü:** test döneminde işlem başına ortalama R (1:1, maliyet sonrası), dört hücrede ayrı: günlük long, günlük short, 4s long, 4s short.
+t istatistiği giriş gününe göre gruplanarak (aynı günkü işlemler ortalanır) hesaplanır; aynı gün birlikte hareket eden coinler sahte kesinlik vermesin.
+
+**"Geçti, uygulamaya girer" (bir hücrede hepsi):**
+1. Testte en az 200 işlem.
+2. Test ort. R > 0 ve Y0'dan büyük; fark t ≥ 2.
+3. Test ort. R > Y1 (mevcut yöntem).
+4. Test dönemi iki yarısında (2025 ve 2026) ayrı ayrı ort. R > Y0.
+5. Eğitim döneminde de ort. R > Y0.
+Birden çok yöntem geçerse test ort. R'si en yüksek olan seçilir. Hiçbiri geçmezse o hücrede mevcut hesap kalır.
+Birleşimler bu turda denenmez (sonradan eklenirse ayrıca ön kayıt yazılır). Yeni nesil modeller (TabICLv2, Chronos-2), dipten
+alım ve 1:4 Aşama 4'ün sonraki parçalarıdır.
