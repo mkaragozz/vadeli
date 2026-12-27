@@ -155,7 +155,8 @@ export function ekranKur(kok) {
   const pazarSec = sec("pazar", [["", "Spot + vadeli"], ["vadeli", "Vadelide olanlar"], ["spot", "Yalnız spot"]]);
   const hacimSec = el("select", { onchange: (e) => { a.minHacim = +e.target.value; ayarYaz(a); d.veri = {}; yukle(); } },
     [[1e6, "Hacim ≥ 1M $"], [1e7, "≥ 10M $"], [5e7, "≥ 50M $"], [0, "Hepsi"]].map(([v, t]) => el("option", { value: v }, t)));
-  const yenile = el("button", { class: "kucuk ikincil", onclick: () => { d.veri = {}; yukle(true); } }, "↻");
+  const yenile = el("button", { type: "button", class: "tara-sekme", title: "Bütün coinleri baştan tara",
+    onclick: () => { if (yenile.disabled) return; d.veri = {}; yukle(true); } }, "Tara");
   const bilgi = el("details", { class: "bilgi" }, el("summary", {}, "Olasılık ve beklenen kazanç ne demek?"),
     el("p", {}, "Olasılık: bu sinyal ve bu hedef için geçmişte (181 coin, 2019/2021-2026) fiyatın stoptan önce hedefe ulaşma oranı. ",
       "Yanındaki 'rastgele', aynı kurallarla rastgele girişin oranıdır; fark ne kadar büyükse sinyal o kadar işe yarar. ",
@@ -173,11 +174,11 @@ export function ekranKur(kok) {
     ayarKutu.open = true; ayarKutu.querySelector("summary").textContent = "⚙️ Hesap, risk ve fırsat ayarları";
     ayarYeri.replaceChildren(ayarKutu);
   }
-  const ayarYolu = ayarYeri ? el("a", { class: "ayar-yolu", href: "#/ben" }, "⚙️ Ayarlar") : null;
+  const ayarYolu = ayarYeri ? el("a", { class: "tara-sekme ikinci", href: "#/ben" }, "⚙️ Ayarlar") : null;
   const suzgec = el("details", { class: "suzgec" }, el("summary", {}, "🔽 Süzgeç"),
     el("div", { class: "filtre" }, yonSec, tipSec, pazarSec, hacimSec), dusukSec, bilgi);
   kok.replaceChildren(serit, ...(ayarYeri ? [] : [ayarKutu]), hesap.kutu, vadeler, el("div", { class: "ara-satir" }, araKutu, suzgec),
-    el("div", { class: "durum-satir" }, durum, yenile, ayarYolu), icerik);
+    el("div", { class: "tara-satir" }, yenile, ayarYolu), el("div", { class: "durum-satir" }, durum), icerik);
 
   /** Üstteki özet şeridi: Bitcoin fiyatı, piyasanın genel yönü, uygun fırsat sayısı. */
   function seritCiz(liste) {
@@ -196,6 +197,10 @@ export function ekranKur(kok) {
   }
 
   async function yukle(zorla = false) {
+    yenile.disabled = true; yenile.textContent = "⏳ Taranıyor…";
+    try { await yukleIc(zorla); } finally { yenile.disabled = false; yenile.textContent = "Tara"; }
+  }
+  async function yukleIc(zorla) {
     ciz();
     await istatistikYukle();
     try {

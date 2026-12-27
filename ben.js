@@ -32,7 +32,8 @@ export function yedekCoz(metin) {
 const KILAVUZ = {
   firsat: ["🎯 Fırsatlar", [
     "Uygulama açılınca yüzlerce coini 4 saatlik, günlük, 3 günlük ve haftalık grafikte tarar; geçmişte işe yaramış formasyonları arar.",
-    "En üstteki şerit: Bitcoin'in fiyatı, piyasanın genel yönü (coinlerin kaçı artıda) ve önerilen fırsat sayısı.",
+    "En üstteki şerit: Bitcoin'in fiyatı, piyasanın genel yönü (coinlerin kaçı artıda), önerilen fırsat sayısı ve korku endeksi.",
+    "Tara düğmesi bütün coinleri baştan tarar (birkaç dakika sürebilir; tararken \"⏳ Taranıyor…\" yazar). Kartlardaki 🔥 hacim, 🔗 Bitcoin ve 📰 haber rozetleri ile \"tek işlem gibi\" uyarısı da bu taramadan gelir.",
     "Kısa / Orta / Uzun düğmeleri vadeye göre süzer. 🔎 kutusuna coin adı yazınca yalnız o coin kalır. 🔽 Süzgeç: yön, giriş tipi, piyasa ve hacim.",
     "Yalnız kazanma olasılığı %51 ve üstü olanlar gösterilir. Altındakileri görmek istersen Süzgeç'teki kutuyu işaretle.",
     "Altın kenarlı kartlar önerilendir: ✅ Öneri satırı hangi hedefin (1:1, 1:2 …) seçildiğini, kazanma ve kaybetme olasılığını, 10 işlemde ortalama ne kazandırdığını gösterir.",

@@ -672,3 +672,25 @@ html[data-boyut] .baslik .ikon-dugme { width: 36px; height: 36px; min-height: 36
 .serit .serit-korku { background: var(--kart-grad); border: 1px solid var(--kenar); border-radius: 14px; padding: 9px 10px; box-shadow: var(--golge); min-width: 0; color: inherit; text-decoration: none; }
 .serit:has(.serit-korku) { grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 520px) { .serit:has(.serit-korku) { grid-template-columns: repeat(2, 1fr); } }
+/* Fırsatlar: "Tarama" ve "Ayarlar" sekme görünümlü düğmeler */
+.tara-satir { display: flex; gap: 8px; margin: 4px 0 8px; padding: 5px; border-radius: 16px; background: var(--kart-grad, var(--kart)); border: 1px solid var(--kenar); }
+.tara-sekme { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 12px; border-radius: 12px;
+  border: 0; font: inherit; font-size: 16px; font-weight: 700; text-decoration: none; cursor: pointer;
+  background: linear-gradient(135deg, var(--altin, #f0b90b), var(--vurgu)); color: var(--vurgu-yazi, #1b1715); box-shadow: var(--golge); }
+.tara-sekme.ikinci { flex: 0 0 auto; background: transparent; color: var(--yazi); box-shadow: none; font-weight: 600; }
+.tara-sekme:disabled { opacity: .75; cursor: progress; }
+.tara-satir + .durum-satir { margin-bottom: 8px; }
+/* Büyük yazıda dar telefonda kart, içindeki tabloyla genişlemesin (tablo kendi içinde kayar) */
+.kartlar > *, .kart.firsat, .tablo-kap { min-width: 0; max-width: 100%; }
+html[data-boyut] .hedef-tablo td, html[data-boyut] .hedef-tablo th { padding: 5px 4px; }
+/* Kurulum rehberindeki uzun internet adresi dar ekranda alt satıra geçsin */
+.kurulum-adim li, .kilavuz p, .kilavuz li { overflow-wrap: anywhere; }
+/* Büyük yazıda dar ekran: vade tablosu kart içinde kayar, takvim tablosu satır kaydırır */
+.vade-kartlari, .vade-kart { min-width: 0; max-width: 100%; }
+html[data-boyut] .vade-kart .ctablo { font-size: .86em; }
+html[data-boyut] .vade-kart .ctablo td, html[data-boyut] .vade-kart .ctablo th { padding-left: 3px; padding-right: 3px; }
+html[data-boyut="cokbuyuk"] .vade-kart .ctablo { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.takvim { table-layout: fixed; }
+.takvim td { overflow-wrap: anywhere; }
+.takvim td:first-child { width: 30%; }
+.takvim td:last-child { width: 30%; }
