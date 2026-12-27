@@ -8,7 +8,9 @@
  * Emir göndermez. Yatırım tavsiyesi değildir.
  */
 import { tara, el } from "./tarama.js";
-import { TF, tfTara, ist, istatistikYukle, alarmEkle, alarmIzle } from "./analiz.js";
+import { TF, tfTara, ist, istatistikYukle, alarmEkle, alarmIzle, EK } from "./analiz.js";
+import { coinHaberleri, veriAl } from "./veri_dosya.js";
+import { korkuEtiket } from "./piyasa_veri.js";
 import { riskHesapla } from "./strateji.js";
 import * as F from "./formasyon.js";
 import * as H from "./hesap.js";
@@ -188,7 +190,9 @@ export function ekranKur(kok) {
     serit.replaceChildren(
       kutu("Bitcoin", btc ? `${fiyatM(btc.fiyat)} $` : "…", btc ? `${btc.d24 >= 0 ? "▲" : "▼"} ${yz(btc.d24)}` : "", btc ? (btc.d24 >= 0 ? "pozitif" : "negatif") : ""),
       kutu("Piyasa yönü", yon[0], oran2 == null ? "" : `${artan}/${kripto.length} coin artıda`, yon[1]),
-      kutu("Uygun fırsat", liste ? String(liste.filter((f) => f.oneri).length) : "…", `kazanma ≥ %${a.esik}`, "altin"));
+      kutu("Uygun fırsat", liste ? String(liste.filter((f) => f.oneri).length) : "…", `kazanma ≥ %${a.esik}`, "altin"),
+      d.korku ? el("a", { class: "serit-korku", href: "#/piyasa" }, el("span", {}, "Korku endeksi"), el("b", {}, String(d.korku.deger)),
+        el("i", { class: korkuEtiket(d.korku.deger).sinif }, korkuEtiket(d.korku.deger).ad)) : null);
   }
 
   async function yukle(zorla = false) {
@@ -285,6 +289,7 @@ export function ekranKur(kok) {
         el("span", { class: "yon-rozet " + (sat ? "sat" : "al") }, sat ? "SAT" : "AL")),
       f.etiket !== "yok" ? el("div", { class: "rozetler" },
         el("span", { class: f.etiket === "dogrulanmis" ? "yildiz" : f.etiket === "umut" ? "umut-rozet" : "ai-rozet deneysel" }, ETIKET_AD[f.etiket])) : null,
+      ekRozetler(f, coin),
       oneriKutusu(f, riskUsdt),
       el("div", { class: "form-ad" }, f.tip === "hemen" ? (F.AD[f.ad] || f.ad) + (f.teyitli ? " · trend teyitli" : "")
         : `${sat ? "Destek" : "Direnç"} kırılımı bekleniyor (şu an ${fiyatM(f.fiyat)})`),
@@ -322,11 +327,40 @@ export function ekranKur(kok) {
     const uygun = l.filter((f) => f.oneri).length;
     seritCiz(l);
     durum.textContent = `${l.length} fırsat · ${uygun} tanesi uygun (kazanma ≥ %${a.esik} ve geçmişte net kazandırmış) · ${Object.keys(d.veri).length}/4 zaman dilimi tarandı`;
-    icerik.replaceChildren(l.length ? el("div", { class: "kartlar" }, l.slice(0, 80).map(kart))
+    icerik.replaceChildren(...tekIslemUyarisi(l), l.length ? el("div", { class: "kartlar" }, l.slice(0, 80).map(kart))
       : el("p", { class: "soluk" }, d.ara ? `"${d.ara}" için şu an kazanma olasılığı %${a.esik} ve üstünde fırsat yok.` + (COIN_VAR() ? " Coin sayfasında incelemek için: " : "")
         : "Bu süzgeçle şu an fırsat yok.", d.ara && COIN_VAR() ? el("a", { href: `#/coin?sembol=${d.ara}USDT` }, `${d.ara} sayfasını aç`) : null));
   }
 
+  /** Hacim, dağıtım, Bitcoin ilişkisi ve haber rozetleri (günlük tarama ve haber dosyasından) */
+  function ekRozetler(f, coin) {
+    const e = EK[f.sembol], hab = coinHaberleri(coin);
+    const r = [];
+    if (e?.dagitim) r.push(el("span", { class: "ek-rozet dagitim", title: `Bant altı: ${fiyatM(e.bantAlt)}` }, "⚠️ Dağıtım evresi olabilir"));
+    for (const h of e?.hacim || []) r.push(el("span", { class: "ek-rozet " + h.kod, title: h.acik }, h.ad));
+    if (e?.btc) r.push(el("span", { class: "ek-rozet btc-" + e.btc.sinif, title: `Son 90 günde ilişki ${e.btc.r.toFixed(2)}` },
+      e.btc.sinif === "birlikte" ? `🔗 BTC'yle birlikte (BTC %1 → %${e.btc.beta.toFixed(1).replace(".", ",")})` : e.btc.ad));
+    if (hab?.length) r.push(el("a", { class: "ek-rozet haber", href: COIN_VAR() ? `#/coin?sembol=${f.sembol}` : "#/haberler" }, `📰 Son 3 günde ${hab.length} önemli haber`));
+    return r.length ? el("div", { class: "rozetler ek-rozetler" }, ...r) : null;
+  }
+
+  /** Aynı yönde, Bitcoin'le birlikte hareket eden uygun fırsatlar aslında tek işlem gibidir. */
+  function tekIslemUyarisi(l) {
+    const uyari = [];
+    for (const yon of [1, -1]) {
+      const grup = [...new Set(l.filter((f) => f.oneri && f.yon === yon && (EK[f.sembol]?.btc?.sinif === "birlikte" || f.sembol === "BTCUSDT")).map((f) => f.sembol.replace(/USDT$/, "")))];
+      if (grup.length >= 3) uyari.push(el("div", { class: "kart tek-islem" },
+        el("b", {}, `🔗 Bu ${grup.length} ${yon === 1 ? "AL" : "SAT"} fırsatı aslında tek işlem gibi`),
+        el("p", {}, grup.slice(0, 8).join(", ") + (grup.length > 8 ? ` ve ${grup.length - 8} tane daha` : "") +
+          ` Bitcoin'le birlikte hareket ediyor. Hepsini açarsan Bitcoin ${yon === 1 ? "düştüğünde" : "yükseldiğinde"} hepsi birlikte zarar eder; risk dağılmaz, katlanır.`),
+        el("p", { class: "not" }, "Öneri: bunlardan yalnız 1-2 tanesini seç ya da toplam riski tek işlem riski kadar tut.")));
+    }
+    return uyari;
+  }
+
+  document.addEventListener("haberler-geldi", () => { if (d.liste) ciz(); });
+  veriAl("haberler.json").then(() => { if (d.liste) ciz(); }).catch(() => { /* haber yoksa rozet de yok */ });
+  if (COIN_VAR()) veriAl("vadeli.json").then((k) => { d.korku = k.veri.korku; seritCiz(d.liste || null); }).catch(() => {});
   ciz();
   yukle();
   return { yenile: () => { d.veri = {}; yukle(true); } };

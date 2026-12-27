@@ -171,3 +171,12 @@ def test_4s_tetik_canli(tmp_path):
     for s, h in t.hazir.items():
         assert (h.index.hour % 4 == 0).all()
         assert h.index[-1] + pd.Timedelta(hours=4) <= pd.Timestamp(t.borsa.simdi_ms(), unit="ms", tz="UTC")
+
+
+def test_ortak_moduller_sunuluyor(istemci):
+    """Telefonla ortak JS modülleri (3. aşamada eklenenler dahil) panoda da sunulur; içe aktarılan her dosya erişilebilir."""
+    for ad in ("coin.js", "coin_ek.js", "piyasa_veri.js", "nabiz.js", "veri_dosya.js", "haberler.js", "firsat.js", "analiz.js"):
+        r = istemci.get(f"/static/{ad}")
+        assert r.status_code == 200, ad
+        for ic in __import__("re").findall(r'from "\./([\w.]+)"', r.text):
+            assert istemci.get(f"/static/{ic}").status_code == 200, f"{ad} → {ic}"

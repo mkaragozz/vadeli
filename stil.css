@@ -661,3 +661,14 @@ html[data-boyut] .baslik .ikon-dugme { width: 36px; height: 36px; min-height: 36
 .defter-baslik{margin:10px 0 2px;font-weight:600}
 .defter-alt{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
 .coin-haber{margin:6px 0} .coin-haber a{color:var(--yazi)}
+/* ---- Fırsat kartı ek rozetleri ---- */
+.ek-rozetler{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 6px}
+.ek-rozet{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--kenar);color:var(--yazi);text-decoration:none}
+.ek-rozet.patlama{background:rgba(240,136,62,.2)} .ek-rozet.ucgun,.ek-rozet.hafta{background:rgba(48,164,108,.16)}
+.ek-rozet.dagitim{background:rgba(229,72,77,.18);color:var(--kirmizi);font-weight:600}
+.ek-rozet.btc-birlikte{background:rgba(240,180,41,.2)} .ek-rozet.btc-bagimsiz{background:rgba(76,154,255,.16)}
+.tek-islem{border:2px solid var(--sari)} .tek-islem p{margin:6px 0 0}
+/* Özet şeridinde korku endeksi (4. kutu): telefonda 2×2, geniş ekranda 4 sütun */
+.serit .serit-korku { background: var(--kart-grad); border: 1px solid var(--kenar); border-radius: 14px; padding: 9px 10px; box-shadow: var(--golge); min-width: 0; color: inherit; text-decoration: none; }
+.serit:has(.serit-korku) { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 520px) { .serit:has(.serit-korku) { grid-template-columns: repeat(2, 1fr); } }

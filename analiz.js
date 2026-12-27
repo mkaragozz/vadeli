@@ -6,6 +6,7 @@
 import { tara, spotAl, havuz, el } from "./tarama.js";
 import * as F from "./formasyon.js";
 import { ozellikler, agacTahmin, SINYAL_KOD } from "./meta.js";
+import { hacimDurumu, btcIliski, dagitim } from "./piyasa_veri.js";
 
 export const TF = { "3d": { ad: "3 Günlük", ms: 3 * 86400e3, limit: 500, ofs: 86400e3 },
   "1w": { ad: "Haftalık", ms: 7 * 86400e3, limit: 500, ofs: 4 * 86400e3 }, "4h": { ad: "4 Saat", ms: 4 * 3600e3, limit: 500 },
@@ -92,12 +93,22 @@ export function ist(ad, tf, yon, k) {
 
 // ------------------------------------------------------------------ tarama
 const ONB = {}; // tf -> {kapanis, sonuc}
+/** Fırsat kartı rozetleri (günlük mumlardan): hacim durumu, dağıtım evresi, Bitcoin'le ilişki. Sembol → bilgi. */
+export const EK = {};
+function ekHesap(s, m, btc) {
+  const hd = hacimDurumu(m.v, m.c), dg = m.c.length >= 120 ? dagitim(m) : null;
+  const bi = btc && s !== "BTCUSDT" ? btcIliski(m.t, m.c, btc.t, btc.c) : null;
+  const b = bi && (bi[90] || bi[30]);
+  return { hacim: hd ? hd.rozet.map((r) => ({ kod: r.kod, ad: r.ad, acik: r.acik })) : [], dagitim: !!dg?.simdi, bantAlt: dg?.simdi ? dg.bantAlt : null,
+    btc: bi?.sinif ? { sinif: bi.sinif, ad: bi.ad, r: b.r, beta: b.beta } : null };
+}
+
 export async function tfTara(semboller, tf, ilerleme, zorla) {
   const kapanis = Math.floor((Date.now() - (TF[tf].ofs || 0)) / TF[tf].ms); // Binance hizası: 3g 1970-01-02, hafta Pazartesi
-  const k = `analiz3:${tf}`;
+  const k = `analiz4:${tf}`;
   if (!zorla) {
     if (ONB[tf] && ONB[tf].kapanis === kapanis && ONB[tf].n === semboller.length) return ONB[tf].sonuc;
-    try { const o = JSON.parse(sessionStorage.getItem(k) || "null"); if (o && o.kapanis === kapanis && o.n === semboller.length) { ONB[tf] = o; return o.sonuc; } }
+    try { const o = JSON.parse(sessionStorage.getItem(k) || "null"); if (o && o.kapanis === kapanis && o.n === semboller.length) { ONB[tf] = o; Object.assign(EK, o.ek || {}); return o.sonuc; } }
     catch { /* yok */ }
   }
   const sonuc = {};
@@ -106,6 +117,7 @@ export async function tfTara(semboller, tf, ilerleme, zorla) {
   try { btc = await mumlar("BTCUSDT", tf); } catch { /* BTC yoksa ilgili özellik bilinmiyor sayılır */ }
   await havuz(semboller, 8, async (s) => {
     const m = await mumlar(s, tf);
+    if (tf === "1d") EK[s] = ekHesap(s, m, btc);
     const x = sonSinyaller(m);
     if (!x) return;
     let oz = null;
@@ -120,7 +132,7 @@ export async function tfTara(semboller, tf, ilerleme, zorla) {
       hedef_s: x.sinyaller.some((y) => y.yon === -1) ? hedefler(m, -1) : null,
       sv: { fiyat: sv.fiyat, atr: sv.atr, d: sv.direncler.map((z) => z.fiyat), s: sv.destekler.map((z) => z.fiyat) } };
   }, ilerleme);
-  ONB[tf] = { kapanis, n: semboller.length, sonuc };
+  ONB[tf] = { kapanis, n: semboller.length, sonuc, ...(tf === "1d" ? { ek: { ...EK } } : {}) };
   try { sessionStorage.setItem(k, JSON.stringify(ONB[tf])); } catch { /* dolu */ }
   return sonuc;
 }
