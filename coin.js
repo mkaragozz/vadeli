@@ -9,6 +9,7 @@
  * Geçmiş geleceğin garantisi değildir; emir göndermez; yatırım tavsiyesi değildir.
  */
 import { el, spotAl } from "./tarama.js";
+import { ekKur } from "./coin_ek.js";
 import { ema, atr } from "./strateji.js";
 import { coinIkon } from "./coin_ikon.js";
 
@@ -76,7 +77,7 @@ export function coinHesap(m, v) {
 async function mumAl(sembol, tf) {
   const ham = await spotAl(`/api/v3/klines?symbol=${encodeURIComponent(sembol)}&interval=${tf}&limit=1000`);
   const simdi = Date.now(), k = ham.filter((x) => x[6] < simdi);
-  return { t: k.map((x) => x[0]), h: k.map((x) => +x[2]), l: k.map((x) => +x[3]), c: k.map((x) => +x[4]) };
+  return { t: k.map((x) => x[0]), h: k.map((x) => +x[2]), l: k.map((x) => +x[3]), c: k.map((x) => +x[4]), v: k.map((x) => +x[7]) };
 }
 let LISTE = null;
 async function coinListesi() {
@@ -232,7 +233,7 @@ export function ekranKur(kok) {
         `(kısa 5 gün, orta 4 hafta, uzun 4 ay içinde; gelmezse süre sonunda satılır). Aynı mumda hem hedef hem stop varsa kayıp sayılır. `,
         `Öneri: kazanma olasılığı en az %51 ve maliyetler düşüldükten sonra ortalamada kazandırmış hedefler arasından en kârlısı. `,
         `Günler birbirine yakın olduğu için olaylar bağımsız değildir; sayılar kabaca okunmalı. Geçmiş geleceğin garantisi değildir.`));
-    icerik.replaceChildren(baslik, olas, yatirim, vadeKartlari, ayrinti, el("p", { class: "alt-uyari" }, "Yatırım tavsiyesi değildir. Uygulama emir göndermez."));
+    icerik.replaceChildren(baslik, olas, yatirim, vadeKartlari, ekKur(sembol, m1), ayrinti, el("p", { class: "alt-uyari" }, "Yatırım tavsiyesi değildir. Uygulama emir göndermez."));
   }
 
   function genelOneri(vade) {

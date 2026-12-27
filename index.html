@@ -8,13 +8,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Borsa Veri Analisti">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src https://s.tradingview.com https://www.tradingview.com; connect-src 'self' https://fapi.binance.com https://data-api.binance.vision https://api.binance.com; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src https://s.tradingview.com https://www.tradingview.com; connect-src 'self' https://fapi.binance.com https://data-api.binance.vision https://api.binance.com https://raw.githubusercontent.com; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Borsa Veri Analisti</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="ikon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ikon-192.png">
-<link rel="stylesheet" href="stil.css?v=9">
+<link rel="stylesheet" href="stil.css?v=10">
 <script src="tema.js"></script>
 </head>
 <body>
@@ -81,21 +81,12 @@
   </section>
 
   <section id="s-piyasa" class="ekran gizli">
+    <div id="nabizKok"></div>
     <div id="taramaKok"></div>
   </section>
 
   <section id="s-haberler" class="ekran gizli">
-    <div class="kart yakinda">
-      <div class="yakinda-ikon">📰</div>
-      <h3>Haberler çok yakında</h3>
-      <p class="soluk">Bu bölümde yalnızca önemli kripto haberleri Türkçe olarak yer alacak:</p>
-      <ul class="adimlar">
-        <li>Binance duyuruları (yeni listeleme, listeden çıkarma)</li>
-        <li>Türkçe ve İngilizce kripto haberleri (hepsi Türkçeye çevrilmiş)</li>
-        <li>Ekonomi takvimi: FED kararı, enflasyon verisi gibi önemli günler</li>
-        <li>Coin kartlarında "son 3 günde 2 önemli haber" bilgisi</li>
-      </ul>
-    </div>
+    <div id="haberKok"></div>
   </section>
 
   <section id="s-ben" class="ekran gizli">
@@ -142,7 +133,7 @@
 
 <div id="bildirim" class="toast gizli" role="status"></div>
 <script src="lib/lightweight-charts.standalone.production.js"></script>
-<script type="module" src="uygulama.js?v=4"></script>
-<script type="module" src="tarama_baslat.js?v=5"></script>
+<script type="module" src="uygulama.js?v=5"></script>
+<script type="module" src="tarama_baslat.js?v=6"></script>
 </body>
 </html>

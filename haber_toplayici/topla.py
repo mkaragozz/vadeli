@@ -266,7 +266,13 @@ ON_SOZLUK = [(r"\brate[- ]cut hopes\b", "hopes for interest rate cuts"), (r"\bra
              (r"\bATH\b", "all-time high"), (r"\binterest interest\b", "interest")]
 SON_DUZELT = [(r"%\s+(\d)", r"%\1"), (r"\s+%\s?(\d)", r" %\1"), (r"(\d)\s?%", r"%\1"),
               (r"\bFed oranları", "Fed faizleri"), (r"\bfaiz oranı indirim", "faiz indirim"), (r"\bfaiz oranı artır", "faiz artır"),
-              (r"\bfaiz oranı kesinti\w*", "faiz indirimi")]
+              (r"\bfaiz oranı kesinti\w*", "faiz indirimi"), (r"\$\s+'", "$'"), (r"\s+'(?=[a-zçğıöşü])", "'"), (r"(?<=[A-Za-zÇĞİÖŞÜçğıöşü])%(?=\d)", " %")]
+
+
+def duzelt(c: str) -> str:
+    for d, y in SON_DUZELT:
+        c = re.sub(d, y, c)
+    return c.strip()
 
 
 def cumle_duzeni(s: str) -> str:
@@ -334,7 +340,7 @@ class Cevirmen:
                     for d, y in SON_DUZELT:
                         c = re.sub(d, y, c)
                     self.onbellek[kaynak] = c.strip()
-        return {b: self.onbellek.get(b) for b in basliklar}
+        return {b: duzelt(self.onbellek[b]) if self.onbellek.get(b) else None for b in basliklar}
 
 
 # ------------------------------------------------------------------ toplama

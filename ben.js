@@ -44,13 +44,20 @@ const KILAVUZ = {
     "Ne kadar yatıracaksın kutusuna tutarı yaz: her vade kartında stopta ne kaybedeceğin ve her hedefte ne kazanacağın bu tutara göre yazılır.",
     "Her vade kartında 🛑 stop ve 1:1, 1:2, 1:3, 1:4 hedefleri var. Yeşil satır önerilen hedeftir; soluk satırlar olasılığı %51'in altında ya da geçmişte zarar ettirmiş olanlardır.",
     "En üstteki ✅ En uygun satırı tüm vadeler içinden en iyisini söyler. ⏸ yazıyorsa şu an alım için uygun bir hedef yoktur.",
-    "Altta 4 saatlik grafik ve isteyenler için tüm coinlerin formasyon sinyal listesi (gelişmiş) var."]],
+    "Vade kartlarının altında: ⚠️ dağıtım evresi uyarısı (varsa), 📦 hacim, 🔗 Bitcoin'le ilişki, 📊 vadeli verileri (fonlama, açık pozisyon, long/short), 🧱 emir defteri duvarları ve bu coinle ilgili son haberler.",
+    "Altta 4 saatlik grafik var. \"📊 TradingView\" düğmesi TradingView'in vadeli grafiğini açar (çizim ve gösterge araçlarıyla). İsteyenler için tüm coinlerin formasyon sinyal listesi (gelişmiş) de var."]],
   piyasa: ["📊 Piyasa", [
     "En çok düşen, en çok yükselen, hacim ve hacim durumu listeleri. 3 ay / 6 ay / 1 yıl düğmeleri değişimin hangi süreye göre hesaplanacağını seçer.",
     "Hacim durumu: hacmi patlayan, artan ya da kuruyan coinleri gösterir; ilginin nereye kaydığını anlamaya yarar.",
-    "Bir coinin adına dokununca o coinin Coin sayfası (olasılıklar, stop, hedefler) açılır."]],
+    "Bir coinin adına dokununca o coinin Coin sayfası (olasılıklar, stop, hedefler) açılır.",
+    "En üstteki 🫀 Piyasa nabzı: Korku ve Açgözlülük Endeksi (0 aşırı korku, 100 aşırı açgözlülük) ve geçmişte bu seviyedeyken Bitcoin'in 30 gün sonra ne yaptığı; Bitcoin'in fonlama oranı, açık pozisyonu ve long/short oranı.",
+    "İnternet sağlayıcın vadeli borsalarını engellediği için vadeli verileri GitHub'da 30 dakikada bir toplanıp telefona oradan gelir; Binance long/short verisi 1 gün gecikmelidir."]],
   haberler: ["📰 Haberler", [
-    "Yakında: yalnız önemli kripto haberleri, başlıkları Türkçeye çevrilmiş olarak burada olacak."]],
+    "Yalnız önemli kripto haberleri, 30 dakikada bir toplanır: Binance duyuruları, büyük İngilizce ve Türkçe kripto siteleri, FED açıklamaları.",
+    "İngilizce başlıklar otomatik çevrilir; haberin altındaki \"EN\" düğmesi orijinali gösterir. Aynı haber birden çok sitede çıktıysa tek satırda birleşir, kaynakları yan yana yazar.",
+    "🏛️ FED kartı: son faiz kararı (🟢 indirim, 🔴 artırım, ⚪ sabit), sıradaki FED toplantısı ve faiz beklentisi haberleri.",
+    "📅 Ekonomi takvimi: ABD'nin önemli veri açıklamaları (enflasyon, istihdam, FED) Türkiye saatiyle. Bu saatlerde fiyat sert oynayabilir.",
+    "Haberdeki coin adına dokununca o coinin sayfası açılır. Coin sayfasında da \"Son 3 günde N önemli haber\" bölümü vardır."]],
   ben: ["👤 Ben", [
     "Hesap, risk ve fırsat ayarları: hesabındaki para, her işlemde hesabın yüzde kaçını riske edeceğin (−/+ ile değişir) ve kaldıraç tavanı.",
     "Pozisyonlarım: borsada açtığın işlemleri buraya yazarsan son fiyata göre durumunu ve stopa uzaklığını izlersin. Uygulama emir göndermez.",
@@ -70,6 +77,13 @@ const TERIMLER = [
   ["ATR", "Ortalama gerçek aralık: bir mumda fiyatın tipik olarak ne kadar oynadığı. Stoplar buna göre konur."],
   ["Hacim", "Belli sürede el değiştiren toplam para. Hacimsiz yükselişler kolay söner."],
   ["Kırılım", "Fiyatın önemli bir direnci yukarı ya da desteği aşağı geçmesi."],
+  ["Fonlama oranı", "Vadelide long ve short'ların birbirine 8 saatte bir ödediği ücret. Artıysa long'lar öder (iyimserlik kalabalık), eksiyse short'lar öder."],
+  ["Açık pozisyon", "Kapanmamış vadeli sözleşmelerin toplam değeri. Fiyatla birlikte artıyorsa harekete yeni para giriyor demektir."],
+  ["Long/short oranı", "Long pozisyonlu hesapların short'lulara oranı. 2 = her short'a karşı 2 long. Herkes aynı taraftaysa ters yöne sert hareket riski artar."],
+  ["Korku ve Açgözlülük Endeksi", "Piyasanın ruh hâli: 0 aşırı korku, 100 aşırı açgözlülük. Aşırı korku çoğu zaman diplere, aşırı açgözlülük tepelere yakın görülür."],
+  ["Dağıtım evresi", "Yükselişten sonra hacmin durduğu, fiyatın yatay gittiği dönem. Büyük alıcılar sessizce satıyor olabilir; bant altına düşüş çöküşün başlangıcı olabilir."],
+  ["Emir duvarı", "Bir fiyatta biriken büyük bekleyen emirler. Alış duvarı destek, satış duvarı direnç gibi çalışabilir; ama geri çekilebilir (sahte duvar)."],
+  ["Korelasyon (ilişki)", "İki fiyatın ne kadar birlikte hareket ettiği: 1 tam birlikte, 0 ilgisiz, −1 tam ters."],
 ];
 
 // ------------------------------------------------------------------ kurulum

@@ -600,7 +600,64 @@ html[data-boyut] .baslik .ikon-dugme { width: 36px; height: 36px; min-height: 36
 
 /* ---- Grafik türü: uygulama grafiği / TradingView ---- */
 .grafik-tur{display:flex;gap:6px;margin:8px 0}
-.gt-dugme{flex:1;padding:8px 6px;border-radius:10px;border:1px solid var(--cizgi,#2b3139);background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
-.gt-dugme.secili{background:var(--vurgu,#f0b90b);color:#111;border-color:transparent;font-weight:600}
+.gt-dugme{flex:1;padding:8px 6px;border-radius:10px;border:1px solid var(--kenar);background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.gt-dugme.secili{background:var(--vurgu);color:var(--vurgu-yazi,#fff);border-color:transparent;font-weight:600}
 .tv-kutu{min-height:440px}
 .tv-kutu iframe{width:100%;height:440px;border:0;border-radius:10px;display:block}
+
+/* ---- 3. aşama: Haberler ---- */
+.haber-durum{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px}
+.haber-suzgec{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.haber-liste{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.haber{padding:10px 0;border-top:1px solid var(--kenar)}
+.haber:first-child{border-top:0}
+.haber.cok{border-left:3px solid var(--kirmizi);padding-left:9px}
+.haber.yuksek{border-left:3px solid var(--sari);padding-left:9px}
+.haber-rozet{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.haber-rozet span{font-size:11px;padding:2px 7px;border-radius:999px;background:var(--kenar)}
+.h-onem.cok{background:rgba(229,72,77,.16);color:var(--kirmizi)}
+.h-onem.yuksek{background:rgba(240,180,41,.18)}
+.h-fed.indirim{background:rgba(48,164,108,.18);color:var(--yesil)}
+.h-fed.artis{background:rgba(229,72,77,.16);color:var(--kirmizi)}
+.haber-baslik{display:block;color:var(--yazi);text-decoration:none;font-weight:600;line-height:1.35}
+.haber-alt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px;font-size:12px}
+.h-coin{font-size:11px;padding:1px 7px;border-radius:6px;border:1px solid var(--kenar);color:var(--yazi);text-decoration:none}
+.en-dugme{margin-left:auto;padding:2px 8px;font-size:11px;border-radius:6px;background:transparent;color:var(--soluk);border:1px solid var(--kenar)}
+.en-dugme.secili{background:var(--vurgu);color:var(--vurgu-yazi,#fff);border-color:transparent}
+.fed-kart{border-left:4px solid var(--vurgu)}
+.fed-karar{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:10px;background:var(--kenar)}
+.fed-karar b{font-size:16px}
+.fed-karar.indirim{background:rgba(48,164,108,.16)} .fed-karar.artis{background:rgba(229,72,77,.14)}
+.fed-karar a,.fed-beklenti a{color:var(--yazi);text-decoration:none}
+.fed-beklenti{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-size:13px}
+.fed-yaklasan{margin:8px 0 0}
+.takvim-kart summary{cursor:pointer}
+.takvim{width:100%;margin-top:8px;font-size:13px}
+.takvim td{padding:6px 4px;vertical-align:top;border-top:1px solid var(--kenar)}
+.takvim td small{display:block;color:var(--soluk)}
+.takvim tr.fed td{background:rgba(240,180,41,.10)}
+/* ---- Piyasa nabzı ---- */
+.nabiz>summary{cursor:pointer;margin:0 0 8px;font-size:15px}
+.korku-ic{display:flex;align-items:center;gap:14px}
+.ibre{width:170px;max-width:52%;color:var(--yazi)}
+.korku-ad{display:block;font-size:20px}
+.nabiz-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.nabiz-oge{padding:8px 10px;border-radius:10px;background:var(--kenar)}
+.nabiz-oge span{display:block;font-size:11px;color:var(--soluk)}
+.nabiz-oge b{display:block;font-size:17px;margin:2px 0}
+.nabiz-oge small{display:block;font-size:11px;color:var(--soluk);line-height:1.3}
+/* ---- Coin sayfası ekleri ---- */
+.hacim-rozetler{display:flex;flex-direction:column;gap:6px}
+.hacim-rozet{padding:8px 10px;border-radius:10px;background:var(--kenar)}
+.hacim-rozet b{display:block} .hacim-rozet small{color:var(--soluk)}
+.hacim-rozet.patlama{background:rgba(240,136,62,.18)} .hacim-rozet.ucgun,.hacim-rozet.hafta{background:rgba(48,164,108,.14)}
+.dagitim-kart{border:2px solid var(--kirmizi)}
+.btc-rozet{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--kenar)}
+.btc-rozet.birlikte{background:rgba(240,180,41,.2)} .btc-rozet.bagimsiz{background:rgba(48,164,108,.16)}
+.ctablo.kucuk{font-size:13px;width:100%}
+.ctablo.kucuk td small{display:block;color:var(--soluk)}
+.denge-cubuk{height:10px;border-radius:999px;background:var(--kirmizi);overflow:hidden;margin:4px 0}
+.denge-cubuk i{display:block;height:100%;background:var(--yesil)}
+.defter-baslik{margin:10px 0 2px;font-weight:600}
+.defter-alt{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.coin-haber{margin:6px 0} .coin-haber a{color:var(--yazi)}

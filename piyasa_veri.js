@@ -21,12 +21,13 @@ export function hacimDurumu(v, c) {
   const kuruma = h90 > 0 ? h7 / h90 : null;
   const fiyat3 = c[n - 1] / c[n - 4] - 1, fiyat7 = c[n - 1] / c[n - 8] - 1;
   const rozet = [];
-  if (patlama >= 3) rozet.push({ kod: "patlama", ad: "🔥 Hacim patlaması", acik: `Dünkü hacim önceki 20 günün ortalamasının ${patlama.toFixed(1)} katı` });
+  if (patlama >= 3) rozet.push({ kod: "patlama", ad: "🔥 Hacim patlaması", acik: `Dünkü hacim önceki 20 günün ortalamasının ${vg(patlama)} katı` });
   if (ucGun) rozet.push({ kod: "ucgun", ad: "📈 Hacim 3 gündür artıyor", acik: `Son 3 günün her birinde hacim bir önceki günden yüksek · fiyat 3 günde ${yz(fiyat3)}` });
-  if (hafta >= 1.5) rozet.push({ kod: "hafta", ad: "📊 Hacim 1 haftadır yüksek", acik: `Son 7 günün ortalama hacmi son 30 günün ${hafta.toFixed(1)} katı · fiyat 7 günde ${yz(fiyat7)}` });
+  if (hafta >= 1.5) rozet.push({ kod: "hafta", ad: "📊 Hacim 1 haftadır yüksek", acik: `Son 7 günün ortalama hacmi son 30 günün ${vg(hafta)} katı · fiyat 7 günde ${yz(fiyat7)}` });
   if (kuruma != null && kuruma <= 0.4) rozet.push({ kod: "kuruma", ad: "💤 Hacim kurumuş", acik: `Son 7 günün hacmi son 90 günün ortalamasının %${(kuruma * 100).toFixed(0)}'i` });
   return { patlama, ucGun, hafta, kuruma, fiyat3, fiyat7, rozet };
 }
+const vg = (x) => x.toFixed(1).replace(".", ",");
 const yz = (x) => (x == null || !isFinite(x) ? "-" : (x > 0 ? "+" : "") + (x * 100).toFixed(1).replace(".", ",") + "%");
 
 // ------------------------------------------------------------------ dağıtım evresi

@@ -3,6 +3,8 @@ import { ekranKur as taramaKur } from "./tarama.js";
 import { ekranKur as analizKur, alarmIzle, alarmlar } from "./analiz.js";
 import { ekranKur as firsatKur } from "./firsat.js";
 import { ekranKur as coinKur } from "./coin.js";
+import { ekranKur as haberKur } from "./haberler.js";
+import { nabizKur } from "./nabiz.js";
 
 const kurulu = {};
 async function istatistikAl() {
@@ -18,6 +20,12 @@ async function kontrol() {
   }
   if ((h.startsWith("#/firsat") || document.getElementById("firsatAyarKok")) && !kurulu.firsat && document.getElementById("firsatKok")) {
     kurulu.firsat = firsatKur(document.getElementById("firsatKok"));
+  }
+  if ((h.startsWith("#/tarama") || h.startsWith("#/piyasa")) && !kurulu.nabiz && document.getElementById("nabizKok")) {
+    kurulu.nabiz = true; nabizKur(document.getElementById("nabizKok"));
+  }
+  if (h.startsWith("#/haberler") && !kurulu.haber && document.getElementById("haberKok")) {
+    kurulu.haber = haberKur(document.getElementById("haberKok"));
   }
   if (h.startsWith("#/coin") && !kurulu.coin && document.getElementById("coinKok")) {
     kurulu.coin = coinKur(document.getElementById("coinKok"));
