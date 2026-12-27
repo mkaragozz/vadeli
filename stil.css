@@ -694,3 +694,15 @@ html[data-boyut="cokbuyuk"] .vade-kart .ctablo { display: block; max-width: 100%
 .takvim td { overflow-wrap: anywhere; }
 .takvim td:first-child { width: 30%; }
 .takvim td:last-child { width: 30%; }
+/* Piyasa > Hacim durumu: üç seçenek tek şeritte (Fırsatlar'daki vade seçimi gibi) */
+.bolumler.hacim-sec { grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin: 0 0 10px; }
+.bolumler.hacim-sec button { padding: 10px 6px; line-height: 1.2; white-space: normal; font-size: 14px; }
+@media (max-width: 520px) { .bolumler.hacim-sec { grid-template-columns: repeat(3, 1fr); } }
+/* Piyasa: liste seçimi (4) ve dönem seçimi (3) de şerit görünümünde; yalnız seçili olan renkli */
+.bolumler.tarama-sekme { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.bolumler.donem-sec { grid-template-columns: repeat(3, 1fr); gap: 4px; flex: 1 1 100%; width: 100%; margin-bottom: 0; }
+.bolumler.tarama-sekme button, .bolumler.donem-sec button { padding: 10px 6px; line-height: 1.2; white-space: normal; }
+@media (max-width: 520px) { .bolumler.tarama-sekme { grid-template-columns: 1fr 1fr; } .bolumler.donem-sec { grid-template-columns: repeat(3, 1fr); } }
+/* Piyasa tablolarındaki coin adı: varsayılan mavi altı çizili bağlantı yerine uygulama rengi */
+a.coin { color: var(--yazi); font-weight: 700; text-decoration: none; }
+a.coin::after { content: " ›"; color: var(--soluk); font-weight: 400; }

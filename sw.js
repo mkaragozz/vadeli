@@ -1,6 +1,6 @@
 /* Vadeli Tarayıcı (telefon) — yalnızca uygulama kabuğunu önbellekler; Binance verisini ASLA önbelleklemez. */
-const SURUM = "vadeli-9.4";
-const KABUK = ["./", "index.html", "stil.css?v=10", "tema.js", "lib/exo-2-latin-800-normal.woff2", "lib/exo-2-latin-ext-800-normal.woff2", "uygulama.js?v=5", "tarama.js", "tarama_baslat.js?v=6", "firsat.js", "hesap.js", "coin_ikon.js", "coin.js", "islem_hesap.js", "ben.js", "analiz.js", "meta.js", "meta_model.json", "formasyon.js", "formasyon_istatistik.json", "tarama_istatistik.json", "strateji.js", "binance.js", "piyasa_veri.js", "veri_dosya.js", "haberler.js", "nabiz.js", "coin_ek.js",
+const SURUM = "vadeli-9.4.1";
+const KABUK = ["./", "index.html", "stil.css?v=11", "tema.js", "lib/exo-2-latin-800-normal.woff2", "lib/exo-2-latin-ext-800-normal.woff2", "uygulama.js?v=5", "tarama.js", "tarama_baslat.js?v=6", "firsat.js", "hesap.js", "coin_ikon.js", "coin.js", "islem_hesap.js", "ben.js", "analiz.js", "meta.js", "meta_model.json", "formasyon.js", "formasyon_istatistik.json", "tarama_istatistik.json", "strateji.js", "binance.js", "piyasa_veri.js", "veri_dosya.js", "haberler.js", "nabiz.js", "coin_ek.js",
   "lib/lightweight-charts.standalone.production.js", "manifest.json", "ikon.svg", "ikon-192.png", "ikon-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(SURUM).then((c) => c.addAll(KABUK))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {

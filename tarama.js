@@ -165,6 +165,12 @@ export async function tara({ ilerleme, zorla = false } = {}) {
 }
 
 // ------------------------------------------------------------------ arayüz
+// Tarayıcının replaceChildren'ı boş (null) bölümü ekrana "null" yazısı olarak koyar; boşlar sessizce atlansın.
+if (typeof Element !== "undefined" && !Element.prototype.replaceChildren.__bos) {
+  const asil = Element.prototype.replaceChildren;
+  Element.prototype.replaceChildren = function (...c) { return asil.apply(this, c.filter((x) => x != null && x !== false)); };
+  Element.prototype.replaceChildren.__bos = true;
+}
 export function el(etiket, oz = {}, ...cocuk) {
   const e = document.createElement(etiket);
   for (const [k, v] of Object.entries(oz || {})) {
@@ -197,9 +203,9 @@ export function ekranKur(kok, secenek = {}) {
   const durum = el("p", { class: "soluk" }, "Yükleniyor…");
   const icerik = el("div");
   const sekmeBtn = (ad, metin) => el("button", { "data-s": ad, onclick: () => { d.sekme = ad; kaydetAyar(d); ciz(); } }, metin);
-  const sekmeler = el("div", { class: "altsekme tarama-sekme" },
+  const sekmeler = el("div", { class: "bolumler tarama-sekme" },
     sekmeBtn("dusen", "En çok düşen"), sekmeBtn("yukselen", "En çok yükselen"), sekmeBtn("hacim", "Hacim"), sekmeBtn("durum", "Hacim durumu"));
-  const donemSec = el("div", { class: "dugmeler" }, Object.entries(DONEMLER).map(([k, v]) =>
+  const donemSec = el("div", { class: "bolumler donem-sec" }, Object.entries(DONEMLER).map(([k, v]) =>
     el("button", { "data-d": k, onclick: () => { d.donem = k; kaydetAyar(d); ciz(); } }, v.ad)));
   const pazarSec = el("select", { "aria-label": "Piyasa", onchange: (e) => { d.pazar = e.target.value; kaydetAyar(d); ciz(); } },
     el("option", { value: "" }, "Spot + vadeli"), el("option", { value: "vadeli" }, "Vadelide olanlar"),
@@ -262,13 +268,13 @@ export function ekranKur(kok, secenek = {}) {
         ["7g/90g", (x) => kat(x.hacim_kuruma)], ["7 gün", (x) => yuzde(x.g7), renk("g7")], ["3 ay", (x) => yuzde(x.g90), renk("g90")]]));
     } else {
       const S = ["patlama", "artan", "kuruma"];
-      const secim = el("div", { class: "dugmeler" }, S.map((s) => el("button", { class: s === d.sinif ? "secili" : "",
+      const secim = el("div", { class: "bolumler hacim-sec" }, S.map((s) => el("button", { class: s === d.sinif ? "secili" : "",
         onclick: () => { d.sinif = s; kaydetAyar(d); ciz(); } }, SINIF_AD[s])));
       liste = liste.filter((x) => hacimSiniflari(x, esik()).includes(d.sinif));
       const sir = { patlama: (x) => -x.hacim_patlama, artan: (x) => -x.hacim_egilim, kuruma: (x) => x.hacim_kuruma }[d.sinif];
       liste.sort((a, b) => sir(a) - sir(b));
       const ist = d.istat && d.istat.siniflar && d.istat.siniflar[d.sinif];
-      icerik.replaceChildren(secim,
+      icerik.replaceChildren(...[secim,
         el("p", { class: "aciklama" }, SINIF_ACIKLAMA[d.sinif].replace("{e}", esik()[d.sinif === "patlama" ? "patlama" : d.sinif === "artan" ? "artan" : "kuruma"])),
         istatistikKutusu(ist),
         aiAciklama(),
@@ -276,7 +282,7 @@ export function ekranKur(kok, secenek = {}) {
           ["24s hacim $", (x) => usd(x.hacim24)], ["Dün/20g", (x) => kat(x.hacim_patlama)],
           ["7g/30g", (x) => kat(x.hacim_egilim)], ["7g/90g", (x) => kat(x.hacim_kuruma)], ["7 gün", (x) => yuzde(x.g7), renk("g7")],
           ["30 gün", (x) => yuzde(x.g30), renk("g30")], ["3 ay", (x) => yuzde(x.g90), renk("g90")]]),
-        el("p", { class: "not" }, `${liste.length} coin bu durumda.`));
+        el("p", { class: "not" }, `${liste.length} coin bu durumda.`)].filter(Boolean));   // boş bölüm ekrana "null" yazmasın
       skorlariDoldur(liste.slice(0, 50), S.indexOf(d.sinif));
     }
   }
