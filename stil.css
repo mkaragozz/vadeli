@@ -815,3 +815,5 @@ html[data-boyut="cokbuyuk"] .kg-donem { margin-left: 4px; }
 details.kg-acilir .kg-bolge-ust b::after { content: none; }
 details.kg-acilir .kg-puan::after { content: " ▾"; font-size: 11px; } details.kg-acilir[open] .kg-puan::after { content: " ▴"; }
 details.kg-acilir[open] .kg-bolge-ust b::after { content: none; }
+.kg-bolge-ust { flex-direction: column; align-items: flex-start; gap: 1px; } .kg-bolge-ust b { white-space: nowrap; }
+.kg-bolge-ust b { white-space: normal; } .kg-bolge-ic { overflow-wrap: anywhere; }
