@@ -212,11 +212,11 @@ export const KORKU_BOLGE = [
 export const korkuBolge = (v) => KORKU_BOLGE.findIndex((b) => v >= b.alt && v <= b.ust);
 
 /** gecmis: [[gün (1970'ten beri), değer], ...]. sonGun verilirse yalnız son o kadar gün. Döner: bölge başına gün sayısı ve oran, ortalama, en düşük/yüksek. */
-export function korkuDagilim(gecmis, sonGun = null) {
+export function korkuDagilim(gecmis, sonGun = null, basGun = null) {   // basGun: bu günden (dahil) itibaren, ör. ayın 1'i
   if (!gecmis?.length) return null;
   const sira = [...gecmis].sort((a, b) => a[0] - b[0]);
   const bitis = sira[sira.length - 1][0];
-  const l = sonGun ? sira.filter(([g]) => g > bitis - sonGun) : sira;
+  const l = sira.filter(([g]) => (sonGun ? g > bitis - sonGun : true) && (basGun != null ? g >= basGun : true));
   if (!l.length) return null;
   const sayac = KORKU_BOLGE.map(() => 0);
   let top = 0, min = l[0], max = l[0];

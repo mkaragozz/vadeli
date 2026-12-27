@@ -49,29 +49,15 @@ async function btcGunluk() {
 
 const tarihTR = (gun, uzun = false) => new Date(gun * 864e5).toLocaleDateString("tr-TR", uzun ? { day: "2-digit", month: "2-digit", year: "numeric", weekday: "short" } : { day: "numeric", month: "long", year: "numeric" });
 
-/** 📅 Geçmiş veriler: Gün gün · Son 1 yıl · Tüm zamanlar (kapalı başlar, dokununca açılır) */
+/** 📅 Geçmiş veriler: Bu ay · Son 1 yıl · Tüm zamanlar (kapalı başlar, dokununca açılır) */
 function korkuGecmisi(gecmis) {
   if (!gecmis?.length) return null;
-  const sira = [...gecmis].sort((a, b) => b[0] - a[0]);          // yeniden eskiye
   const ic = el("div", { class: "kg-ic" });
-  let sekme = "gun", goster = 10;
+  let sekme = "ay";
   const sek = (k, ad) => el("button", { type: "button", "data-k": k, onclick: () => { sekme = k; ciz(); } }, ad);
-  const sekmeler = el("div", { class: "bolumler kg-sekme" }, sek("gun", "Gün gün"), sek("yil", "Son 1 yıl"), sek("tum", "Tüm zamanlar"));
-  const cip = (v) => { const b = KORKU_BOLGE[korkuBolge(v)]; return el("span", { class: "kg-cip", style: `--r:${b.renk}` }, `${v} · ${b.ad}`); };
-  function gunGun() {
-    const son90 = sira.slice(0, 90).reverse();
-    const serit = el("div", { class: "kg-serit", title: "Son 90 gün (soldan sağa: eskiden bugüne)" },
-      ...son90.map(([g, v]) => el("i", { style: `background:${KORKU_BOLGE[korkuBolge(v)].renk};height:${8 + v * 0.32}px`, title: `${tarihTR(g)}: ${v}` })));
-    const satirlar = sira.slice(0, goster).map(([g, v], i) => {
-      const onceki = sira[i + 1]?.[1], fark = onceki == null ? null : v - onceki;
-      return el("div", { class: "kg-satir" }, el("span", { class: "kg-tarih" }, i === 0 ? "Bugün" : i === 1 ? "Dün" : tarihTR(g, true)), cip(v),
-        el("span", { class: "kg-fark " + (fark > 0 ? "pozitif" : fark < 0 ? "negatif" : "soluk") }, fark == null ? "" : fark > 0 ? `▲ ${fark}` : fark < 0 ? `▼ ${-fark}` : "="));
-    });
-    return [el("small", { class: "soluk" }, "Son 90 gün (soldan sağa eskiden bugüne; yükseklik = endeks değeri)"), serit, ...satirlar,
-      goster < sira.length ? el("button", { type: "button", class: "kucuk ikincil kg-daha", onclick: () => { goster += 30; ciz(); } }, `Daha eski günler (${sira.length - goster} gün daha)`) : null];
-  }
-  function dagilim(sonGun) {
-    const d = korkuDagilim(gecmis, sonGun);
+  const sekmeler = el("div", { class: "bolumler kg-sekme" }, sek("ay", "Bu ay"), sek("yil", "Son 1 yıl"), sek("tum", "Tüm zamanlar"));
+  function dagilim(sonGun, basGun = null) {
+    const d = korkuDagilim(gecmis, sonGun, basGun);
     if (!d) return [el("p", { class: "soluk" }, "Veri yok.")];
     const enCok = Math.max(...d.bolgeler.map((b) => b.gun));
     return [el("small", { class: "soluk" }, `${tarihTR(d.bas)} – ${tarihTR(d.bit)} · ${d.toplam.toLocaleString("tr-TR")} gün`),
@@ -79,7 +65,7 @@ function korkuGecmisi(gecmis) {
         ibre((b.alt + b.ust) / 2, { mini: true, renk: b.renk }),
         el("div", { class: "kg-bolge-ic" },
           el("div", { class: "kg-bolge-ust" }, el("b", { style: `color:${b.renk}` }, b.ad), el("span", {}, `${b.gun.toLocaleString("tr-TR")} gün · %${b.gun && b.oran < 0.01 ? (b.oran * 100).toFixed(1).replace(".", ",") : Math.round(b.oran * 100)}`)),
-          el("div", { class: "kg-cubuk" }, el("i", { style: `width:${Math.max(1, b.oran * 100)}%;background:${b.renk}` }))))),
+          el("div", { class: "kg-cubuk" }, el("i", { style: `width:${b.gun ? Math.max(1, b.oran * 100) : 0}%;background:${b.renk}` }))))),
       el("div", { class: "kg-ozet" },
         el("div", {}, el("span", {}, "Ortalama"), el("b", {}, Math.round(d.ort)), el("small", {}, korkuEtiket(Math.round(d.ort)).ad)),
         el("div", {}, el("span", {}, "En düşük"), el("b", { class: "negatif" }, d.min[1]), el("small", {}, tarihTR(d.min[0]))),
@@ -87,7 +73,9 @@ function korkuGecmisi(gecmis) {
   }
   function ciz() {
     sekmeler.querySelectorAll("button").forEach((b) => b.classList.toggle("secili", b.dataset.k === sekme));
-    ic.replaceChildren(...(sekme === "gun" ? gunGun() : dagilim(sekme === "yil" ? 365 : null)));
+    const son = Math.max(...gecmis.map((x) => x[0])), t = new Date(son * 864e5);
+    const ayBasi = Math.floor(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), 1) / 864e5);   // içinde bulunulan ayın 1'i
+    ic.replaceChildren(...(sekme === "ay" ? dagilim(null, ayBasi) : dagilim(sekme === "yil" ? 365 : null)));
   }
   ciz();
   return el("details", { class: "kg" }, el("summary", {}, "📅 Geçmiş veriler"), sekmeler, ic);
