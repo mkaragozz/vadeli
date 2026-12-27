@@ -6,6 +6,7 @@ telefon hazır dosyayı (vadeli.json) okur. Hiçbir sayı tahmin edilmez; her al
   • Korku ve Açgözlülük Endeksi ...... alternative.me (günlük, son 400 gün)
   • Fonlama oranı + açık pozisyon .... Hyperliquid (büyük vadeli borsası; canlı, 30 dakikada bir)
   • Long/short oranı + açık pozisyon .. Binance'in herkese açık arşivi data.binance.vision (günlük dosya, 1 gün gecikmeli)
+  • Vadeli coin listesi .............. aynı arşiv: dün dosyası yayınlanan USDT-M sözleşmeleri (kapanmışlar elenir)
 
 Kullanım: python vadeli_topla.py --cikti cikti/vadeli.json
 """
@@ -111,6 +112,40 @@ def arsiv_gun(sembol: str, gun: str) -> dict | None:
             "alici_satici": round(sum(f(s, "sum_taker_long_short_vol_ratio") or 0 for s in satir) / len(satir), 3)}
 
 
+S3_LISTE = "https://s3-ap-northeast-1.amazonaws.com/data.binance.vision?prefix=data/futures/um/daily/metrics/&delimiter=/"
+
+
+def vadeli_liste(gun: str) -> list[str]:
+    """Binance USDT-M vadelide işlem gören coinler. Arşivdeki bütün klasörler listelenir (kapanmış sözleşmeler dahil),
+    sonra yalnız `gun` tarihli dosyası olanlar tutulur: kapanmış sözleşmenin yeni günlük dosyası olmaz."""
+    import re
+    from concurrent.futures import ThreadPoolExecutor
+    adlar, isaret = [], ""
+    for _ in range(10):                                   # sayfa başına 1000 klasör
+        x = al(S3_LISTE + (f"&marker={isaret}" if isaret else ""), deneme=2, ham=True).decode("utf-8")
+        adlar += re.findall(r"<Prefix>data/futures/um/daily/metrics/([A-Z0-9]+USDT)/</Prefix>", x)
+        m = re.search(r"<NextMarker>([^<]+)</NextMarker>", x)
+        if "<IsTruncated>true" not in x or not m:
+            break
+        isaret = m.group(1)
+    def var_mi(sem: str) -> str | None:
+        r = urllib.request.Request(ARSIV.format(s=sem, g=gun), method="HEAD", headers={"User-Agent": UA})
+        for _ in range(2):
+            try:
+                with urllib.request.urlopen(r, timeout=20) as y:
+                    return sem[:-4] if y.status == 200 else None
+            except urllib.error.HTTPError:
+                return None
+            except Exception:  # noqa: BLE001 — ağ hatası: bir kez daha dene
+                time.sleep(1)
+        return None
+    with ThreadPoolExecutor(24) as h:
+        l = sorted({x for x in h.map(var_mi, sorted(set(adlar))) if x})
+    if len(l) < 100:
+        raise RuntimeError(f"vadeli listesi şüpheli kısa ({len(l)})")
+    return l
+
+
 def binance_arsiv(simdi: datetime) -> dict:
     coinler = coin_listesi()
     for geri in (1, 2, 3):                         # dünün dosyası genelde sabah yayınlanır; yoksa önceki gün
@@ -142,6 +177,12 @@ def main(argv=None) -> int:
             sonuc["kaynak_durumu"][ad] = f"tamam ({n})"
         except Exception as e:  # noqa: BLE001 — bir kaynak düşerse diğerleri yazılır
             sonuc["kaynak_durumu"][ad] = f"HATA: {str(e)[:150]}"
+    try:                                                  # telefondaki "V" işaretleri için
+        gun = (sonuc.get("binance_arsiv") or {}).get("gun") or (simdi - timedelta(days=1)).strftime("%Y-%m-%d")
+        sonuc["vadeli_liste"] = {"gun": gun, "coinler": vadeli_liste(gun)}
+        sonuc["kaynak_durumu"]["vadeli_liste"] = f"tamam ({len(sonuc['vadeli_liste']['coinler'])})"
+    except Exception as e:  # noqa: BLE001
+        sonuc["kaynak_durumu"]["vadeli_liste"] = f"HATA: {str(e)[:150]}"
     Path(a.cikti).parent.mkdir(parents=True, exist_ok=True)
     Path(a.cikti).write_text(json.dumps(sonuc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(json.dumps(sonuc["kaynak_durumu"], ensure_ascii=False))

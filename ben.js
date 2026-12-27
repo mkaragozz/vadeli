@@ -31,6 +31,7 @@ export function yedekCoz(metin) {
 // ------------------------------------------------------------------ kılavuz metni
 const KILAVUZ = {
   firsat: ["🎯 Fırsatlar", [
+    "Alttaki menü, sayfada herhangi bir yere dokununca ya da aşağı kaydırınca saklanır; ekranın en altındaki ince çizgiye dokununca geri gelir.",
     "Uygulama açılınca yüzlerce coini 4 saatlik, günlük, 3 günlük ve haftalık grafikte tarar; geçmişte işe yaramış formasyonları arar.",
     "En üstteki şerit: Bitcoin'in fiyatı, piyasanın genel yönü (coinlerin kaçı artıda), önerilen fırsat sayısı ve korku endeksi.",
     "Tara düğmesi bütün coinleri baştan tarar (birkaç dakika sürebilir; tararken \"⏳ Taranıyor…\" yazar). Kartlardaki 🔥 hacim, 🔗 Bitcoin ve 📰 haber rozetleri ile \"tek işlem gibi\" uyarısı da bu taramadan gelir.",

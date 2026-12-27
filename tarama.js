@@ -9,7 +9,7 @@
 
 const SPOT_TABANLAR = ["https://data-api.binance.vision", "https://api.binance.com"];
 const VADELI_TABAN = "https://fapi.binance.com";
-const ONBELLEK_ANAHTAR = "tarama:v2";
+const ONBELLEK_ANAHTAR = "tarama:v3";
 const ONBELLEK_SURE = 60 * 60 * 1000; // 1 saat
 export const DONEMLER = { "3a": { ad: "3 ay", gun: 90 }, "6a": { ad: "6 ay", gun: 180 }, "1y": { ad: "1 yıl", gun: 365 } };
 
@@ -143,7 +143,14 @@ export async function tara({ ilerleme, zorla = false } = {}) {
   try {
     const r = await fetch(VADELI_TABAN + "/fapi/v1/ticker/price", { cache: "no-store" });
     if (r.ok) vadeli = new Set((await r.json()).map((x) => x.symbol));
-  } catch { /* vadeli erişilemezse işaretlenmez */ }
+  } catch { /* vadeli borsası engelli olabilir: aşağıda GitHub'daki listeye bakılır */ }
+  if (!vadeli.size) {                       // internet sağlayıcısı engelliyse: GitHub otomatiğinin topladığı liste (günde bir güncel)
+    try {
+      const { veriAl } = await import("./veri_dosya.js");
+      const l = (await veriAl("vadeli.json", { tazeDk: 60 })).veri?.vadeli_liste?.coinler || [];
+      for (const c of l) { vadeli.add(c + "USDT"); const k = c.replace(/^1000+/, ""); if (k !== c) vadeli.add(k + "USDT"); }  // 1000BONK → BONK
+    } catch { /* o da yoksa V işareti konmaz */ }
+  }
   const adaylar = tick.filter((t) => t.symbol.endsWith("USDT") && +t.quoteVolume > 0 && +t.count > 0)
     .map((t) => ({ sembol: t.symbol, baz: t.symbol.slice(0, -4), fiyat: +t.lastPrice, d24: +t.priceChangePercent / 100,
       hacim24: +t.quoteVolume }))
@@ -215,7 +222,7 @@ export function ekranKur(kok, secenek = {}) {
   const varlikSec = el("select", { "aria-label": "Varlık türü", onchange: (e) => { d.varlik = e.target.value; kaydetAyar(d); ciz(); } },
     el("option", { value: "kripto" }, "Yalnız kripto"), el("option", { value: "hisse" }, "Hisse/ETF tokenleri"),
     el("option", { value: "" }, "Hepsi (altın dahil)"));
-  const yenile = el("button", { class: "kucuk ikincil", onclick: () => yukle(true) }, "↻ Yenile");
+  const yenile = el("button", { type: "button", class: "tara-sekme yenile-genis", onclick: () => { if (!yenile.disabled) yukle(true); } }, "Yenile");
   kok.replaceChildren(sekmeler, el("div", { class: "filtre" }, donemSec, varlikSec, pazarSec, hacimSec, yenile), durum, icerik);
 
   function filtreli() {
@@ -246,12 +253,18 @@ export function ekranKur(kok, secenek = {}) {
     let liste = filtreli();
     const yas = new Date(d.veri.zaman);
     durum.textContent = `${d.veri.satirlar.length} coin tarandı · ${yas.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`
-      + (d.veri.vadeli_bilgisi ? "" : " · vadeli listesine ulaşılamadı (V işareti yok)")
+      + (d.veri.vadeli_bilgisi ? "" : " · vadeli listesi şu an alınamadı (V işareti yok)")
       + " · değişimler dünkü günlük kapanışa göre";
     if (d.sekme === "dusen" || d.sekme === "yukselen") {
       const eksik = liste.filter((x) => x[g] == null).length;
       liste = liste.filter((x) => x[g] != null).sort((a, b) => (d.sekme === "dusen" ? a[g] - b[g] : b[g] - a[g])).slice(0, 50);
-      icerik.replaceChildren(tabloCiz(liste, [["Coin", coinHucre], [DONEMLER[d.donem].ad, (x) => yuzde(x[g]), renk(g)],
+      const ad = DONEMLER[d.donem].ad;
+      const anlat = d.sekme === "dusen"
+        ? el("div", { class: "liste-anlat" }, el("b", {}, `Bu liste ne anlatıyor? `), `Son ${ad}da fiyatı en çok düşen 50 coin. Örneğin "-80%" demek, ${ad} önce 100 $ olan coin bugün 20 $ demektir. `,
+            el("br"), "Ne işe yarar: çok düşmüş coinler bazen ucuzlamış fırsat olur, ama çoğu zaman düşüş sürer. Burada olmak tek başına alım nedeni değildir; coine dokunup Coin sayfasındaki sinyallere bak.")
+        : el("div", { class: "liste-anlat" }, el("b", {}, `Bu liste ne anlatıyor? `), `Son ${ad}da fiyatı en çok yükselen 50 coin. Örneğin "+200%" demek, ${ad} önce 100 $ olan coin bugün 300 $ demektir. `,
+            el("br"), "Ne işe yarar: güçlü giden coinleri gösterir, ama çok yükselmiş coinde geç kalıp tepeden alma riski vardır. Coine dokunup Coin sayfasındaki sinyallere bak.");
+      icerik.replaceChildren(anlat, el("p", { class: "not" }, `Sütunlar: ${ad} = o dönemdeki değişim · Fiyat = şu anki fiyat ($) · 24s = son 24 saatteki değişim · 24s hacim = son 24 saatte el değiştiren para · Zirveden = en yüksek fiyatından ne kadar aşağıda. Tablo yana kayar.`), tabloCiz(liste, [["Coin", coinHucre], [DONEMLER[d.donem].ad, (x) => yuzde(x[g]), renk(g)],
         ["Fiyat", (x) => fiyatMetin(x.fiyat)], ["24s", (x) => yuzde(x.d24), renk("d24")], ["24s hacim $", (x) => usd(x.hacim24)],
         ["Hacim eğilimi", (x) => kat(x.hacim_egilim)], ["Zirveden", (x) => yuzde(x.zirveden, 0)], ["Hacim durumu", hacimEtiket]]),
         el("p", { class: "not" }, `${DONEMLER[d.donem].ad}lık geçmişi olmayan ${eksik} yeni coin bu listeye girmez. Hacim eğilimi: son 7 gün / son 30 gün ortalama hacim.`));
@@ -263,7 +276,10 @@ export function ekranKur(kok, secenek = {}) {
         [["hacim24", "En yüksek 24s hacim"], ["egilim", "Hacmi en çok artan (7g/30g)"], ["patlama", "En büyük hacim patlaması (dün/20g)"],
           ["kuruma", "Hacmi en çok kuruyan (7g/90g)"]].map(([v, t]) => el("option", { value: v }, t)));
       sirSec.value = d.siralama;
-      icerik.replaceChildren(el("div", { class: "filtre" }, sirSec), tabloCiz(liste, [["Coin", coinHucre], ["24s hacim $", (x) => usd(x.hacim24)],
+      icerik.replaceChildren(el("div", { class: "liste-anlat" }, el("b", {}, "Bu liste ne anlatıyor? "),
+        "Coinlerin ne kadar alınıp satıldığını (hacim) gösterir. Hacim, bir coine olan ilgiyi ölçer: fiyat hareketi yüksek hacimle geliyorsa daha güvenilirdir, düşük hacimle geliyorsa kolay geri döner. ",
+        el("br"), "7g/30g gibi sayılar oran: 2,0x = son 7 günün hacmi 30 günlük ortalamanın 2 katı, yani ilgi artıyor."),
+        el("div", { class: "filtre" }, sirSec), tabloCiz(liste, [["Coin", coinHucre], ["24s hacim $", (x) => usd(x.hacim24)],
         ["30g ort. $", (x) => usd(x.hacim30)], ["7g/30g", (x) => kat(x.hacim_egilim)], ["Dün/20g", (x) => kat(x.hacim_patlama)],
         ["7g/90g", (x) => kat(x.hacim_kuruma)], ["7 gün", (x) => yuzde(x.g7), renk("g7")], ["3 ay", (x) => yuzde(x.g90), renk("g90")]]));
     } else {
@@ -319,6 +335,10 @@ export function ekranKur(kok, secenek = {}) {
   }
 
   async function yukle(zorla = false) {
+    yenile.disabled = true; yenile.textContent = "⏳ Yenileniyor…";
+    try { await yukleIc(zorla); } finally { yenile.disabled = false; yenile.textContent = "Yenile"; }
+  }
+  async function yukleIc(zorla) {
     durum.textContent = "Binance'ten veri alınıyor…";
     try {
       d.veri = await tara({ zorla, ilerleme: (i, n) => { if (i % 20 === 0 || i === n) durum.textContent = `Taranıyor: ${i}/${n} coin…`; } });

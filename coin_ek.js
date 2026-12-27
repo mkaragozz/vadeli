@@ -127,7 +127,7 @@ function defterIcerik(sembol, o, sonKapanis, yenile) {
       d.alisDuvar.length ? el("table", { class: "ctablo kucuk" }, el("tbody", {}, ...d.alisDuvar.map((w) => sat(w, "a")))) : el("p", { class: "soluk" }, "Fiyatın %5 altına kadar belirgin duvar yok."),
       el("p", { class: "defter-baslik negatif" }, "🔴 Satış duvarları (direnç olabilir)"),
       d.satisDuvar.length ? el("table", { class: "ctablo kucuk" }, el("tbody", {}, ...d.satisDuvar.map((w) => sat(w, "s")))) : el("p", { class: "soluk" }, "Fiyatın %5 üstüne kadar belirgin duvar yok."),
-      el("div", { class: "defter-alt" }, el("small", { class: "soluk" }, "30 saniyede bir yenilenir"), el("button", { type: "button", class: "cip", onclick: yenile }, "↻ Yenile"))),
+      el("div", { class: "defter-alt" }, el("small", { class: "soluk" }, "30 saniyede bir yenilenir"), el("button", { type: "button", class: "tara-sekme yenile-kucuk", onclick: yenile }, "Yenile"))),
     el("details", { class: "ayrinti" }, el("summary", {}, "ℹ️ Duvar nedir? Sahte olabilir mi?"),
       el("p", { class: "not" }, "Duvar: bir fiyat seviyesinde biriken, çevresindekilerin en az 4 katı büyüklükte bekleyen emirler. ",
         "⚠️ Büyük emirler fiyat yaklaşınca geri çekilebilir (sahte duvar). Uzun süredir duran duvar daha güvenilirdir; \"yeni göründü\" yazan duvara güvenme. ",

@@ -36,6 +36,7 @@ def test_hepsi(tmp_path, monkeypatch):
             return _zip(["2026-12-26 00:05:00,BTCUSDT,1,1000,1,2.0,1.5,1.2", "2026-12-26 23:55:00,BTCUSDT,1,1100,1,1.9,1.4,0.8"])
         raise AssertionError(url)
     monkeypatch.setattr(V, "al", sahte)
+    monkeypatch.setattr(V, "vadeli_liste", lambda gun: ["BTC", "1000PEPE"])
     import datetime as dt
     monkeypatch.setattr(V, "datetime", type("D", (dt.datetime,), {"now": staticmethod(lambda tz=None: dt.datetime(2026, 12, 27, 12, tzinfo=dt.timezone.utc))}))
     cikti = tmp_path / "v.json"
@@ -60,3 +61,26 @@ def test_kaynak_duserse_digerleri_yazilir(tmp_path, monkeypatch):
     assert V.main(["--cikti", str(cikti)]) == 0
     j = json.loads(cikti.read_text())
     assert j["korku"]["deger"] == 50 and j["kaynak_durumu"]["hyperliquid"].startswith("HATA") and "hyperliquid" not in j
+
+
+def test_vadeli_liste(monkeypatch):
+    """Arşiv klasörleri sayfa sayfa okunur; dün dosyası olmayan (kapanmış) sözleşme elenir; USDT dışı atlanır."""
+    sayfa1 = ("<IsTruncated>true</IsTruncated><NextMarker>data/futures/um/daily/metrics/M/</NextMarker>"
+              + "".join(f"<Prefix>data/futures/um/daily/metrics/C{i}USDT/</Prefix>" for i in range(120))
+              + "<Prefix>data/futures/um/daily/metrics/BTCUSDC/</Prefix>")
+    sayfa2 = "<IsTruncated>false</IsTruncated><Prefix>data/futures/um/daily/metrics/LUNAUSDT/</Prefix>"
+    monkeypatch.setattr(V, "al", lambda url, deneme=3, ham=False: (sayfa2 if "marker=" in url else sayfa1).encode())
+
+    class Yanit:
+        status = 200
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def ac(r, timeout=20):
+        if "LUNA" in r.full_url:
+            raise urllib.error.HTTPError(r.full_url, 404, "yok", {}, None)
+        assert r.get_method() == "HEAD" and "2026-12-26" in r.full_url
+        return Yanit()
+    monkeypatch.setattr(V.urllib.request, "urlopen", ac)
+    l = V.vadeli_liste("2026-12-26")
+    assert len(l) == 120 and "C0" in l and "LUNA" not in l and not any(x.startswith("BTCUSDC") for x in l)

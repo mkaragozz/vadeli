@@ -690,10 +690,12 @@ html[data-boyut] .hedef-tablo td, html[data-boyut] .hedef-tablo th { padding: 5p
 html[data-boyut] .vade-kart .ctablo { font-size: .86em; }
 html[data-boyut] .vade-kart .ctablo td, html[data-boyut] .vade-kart .ctablo th { padding-left: 3px; padding-right: 3px; }
 html[data-boyut="cokbuyuk"] .vade-kart .ctablo { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.takvim { table-layout: fixed; }
-.takvim td { overflow-wrap: anywhere; }
-.takvim td:first-child { width: 30%; }
-.takvim td:last-child { width: 30%; }
+/* Ekonomi takvimi: her olay alt alta (üstte saat, altta olay adı); dar ekranda çakışmaz */
+.takvim { display: flex; flex-direction: column; gap: 6px; }
+.takvim-olay { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--kenar); overflow-wrap: anywhere; }
+.takvim-olay.fed { background: rgba(240,180,41,.10); border-color: rgba(240,180,41,.45); }
+.takvim-zaman { font-size: 13px; color: var(--soluk); white-space: nowrap; }
+.takvim-ad { font-size: 15px; }
 /* Piyasa > Hacim durumu: üç seçenek tek şeritte (Fırsatlar'daki vade seçimi gibi) */
 .bolumler.hacim-sec { grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin: 0 0 10px; }
 .bolumler.hacim-sec button { padding: 10px 6px; line-height: 1.2; white-space: normal; font-size: 14px; }
@@ -706,3 +708,20 @@ html[data-boyut="cokbuyuk"] .vade-kart .ctablo { display: block; max-width: 100%
 /* Piyasa tablolarındaki coin adı: varsayılan mavi altı çizili bağlantı yerine uygulama rengi */
 a.coin { color: var(--yazi); font-weight: 700; text-decoration: none; }
 a.coin::after { content: " ›"; color: var(--soluk); font-weight: 400; }
+/* Alt menü gizlenince: aşağı kayar; ekranın en altında ince bir çizgi kalır, oraya dokununca geri gelir */
+@media (max-width: 700px) {
+  .sekmeler { transition: transform .28s ease, opacity .28s ease; }
+  .sekmeler.menu-gizli { transform: translateY(calc(100% + 24px)); opacity: 0; pointer-events: none; }
+  button.menu-tut { position: fixed; left: 0; right: 0; bottom: 0; z-index: 31; height: calc(34px + env(safe-area-inset-bottom));
+    padding: 0 0 env(safe-area-inset-bottom); margin: 0; border: 0 !important; border-radius: 0; box-shadow: none;
+    background: transparent !important; display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity .28s ease; min-height: 0; }
+  button.menu-tut.gorunur { opacity: 1; pointer-events: auto; }
+  .menu-tut-cizgi { width: 120px; height: 5px; border-radius: 5px; background: var(--soluk); opacity: .7; box-shadow: 0 0 0 3px color-mix(in srgb, var(--zemin, #000) 40%, transparent); }
+}
+@media (min-width: 701px) { .menu-tut { display: none; } }
+/* Yenile düğmeleri: Tara düğmesiyle aynı altın görünüm */
+.filtre .yenile-genis { flex: 1 1 100%; width: 100%; }
+.tara-sekme.yenile-kucuk { flex: 0 0 auto; min-height: 40px; padding: 6px 18px; font-size: 14px; }
+.haber-durum { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.liste-anlat { padding: 10px 12px; margin: 0 0 8px; border-radius: 12px; border-left: 3px solid var(--vurgu); background: color-mix(in srgb, var(--vurgu) 8%, var(--kart)); font-size: 14px; line-height: 1.5; }

@@ -77,6 +77,30 @@ function ekranYenile() {
 }
 window.addEventListener("hashchange", ekranYenile);
 
+// ------------------------------------------------------------------ alt menü: ekrana dokununca saklanır, en alta dokununca çıkar (yalnız telefonda)
+(() => {
+  const menu = $("#sekmeler"); if (!menu) return;
+  const dar = matchMedia("(max-width: 700px)");
+  const tut = document.createElement("button");            // ekranın en altında ince, görünmez dokunma şeridi + küçük çizgi
+  tut.type = "button"; tut.id = "menuTut"; tut.className = "menu-tut"; tut.setAttribute("aria-label", "Menüyü göster");
+  tut.innerHTML = '<span class="menu-tut-cizgi"></span>';
+  document.body.appendChild(tut);
+  const gizle = (g) => { const x = g && dar.matches; menu.classList.toggle("menu-gizli", x); tut.classList.toggle("gorunur", x); };
+  tut.addEventListener("click", (e) => { e.stopPropagation(); gizle(false); });
+  menu.addEventListener("click", (e) => { e.stopPropagation(); if (e.target.closest("a")) setTimeout(() => gizle(true), 350); });
+  document.addEventListener("click", (e) => {                // sayfada herhangi bir yere dokunma
+    if (!dar.matches || menu.contains(e.target) || tut.contains(e.target)) return;
+    gizle(true);
+  });
+  let son = scrollY;
+  addEventListener("scroll", () => {                         // aşağı kaydırınca da saklanır; kendiliğinden geri gelmez
+    const y = scrollY;
+    if (y - son > 12 && y > 80) gizle(true);
+    if (Math.abs(y - son) > 12) son = y;
+  }, { passive: true });
+  dar.addEventListener?.("change", () => gizle(false));
+})();
+
 // ------------------------------------------------------------------ grafik
 let grafik = null;
 function grafikOlustur() {

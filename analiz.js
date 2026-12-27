@@ -229,7 +229,7 @@ export function ekranKur(kok) {
   const pazarSec = el("select", { "aria-label": "Piyasa", onchange: (e) => { d.pazar = e.target.value; yaz(d); ciz(); } },
     el("option", { value: "" }, "Spot + vadeli"), el("option", { value: "vadeli" }, "Vadelide olanlar"), el("option", { value: "spot" }, "Yalnız spot"));
   const filtre = el("div", { class: "filtre" }, yonSec, hacSec, pazarSec, dogSec,
-    el("button", { class: "kucuk ikincil", onclick: () => { d.veri = {}; yukle(true); } }, "↻"));
+    el("button", { type: "button", class: "tara-sekme yenile-kucuk", onclick: () => { d.veri = {}; yukle(true); } }, "Yenile"));
   kok.replaceChildren(bolumler, sekmeler, filtre, durum, icerik);
   document.addEventListener("analiz-alarm", () => { if (d.sekme === "alarm") ciz(); });
 

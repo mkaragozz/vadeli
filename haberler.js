@@ -27,7 +27,7 @@ export function ekranKur(kok) {
       d.veri = k.veri;
       ust.replaceChildren(el("div", { class: "haber-durum" },
         el("span", { class: "soluk" }, `Güncellendi: ${once(k.veri.guncelleme)}` + (k.eski ? " · ⚠️ internet yok, son kayıt gösteriliyor" : "")),
-        el("button", { type: "button", class: "cip", onclick: () => yukle(true) }, "↻ Yenile")));
+        el("button", { type: "button", class: "tara-sekme yenile-kucuk", onclick: () => yukle(true) }, "Yenile")));
       fedCiz(); takvimCiz(); ciplerCiz(); listeCiz();
       document.dispatchEvent(new CustomEvent("haberler-geldi"));
     } catch {
@@ -78,10 +78,13 @@ export function ekranKur(kok) {
     const t = (d.veri.takvim || []).filter((x) => new Date(x.tarih) > Date.now() - 12 * 3600e3).sort((a, b) => a.tarih.localeCompare(b.tarih));
     takvimKutu.replaceChildren(el("details", { class: "kart takvim-kart", open: t.length && t.length <= 6 ? true : null },
       el("summary", {}, el("b", {}, `📅 Ekonomi takvimi (ABD, önemli) · ${t.length} olay`)),
-      t.length ? el("table", { class: "takvim" }, el("tbody", {}, ...t.map((x) => el("tr", { class: x.fed ? "fed" : "" },
-        el("td", {}, tarihTR(x.tarih)),
-        el("td", {}, el("b", {}, x.olay_tr), x.gercek ? el("small", {}, `açıklanan ${x.gercek}`) : null),
-        el("td", { class: "soluk" }, x.tahmin ? `beklenti ${x.tahmin}` : "", x.onceki ? el("small", {}, `önceki ${x.onceki}`) : null)))))
+      t.length ? el("div", { class: "takvim" }, ...t.map((x) => {
+        const sayi = [x.gercek && `açıklanan ${x.gercek}`, x.tahmin && `beklenti ${x.tahmin}`, x.onceki && `önceki ${x.onceki}`].filter(Boolean).join(" · ");
+        return el("div", { class: "takvim-olay" + (x.fed ? " fed" : "") },
+          el("span", { class: "takvim-zaman" }, "🕙 " + tarihTR(x.tarih)),
+          el("b", { class: "takvim-ad" }, x.olay_tr),
+          sayi ? el("small", { class: "soluk" }, sayi) : null);
+      }))
         : el("p", { class: "soluk" }, "Bu hafta önemli bir veri açıklaması kalmadı."),
       el("p", { class: "not" }, "Saatler Türkiye saatidir. Bu açıklamalar sırasında fiyat sert oynayabilir; stopların çok yakın olmasın.")));
   }
