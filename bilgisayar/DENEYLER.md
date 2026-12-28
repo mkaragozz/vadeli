@@ -572,3 +572,37 @@ Test sonu kayan: 1d 2026-10-10, 4h 2026-11-22. 1:1, işlem başına R.
 * 3 / 30 hücrede "kalıcı" (t ≥ 2): 4h Y2 short, 4h Y3 long, 4h Y6 long. Her biri %5 düzeyinde; 30 denemede şansla ~1,5 beklenir. Çoklu deneme düzeltmesi (ör. Bonferroni t ≈ 3,1) ile yalnız 4h Y2 short (t 3,22) sınırı geçer; o da önceden yazılmış karar kuralı değil.
 * 1d'de hiçbir hücre kalıcı değil; Y1 long'da tersine (kazananlar testte daha kötü, t −2,28).
 * Sonuç: "geçmişte kazandıran coinle işleme gir" yaklaşımı genel olarak desteklenmiyor. Uygulamada bilgi olarak, sayılarla ve "bir kısmı şans olabilir" uyarısıyla gösterilir; hiçbir hesaba girmez.
+
+## §14 — Yeni nesil model sınavı (ÖNCEDEN KAYIT, sonuçlar görülmeden yazıldı; 2026-12-28)
+Soru: Chronos-2 (amazon/chronos-2, Apache-2.0), TiRex-2 (NX-AI/TiRex-2, Apache-2.0) ve TabICLv2 (tabicl 2.2.1, BSD-3) bir coinin
+h ∈ {1, 7, 30} gün sonra (maliyet düşülünce) daha yukarıda olma olasılığını, uygulamanın şu anki hesabından ve "coin bilmeyen"
+tabandan daha iyi tahmin ediyor mu? Kod: `vadeli/model_sinavi.py`, rapor: `raporlar/model_sinavi.json`.
+
+* Veri: `yarisma_veri.py` günlük spot mumları (listeden çıkanlar dahil), korku endeksi geçmişi.
+* Hedef: y = 1 ⇔ c[t+h] / c[t] − 1 − 0,003 > 0 (coin.js `MALIYET`). t = günün kapanışı; tahmin yalnız t'ye kadarki veriyle.
+* Evren (yalnız 2024-12-31'e kadarki veriyle seçilir): 2024-12-31'de ≥ 200 günlük geçmişi ve son 30 gün ort. günlük işlem hacmi
+  ≥ 1 M $ olan coinler (stabil/sarılı/kaldıraçlı hariç). Bunlardan 2024 toplam hacmine göre ilk 50 + kalanlardan rastgele 100
+  (numpy seed 14). Test sırasında listeden çıkan coin, verisi bittiği güne kadar sınavda kalır.
+* Test noktaları: 2025-01-01'den itibaren her 3. takvim günü (gün sırası % 3 == 0), t + h verinin içinde olmak şartıyla.
+* Yarışanlar (her biri olasılık p verir):
+  - M0 "coin bilmeyen": eğitim döneminin (2019-01-01 → 2024-12-31, etiketi 2024-12-31'den önce kesinleşen noktalar) evren genelindeki y oranı.
+  - M1 şu anki yöntem: coin.js `coinHesap` yükselme olasılığı birebir — coinin t'ye kadarki son 1000 günlük mumu, EMA50 üstü/altı
+    durumu bugünküyle aynı olan günlerde (i ≥ 60, i + h ≤ t) y oranı. (Telefondaki kısa vade 4 saatlik mum kullanır; sınavda
+    karşılaştırma eşit olsun diye üç vadede de günlük mum.) Geçmiş < 120 mum ise o nokta tüm yarışanlarda dışarıda.
+  - Chronos-2 ve TiRex-2: bağlam = log kapanış, son en çok 512 gün (en az 120); sıfır-atış (eğitim yok). Çıktı nicelikleri
+    (Chronos-2: 0,01, 0,05, 0,1 … 0,9, 0,95, 0,99; TiRex-2: 0,1 … 0,9) h. adımda doğrusal aradeğerlemeyle dağılım fonksiyonuna
+    çevrilir: p = 1 − F(log c[t] + log 1,003). Uç niceliklerin dışı uç düzey kabul edilir (p ∈ [0,01, 0,99] ya da [0,1, 0,9]).
+  - TabICLv2: özellikler t'de — log getiri 1/3/7/14/30/60 gün, oynaklık 14/30 gün, EMA20/50/200'e log uzaklık, RSI14,
+    hacim oranı (7 gün / 30 gün ort.), BTC log getiri 7/30 gün, BTC'nin EMA200'e uzaklığı, korku endeksi. Bağlam: eğitim
+    döneminin her 3. günü, evrendeki coinler, etiketi 2024-12-31'den önce kesinleşen noktalar; her h için rastgele 8000 örnek
+    (seed 14). Varsayılan ayarlar.
+* Ölçü: Brier puanı (p − y)², düşük iyi. Anlamlılık: her test gününde (model − rakip) Brier farkının coin ortalaması;
+  bu günlük seride Newey–West t (gecikme = ⌈h / 3⌉).
+* İşlem denemesi: p ≥ 0,55 → long, p ≤ 0,45 → short, getiri = yön × (c[t+h]/c[t] − 1) − 0,003; işlem başına ortalama.
+* GEÇME (her model × vade ayrı; hepsi birden):
+  1. Brier < M0 ve < M1, iki farkta da t ≤ −2;
+  2. 2025 ve 2026 noktalarının ikisinde de ayrı ayrı Brier < M0 ve < M1;
+  3. İşlem denemesinde ≥ 200 işlem, ortalama getiri > 0 ve > M1'in işlem denemesi ortalaması.
+* Geçen olursa: Coin sayfasına "🤖 Yapay zekâ tahmini" kartı önerilir (günlük otomatik çalışma kullanıcıya ayrıca sorulur).
+  Birden çok geçen olursa en düşük Brier'li seçilir. Hiçbiri geçmezse uygulama değişmez; sonuç kullanıcıya bildirilir.
+* Sağlama: aynı değerlendirme, M1 yerine "her noktada p = 0,5" ile de raporlanır (bilgi amaçlı).
