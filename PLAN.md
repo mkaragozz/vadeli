@@ -13,7 +13,10 @@ Bu plan yalnızca **vadeli** deposuna aittir. Kitap & Notlarım uygulamasıyla h
 - Ekranda yalnızca kazanma olasılığı **%51 ve üzeri** olan fırsatlar görünür. Fırsatın ayrıca şu iki şartı sağlaması gerekir:
   - geçmişte maliyetler düşüldükten sonra net kazandırmış olmak,
   - rastgele girişten daha iyi olmak.
-- Her aşama bitince sürüm numarası artar (vadeli-9.2, 9.3 …; büyük yenilik bitince vadeli-10).
+- **Sürüm kuralı (kullanıcı kararı):**
+  - Ara değişiklik / küçük düzeltme → son hane artar: 9.5 → 9.5.1 → 9.5.2 …
+  - Köklü değişiklik (ör. yeni aşamaya geçmek, 5. aşama gibi) → orta hane artar ve sıfırdan başlar: 9.6.0, sonra 9.6.1, 9.6.2 …
+  - Yayınlanmamış sürümün numarası yeniden artırılmaz; yayın yalnız kullanıcı "yayınla" deyince yapılır.
 - Her aşamadan sonra ekran görüntüleri gönderilir. Kullanıcı "yayınla" demeden yayınlanmaz.
 - Yatırım tavsiyesi değildir. Bu uyarı uygulamada görünür kalır.
 

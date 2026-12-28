@@ -1,0 +1,67 @@
+# 🧪 İşlem simülatörü / yöntem yarışması: YALNIZ elle başlatılır (kullanıcı uygulamadaki "🔄 Şimdi yeniden çalıştır"
+# bağlantısıyla bu sayfaya gelip "Run workflow" düğmesine basar). Kurallar: bilgisayar/DENEYLER.md §12-13.
+# Binance spot arşivinden 700+ coinin günlük ve 4 saatlik mumlarını günceller, yarışmayı yeniden çalıştırır ve sonucu
+# 'simulator' dalına yazar (yarisma_ozet.json, simulator_coin.json). Açık depo olduğu için GitHub Actions ücretsizdir.
+name: Simulator
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: simulator
+  cancel-in-progress: false
+
+jobs:
+  calistir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Geçmiş fiyat verisi (önceki çalıştırmadan; yalnız yeni günler indirilir)
+        uses: actions/cache@v4
+        with:
+          path: veri_yarisma
+          key: yarisma-veri-${{ github.run_id }}
+          restore-keys: yarisma-veri-
+      - name: Paketler (yalnız işlemci, ücretsiz)
+        run: |
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet pandas numpy requests pytest
+      - name: Motor testleri
+        working-directory: bilgisayar
+        run: python -m pytest -q tests/test_yarisma.py
+      - name: Fiyat verisini güncelle
+        working-directory: bilgisayar
+        run: |
+          python -m vadeli.yarisma_veri guncelle ../veri_yarisma 1d 2018-01
+          python -m vadeli.yarisma_veri guncelle ../veri_yarisma 4h 2020-01
+      - name: Korku endeksi geçmişi
+        run: |
+          curl -sf "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/veri/vadeli.json" \
+            | python -c "import json,sys; json.dump(json.load(sys.stdin)['korku']['gecmis'], open('veri_yarisma/korku.json','w'))"
+      - name: Yarışmayı çalıştır (günlük + 4 saatlik)
+        working-directory: bilgisayar
+        run: |
+          rm -rf ../veri_yarisma/onbellek
+          python -m vadeli.yarisma ../veri_yarisma 1d 4h
+          rm -rf ../veri_yarisma/onbellek ../veri_yarisma/islemler_*.pkl
+      - name: "simulator dalına yaz (tek commit, geçmiş birikmez)"
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir cikti && cp yarisma_ozet.json simulator_coin.json cikti/
+          cd cikti
+          git init -q -b simulator
+          git config user.name "simulator"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add yarisma_ozet.json simulator_coin.json
+          git commit -q -m "simülatör: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" simulator

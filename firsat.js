@@ -178,8 +178,8 @@ export function ekranKur(kok) {
   const ayarYolu = ayarYeri ? el("a", { class: "tara-sekme ikinci", href: "#/ben" }, "⚙️ Ayarlar") : null;
   const suzgec = el("details", { class: "suzgec" }, el("summary", {}, "🔽 Süzgeç"),
     el("div", { class: "filtre" }, yonSec, tipSec, pazarSec, hacimSec), dusukSec, bilgi);
-  kok.replaceChildren(serit, ...(ayarYeri ? [] : [ayarKutu]), hesap.kutu, vadeler, el("div", { class: "ara-satir" }, araKutu, suzgec),
-    el("div", { class: "tara-satir" }, yenile, ayarYolu), el("div", { class: "durum-satir" }, durum), icerik, yarismaKart());
+  kok.replaceChildren(serit, ...(ayarYeri ? [] : [ayarKutu]), hesap.kutu, yarismaKart(), vadeler, el("div", { class: "ara-satir" }, araKutu, suzgec),
+    el("div", { class: "tara-satir" }, yenile, ayarYolu), el("div", { class: "durum-satir" }, durum), icerik);
 
   /** Üstteki özet şeridi: Bitcoin fiyatı, piyasanın genel yönü, uygun fırsat sayısı. */
   function seritCiz(liste) {

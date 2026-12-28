@@ -24,7 +24,7 @@ from .strateji import ema
 
 KOK = Path(__file__).resolve().parent.parent
 TEST_BAS = pd.Timestamp("2025-01-01", tz="UTC")
-TEST_SON = pd.Timestamp("2026-10-01", tz="UTC")       # girişler bu andan önce
+TEST_SON = None   # §13: test dönemi verinin sonuna kadar uzar (her sembolde son 50 mum hariç: sonuç görülebilsin)
 YARI = pd.Timestamp("2026-01-01", tz="UTC")           # test dönemi iki yarısı: 2025 | 2026
 VERI_SON = pd.Timestamp("2026-12-01", tz="UTC")
 EGITIM_BAS = {"1d": pd.Timestamp("2019-01-01", tz="UTC"), "4h": pd.Timestamp("2020-07-01", tz="UTC")}
@@ -129,7 +129,9 @@ def gecis1(args) -> dict | None:
     uni = evren(df, tf)
     t = df.index
     egitim = uni & (t >= EGITIM_BAS[tf]) & (t < TEST_BAS)
-    test = uni & (t >= TEST_BAS) & (t < TEST_SON)
+    test = uni & (t >= TEST_BAS) & (np.arange(len(df)) < len(df) - 1 - UFUK)
+    if TEST_SON is not None:
+        test &= t < TEST_SON
     if not (egitim.any() or test.any()):
         return None
     sonuc = {f"{yon}_{k}": yuru(df, yon, k) for yon in (1, -1) for k in HEDEF_K}
@@ -158,7 +160,7 @@ def gecis1(args) -> dict | None:
     paket = {"t": t.asi8, "uni": uni, "egitim": egitim, "test": test, "H": H, "PE": PE, "X": X,
              "teyit_l": teyit_l, "teyit_s": teyit_s, "qv": df["quote_volume"].to_numpy(), "hacim_ort": hacim_ort,
              "yesil": (df["close"] > df["open"]).to_numpy(), "kirmizi": (df["close"] < df["open"]).to_numpy(),
-             "c": df["close"].to_numpy(), "ema200": ema(df["close"], 200).to_numpy(),
+             "c": df["close"].to_numpy(), "sm": (F.STOP_ATR * atr_hesap(df, 14) / df["open"].shift(-1)).to_numpy(), "ema200": ema(df["close"], 200).to_numpy(),
              "du": df["high"].rolling(20).max().shift(1).to_numpy(), "da": df["low"].rolling(20).min().shift(1).to_numpy()}
     for key, (d, r, s) in sonuc.items():
         paket[f"d{key}"], paket[f"r{key}"], paket[f"s{key}"] = d, r, s
@@ -249,7 +251,7 @@ def gecis2(args) -> list[tuple]:
                 d, r, s = p[f"d{key}"], p[f"r{key}"], p[f"s{key}"]
                 for i in ust_uste_binmeden(m, s):
                     if d[i] >= 0:
-                        kayit.append((kod, tf, yon, k, int(p["t"][i]), bool(p["test"][i]), int(d[i]), float(r[i])))
+                        kayit.append((kod, tf, yon, k, int(p["t"][i]), bool(p["test"][i]), int(d[i]), float(r[i]), sembol, float(r[i] * p["sm"][i])))
     return kayit
 
 
@@ -302,6 +304,29 @@ def ozet(tablo: pd.DataFrame, gun_ms: int) -> dict:
         kazanan = max(gecen, key=lambda k_: hucre[k_]["ort_r_test"]) if gecen else None
         sonuc[f"{tf}|{'long' if yon == 1 else 'short'}|{'1:1' if k == 1 else '1:2'}"] = {"yontemler": hucre, "kazanan": kazanan}
     return sonuc
+
+
+def coin_ozeti(tablo: pd.DataFrame) -> dict:
+    """§13: coin bazında (1:1) eğitim ve test sonuçları + kalıcılık ölçüsü (eğitimde kazanan coinler testte de kazandı mı?)."""
+    x = tablo[tablo.k == 1.0]
+    out = {}
+    for (kod, yon), g in x.groupby(["kod", "yon"]):
+        eg = g[~g.test].groupby("sembol").agg(n=("r", "size"), r=("r", "mean"))
+        te = g[g.test].groupby("sembol").agg(n=("r", "size"), kaz=("durum", "sum"), r=("r", "mean"), dolar=("getiri", "sum"))
+        te["dolar"] *= 100
+        coin = {s: [int(v.n), int(v.kaz), round(float(v.r), 3), round(float(v.dolar), 1),
+                    int(eg.n.get(s, 0)), None if s not in eg.index else round(float(eg.r[s]), 3)] for s, v in te.iterrows()}
+        aday = eg[eg.n >= 10].join(te[te.n >= 5], rsuffix="_t", how="inner")
+        kaz, diger = aday[aday.r > 0].r_t, aday[aday.r <= 0].r_t
+        if len(kaz) >= 3 and len(diger) >= 3:
+            fark = float(kaz.mean() - diger.mean())
+            t = fark / math.sqrt(kaz.var() / len(kaz) + diger.var() / len(diger))
+            kal = {"kazanan_coin": len(kaz), "diger_coin": len(diger), "kazanan_test_r": round(float(kaz.mean()), 3),
+                   "diger_test_r": round(float(diger.mean()), 3), "t": round(float(t), 2), "kalici": bool(fark > 0 and t >= 2)}
+        else:
+            kal = None
+        out[f"{kod}|{'long' if yon == 1 else 'short'}"] = {"coin": coin, "kalicilik": kal}
+    return out
 
 
 def calistir(klasor: str, tfler=("1d", "4h")) -> dict:
@@ -368,14 +393,17 @@ def calistir(klasor: str, tfler=("1d", "4h")) -> dict:
         with ProcessPoolExecutor(4) as ex:
             for k in ex.map(gecis2, isler, chunksize=4):
                 kayit += k
-        tablo = pd.DataFrame(kayit, columns=["kod", "tf", "yon", "k", "t", "test", "durum", "r"])
+        tablo = pd.DataFrame(kayit, columns=["kod", "tf", "yon", "k", "t", "test", "durum", "r", "sembol", "getiri"])
         tablo.to_pickle(klasor / f"islemler_{tf}.pkl")
+        rapor.setdefault("test_son", {})[tf] = str(pd.to_datetime(tablo[tablo.test].t.max(), utc=True).date())
+        rapor.setdefault("coinler", {})[tf] = coin_ozeti(tablo)
         rapor["hucreler"].update(ozet(tablo, 0))
         print(tf, "bitti", round(time.time() - t0), "sn", flush=True)
     for tf in tfler:
         (KOK / "raporlar" / f"yarisma_{tf}.json").write_text(json.dumps(
             {**rapor, "hucreler": {k: v for k, v in rapor["hucreler"].items() if k.startswith(tf + "|")},
-             "kabul_y1": {tf: rapor["kabul_y1"][tf]}, "esik": {tf: rapor["esik"][tf]}}, ensure_ascii=False, indent=1, default=float))
+             "kabul_y1": {tf: rapor["kabul_y1"][tf]}, "esik": {tf: rapor["esik"][tf]},
+             "test_son": {tf: rapor["test_son"][tf]}, "coinler": {tf: rapor["coinler"][tf]}}, ensure_ascii=False, default=float))
     return birlestir()
 
 
@@ -386,11 +414,12 @@ def birlestir() -> dict:
         yol = KOK / "raporlar" / f"yarisma_{tf}.json"
         if yol.exists():
             r = json.loads(yol.read_text())
-            for k in ("hucreler", "kabul_y1", "esik"):
-                rapor[k].update(r[k])
-    (KOK / "raporlar" / "yarisma.json").write_text(json.dumps(rapor, ensure_ascii=False, indent=1, default=float))
+            for k in ("hucreler", "kabul_y1", "esik", "test_son", "coinler"):
+                rapor.setdefault(k, {}).update(r.get(k, {}))
+    (KOK / "raporlar" / "yarisma.json").write_text(json.dumps({k: v for k, v in rapor.items() if k != "coinler"}, ensure_ascii=False, indent=1, default=float))
     yuvarla = lambda x, n=3: None if x is None or (isinstance(x, float) and math.isnan(x)) else round(x, n)
-    ozet_ = {"olusturma": rapor["olusturma"], "egitim": "2019-01 → 2024-12 (4s: 2020-07'den)", "test": "2025-01 → 2026-09",
+    ozet_ = {"olusturma": rapor["olusturma"], "egitim": "2019-01 → 2024-12 (4s: 2020-07'den)", "test_son": rapor.get("test_son", {}), "kabul_y1": rapor["kabul_y1"], "esik": rapor["esik"],
+             "kalicilik": {f"{tf}|{k}": v["kalicilik"] for tf, c in rapor.get("coinler", {}).items() for k, v in c.items()},
              "alanlar": ["n", "isabet", "ort_r", "ort_r_2025", "ort_r_2026", "ort_r_egitim", "t", "gecti"],
              "adlar": YONTEM, "hucreler": {}}
     for hucre, v in rapor["hucreler"].items():
@@ -402,6 +431,10 @@ def birlestir() -> dict:
                         yuvarla(h["ort_r_2026"]), yuvarla(h["ort_r_egitim"]), yuvarla(h["t_taban"], 1), int(bool(h.get("gecti")))]
                   for kod, h in sorted(v["yontemler"].items())}}
     (KOK.parent / "yarisma_ozet.json").write_text(json.dumps(ozet_, ensure_ascii=False, separators=(",", ":")))
+    # coin bazında sonuçlar (simülatörün coin sıralaması): alanlar n, kazanç sayısı, ort R, toplam $ (100 $/işlem), eğitim n, eğitim ort R
+    coin_ = {"alanlar": ["n", "kazanc", "ort_r", "dolar", "egitim_n", "egitim_r"],
+             "c": {f"{tf}|{k}": v["coin"] for tf, c in rapor.get("coinler", {}).items() for k, v in c.items()}}
+    (KOK.parent / "simulator_coin.json").write_text(json.dumps(coin_, ensure_ascii=False, separators=(",", ":")))
     return rapor
 
 

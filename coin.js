@@ -11,6 +11,7 @@
 import { el, spotAl, acilir } from "./tarama.js";
 import { ekKur } from "./coin_ek.js";
 import { planKart } from "./islem_plani.js";
+import { simulatorKart } from "./simulator.js";
 import { ema, atr } from "./strateji.js";
 import { coinIkon } from "./coin_ikon.js";
 
@@ -35,16 +36,16 @@ export function coinHesap(m, v) {
   const durum = c[son] > e50[son] ? 1 : -1;
   const bas = 60;
   // 1) Yükselme olasılığı
-  let yA = 0, yN = 0, hA = 0, hN = 0;
+  let yA = 0, yN = 0, hA = 0, hN = 0, dA = 0, hD = 0;
   const getiri = [];
   for (let i = bas; i + v.yukUfuk < N; i++) {
     if (!isFinite(e50[i])) continue;
     const g = c[i + v.yukUfuk] / c[i] - 1 - MALIYET, ayni = (c[i] > e50[i] ? 1 : -1) === durum;
-    hN++; if (g > 0) hA++;
-    if (ayni) { yN++; if (g > 0) yA++; getiri.push(g); }
+    hN++; if (g > 0) hA++; if (c[i + v.yukUfuk] < c[i] * (1 - MALIYET)) hD++;
+    if (ayni) { yN++; if (g > 0) yA++; if (c[i + v.yukUfuk] < c[i] * (1 - MALIYET)) dA++; getiri.push(g); }
   }
   getiri.sort((x, y) => x - y);
-  const yukselme = { p: yN ? yA / yN : null, n: yN, pHepsi: hN ? hA / hN : null, medyan: getiri.length ? getiri[getiri.length >> 1] : null };
+  const yukselme = { p: yN ? yA / yN : null, pDusme: yN ? dA / yN : null, pDusmeHepsi: hN ? hD / hN : null, n: yN, pHepsi: hN ? hA / hN : null, medyan: getiri.length ? getiri[getiri.length >> 1] : null };
   // 2) Stop + hedefler (her k için: hedef stoptan önce mi geldi)
   const sonuc = [1, 2, 3, 4].map((k) => ({ k, kaz: 0, n: 0, topR: 0 }));
   for (let i = bas; i + 1 < N; i++) {
@@ -162,6 +163,11 @@ export function ekranKur(kok) {
     if (!location.hash.startsWith("#/coin")) return;
     const s = sembolDuzelt(new URLSearchParams(location.hash.split("?")[1] || "").get("sembol") || "");
     if (s && s !== d.sembol) { giris.value = s.replace(/USDT$/, ""); analiz(s); }
+    else if (s && /[?&]sim=1/.test(location.hash)) {   // aynı coin, simülatör istendi: kartı aç ve göster
+      const k = icerik.querySelector("details.simulator");
+      if (k && !k.open) { k.open = true; k.querySelector(".sim-dugme")?.click(); }
+      k?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
     else if (!s && !d.sembol) bosCiz();
   }
   window.addEventListener("hashchange", hashOku);
@@ -211,16 +217,22 @@ export function ekranKur(kok) {
     const kutu = (k) => {
       const r = vade[k], v = VADELER[k];
       if (!r || r.yukselme.p == null) return el("div", { class: "olas-kutu" }, el("span", {}, v.ad), el("b", {}, "-"), el("i", {}, "veri yetersiz"));
-      const p = r.yukselme.p, sinif = p >= ESIK ? "pozitif" : p <= 1 - ESIK ? "negatif" : "";
-      return el("div", { class: "olas-kutu " + sinif },
-        el("span", {}, v.ad), el("b", {}, oran(p)), el("small", {}, v.yukAd),
-        el("i", {}, `normalde ${oran(r.yukselme.pHepsi)}`), r.yukselme.n < AZ_VERI ? el("i", { class: "uyari-metin" }, "az veri") : null);
+      const p = r.yukselme.p, pd = r.yukselme.pDusme, yatay = Math.max(0, 1 - p - pd);
+      return el("div", { class: "olas-kutu olas-satir" },
+        el("div", { class: "olas-sol" }, el("span", {}, v.ad), el("small", {}, v.yukAd)),
+        el("div", { class: "olas-cift" },
+          el("div", { class: p >= ESIK ? "pozitif" : "" }, el("em", {}, "▲ Yükselme"), el("b", {}, oran(p))),
+          el("div", { class: pd >= ESIK ? "negatif" : "" }, el("em", {}, "▼ Düşme"), el("b", {}, oran(pd)))),
+        el("div", { class: "olas-alt" },
+          yatay >= 0.005 ? el("i", {}, `yatay ${oran(yatay)}`) : null,
+          el("i", {}, `normalde ▲${oran(r.yukselme.pHepsi)} ▼${oran(r.yukselme.pDusmeHepsi)}`), r.yukselme.n < AZ_VERI ? el("i", { class: "uyari-metin" }, "az veri") : null));
     };
     const olas = el("div", { class: "kart" },
-      el("h3", { class: "kart-baslik" }, "📊 Yükselme olasılığı"),
+      el("h3", { class: "kart-baslik" }, "📊 Yükselme ve düşme olasılığı"),
       el("div", { class: "olas-izgara" }, kutu("kisa"), kutu("orta"), kutu("uzun")),
-      el("p", { class: "not" }, "Geçmişte bugünkü gibi bir eğilimdeyken fiyatın o süre sonunda (maliyet düşülünce) daha yüksek olma oranı. ",
-        "\"normalde\": eğilime bakmadan tüm geçmiş."));
+      acilir("ℹ️ Bu yüzdeler ne demek?",
+        el("p", {}, "Geçmişte bugünkü gibi bir eğilimdeyken fiyatın o sürenin sonunda daha yukarıda (▲) ya da daha aşağıda (▼) olma oranı. Komisyon ve kayma (%0,3) düşülür: ondan az oynayanlar \"yatay\" sayılır, bu yüzden ▲ + ▼ toplamı %100'den biraz az olabilir."),
+        el("p", {}, "Yeşil: yükselme %51 ve üstü. Kırmızı: düşme %51 ve üstü. Yüzdeler eksi değil; renk yalnız hangi tarafın ağır bastığını gösterir. \"normalde\": eğilime bakmadan tüm geçmiş.")));
     // Yatırım tutarı
     const tutar = el("input", { type: "number", min: "1", step: "10", value: String(a.tutar), inputmode: "decimal", "aria-label": "Yatırım tutarı (USDT)",
       oninput: () => { const t = +tutar.value; if (t > 0) { a.tutar = t; ayarYaz(a); vadeKartlari.replaceChildren(...Object.keys(VADELER).map(vadeKarti)); } } });
@@ -235,7 +247,10 @@ export function ekranKur(kok) {
         `(kısa 5 gün, orta 4 hafta, uzun 4 ay içinde; gelmezse süre sonunda satılır). Aynı mumda hem hedef hem stop varsa kayıp sayılır. `,
         `Öneri: kazanma olasılığı en az %51 ve maliyetler düşüldükten sonra ortalamada kazandırmış hedefler arasından en kârlısı. `,
         `Günler birbirine yakın olduğu için olaylar bağımsız değildir; sayılar kabaca okunmalı. Geçmiş geleceğin garantisi değildir.`));
-    icerik.replaceChildren(baslik, planKart(sembol, m1, durum), olas, yatirim, vadeKartlari, ekKur(sembol, m1), ayrinti, el("p", { class: "alt-uyari" }, "Yatırım tavsiyesi değildir. Uygulama emir göndermez."));
+    const simAc = new URLSearchParams(location.hash.split("?")[1] || "").get("sim") === "1";
+    const sim = simulatorKart(sembol, { acik: simAc });
+    icerik.replaceChildren(baslik, planKart(sembol, m1, durum), olas, sim, yatirim, vadeKartlari, ekKur(sembol, m1), ayrinti, el("p", { class: "alt-uyari" }, "Yatırım tavsiyesi değildir. Uygulama emir göndermez."));
+    if (simAc) setTimeout(() => sim.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }
 
   function genelOneri(vade) {

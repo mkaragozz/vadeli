@@ -517,3 +517,58 @@ yazılı olmadığı için kullanılmadı.)
 
 **Sağlık kontrolü:** aynı motor, getirileri karıştırılmış (trend yapısı silinmiş) günlük veride: bütün yöntemler %48-51 isabet,
 hiçbiri geçmedi. Motor kenarsız veride sahte kazanan üretmiyor. Ortak işlem kuralı `formasyon.sonuclar` ile birebir aynı (test: `tests/test_yarisma.py`).
+
+## 13. Ön kayıt — İşlem simülatörü: güncel test dönemi ve "kazanan coin yine kazanıyor mu?" (2026-12-28, sonuçlar görülmeden)
+
+**Kullanıcı isteği:** yarışma her gün / istendiğinde yeniden çalışsın; coin bazında sonuçlar görünsün; "geçmişte kâr bırakan coinle işleme gireyim".
+
+**Değişiklik (§12'ye göre):** test dönemi sabit 2026-09 yerine verinin sonuna kadar uzar (her sembolde son 50 mum hariç, sonucu
+görülebilsin). Karar kuralları (§12, 1-5) aynen geçerli; her yeniden çalıştırmada aynı kurallarla yeniden karar verilir.
+Coin bazında getiri: 100 $'lık spot pozisyon, kaldıraçsız: kazanç $ = 100 × (çıkış/giriş − 1) − maliyet (yön ile).
+
+**Kalıcılık sorusu:** her yöntem × zaman dilimi × yön için (1:1):
+* "Kazanan coin" = eğitim döneminde (2019/2020-07 → 2024) bu yöntemle en az 10 işlemi olan ve işlem başına ort. R > 0 olan coin.
+* Ölçü: test döneminde kazanan coinlerin işlem başına ort. R'si − diğer coinlerin (eğitimde ≥ 10 işlem, ort. R ≤ 0) ort. R'si.
+* "Kalıcı" denir: fark > 0 ve coin düzeyinde Welch t ≥ 2 (her coin tek gözlem: test ort. R'si; testte ≥ 5 işlemi olanlar).
+* Bu bir karar kuralı değil, kullanıcıya gösterilecek bir uyarı/bilgi: "geçmişte kazanan coinler sonra da kazandı mı?"
+
+
+### D22 — Kalıcılık sonuçları (§13; `yarisma_ozet.json` → `kalicilik`, coin listesi `simulator_coin.json`)
+Test sonu kayan: 1d 2026-10-10, 4h 2026-11-22. 1:1, işlem başına R.
+
+| hücre | kazanan / diğer coin | kazanan test R | diğer test R | t | kalıcı |
+|---|---|---|---|---|---|
+| 1d|Y0|long | 205 / 104 | -0.193 | -0.161 | -1.47 | hayır |
+| 1d|Y0|short | 31 / 278 | +0.072 | +0.124 | -1.90 | hayır |
+| 1d|Y1|long | 176 / 70 | -0.249 | -0.164 | -2.28 | hayır |
+| 1d|Y1|short | 159 / 70 | +0.112 | +0.168 | -1.22 | hayır |
+| 1d|Y2|long | 16 / 9 | -0.130 | -0.161 | +0.20 | hayır |
+| 1d|Y2|short | 74 / 122 | +0.125 | +0.129 | -0.12 | hayır |
+| 1d|Y3|long | 198 / 103 | -0.186 | -0.166 | -0.95 | hayır |
+| 1d|Y3|short | 65 / 215 | +0.166 | +0.161 | +0.15 | hayır |
+| 1d|Y4|long | 54 / 47 | -0.185 | -0.135 | -0.79 | hayır |
+| 1d|Y4|short | 30 / 67 | +0.164 | +0.109 | +0.82 | hayır |
+| 1d|Y5|long | 50 / 96 | -0.182 | -0.227 | +0.92 | hayır |
+| 1d|Y6|long | 103 / 104 | -0.113 | -0.168 | +1.26 | hayır |
+| 1d|Y6|short | 22 / 43 | +0.094 | +0.127 | -0.38 | hayır |
+| 1d|Y7|long | 21 / 16 | -0.104 | -0.188 | +0.68 | hayır |
+| 1d|Y7|short | 46 / 48 | -0.010 | -0.029 | +0.28 | hayır |
+| 4h|Y0|long | 83 / 281 | -0.124 | -0.128 | +0.37 | hayır |
+| 4h|Y0|short | 26 / 338 | -0.007 | -0.015 | +1.00 | hayır |
+| 4h|Y1|long | 143 / 128 | -0.123 | -0.161 | +1.11 | hayır |
+| 4h|Y1|short | 182 / 146 | +0.063 | +0.097 | -1.41 | hayır |
+| 4h|Y2|long | 119 / 175 | -0.159 | -0.211 | +1.83 | hayır |
+| 4h|Y2|short | 60 / 285 | +0.027 | -0.018 | +3.22 | **evet** |
+| 4h|Y3|long | 93 / 269 | -0.091 | -0.138 | +3.68 | **evet** |
+| 4h|Y3|short | 36 / 326 | -0.006 | -0.010 | +0.38 | hayır |
+| 4h|Y4|long | 110 / 204 | -0.132 | -0.154 | +1.13 | hayır |
+| 4h|Y4|short | 69 / 258 | -0.079 | -0.067 | -0.59 | hayır |
+| 4h|Y5|long | 128 / 104 | -0.100 | -0.130 | +1.32 | hayır |
+| 4h|Y6|long | 97 / 241 | -0.099 | -0.141 | +2.15 | **evet** |
+| 4h|Y6|short | 111 / 227 | -0.020 | -0.045 | +1.15 | hayır |
+| 4h|Y7|long | 57 / 238 | -0.162 | -0.125 | -0.94 | hayır |
+| 4h|Y7|short | 131 / 204 | -0.004 | -0.016 | +0.60 | hayır |
+
+* 3 / 30 hücrede "kalıcı" (t ≥ 2): 4h Y2 short, 4h Y3 long, 4h Y6 long. Her biri %5 düzeyinde; 30 denemede şansla ~1,5 beklenir. Çoklu deneme düzeltmesi (ör. Bonferroni t ≈ 3,1) ile yalnız 4h Y2 short (t 3,22) sınırı geçer; o da önceden yazılmış karar kuralı değil.
+* 1d'de hiçbir hücre kalıcı değil; Y1 long'da tersine (kazananlar testte daha kötü, t −2,28).
+* Sonuç: "geçmişte kazandıran coinle işleme gir" yaklaşımı genel olarak desteklenmiyor. Uygulamada bilgi olarak, sayılarla ve "bir kısmı şans olabilir" uyarısıyla gösterilir; hiçbir hesaba girmez.
