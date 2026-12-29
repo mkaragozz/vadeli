@@ -1,5 +1,6 @@
 /* BORSA VERİ ANALİSTİ: telefon sürümü (kabuk: sekmeler, Coin grafiği, Pozisyonlarım, kurulum). Tüm veri textContent ile basılır (HTML kaçışı); kayıtlar yalnızca bu cihazda. */
 import { benKur, kilavuzAc, selamCiz, tanitimKur } from "./ben.js";
+import { simgeIzle } from "./ikon.js";
 import * as B from "./binance.js";
 import * as S from "./strateji.js";
 
@@ -232,29 +233,28 @@ function pozCiz(p) {
 }
 
 // ------------------------------------------------------------------ ayarlar ve kurulum
-$("#bildirimIzni").addEventListener("click", async () => {
-  if (!("Notification" in window)) { toast("Bu tarayıcı bildirimi desteklemiyor (iPhone'da önce Ana Ekrana Ekle)."); return; }
-  toast((await Notification.requestPermission()) === "granted" ? "Bildirim izni verildi" : "İzin verilmedi");
-});
 
 const kurulu = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const ios = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 let kurIstegi = null;
-window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); kurIstegi = e; $("#yukleDugme").classList.remove("gizli"); $("#kurBandiDugme").classList.remove("gizli"); bantGoster(); });
-async function yukle() { if (!kurIstegi) return; kurIstegi.prompt(); await kurIstegi.userChoice; kurIstegi = null; $("#kurBandi").classList.add("gizli"); $("#yukleDugme").classList.add("gizli"); }
-$("#yukleDugme").addEventListener("click", yukle); $("#kurBandiDugme").addEventListener("click", yukle);
+// "Yükle" düğmeleri (üst şerit ve Ben > Kurulum): tarayıcı kuruluma izin verince görünür (html.kurulabilir)
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); kurIstegi = e; document.documentElement.classList.add("kurulabilir"); $("#kurBandiDugme").classList.remove("gizli"); bantGoster(); });
+window.addEventListener("appinstalled", () => { kurIstegi = null; document.documentElement.classList.remove("kurulabilir"); $("#kurBandi").classList.add("gizli"); });
+async function yukle() { if (!kurIstegi) return; kurIstegi.prompt(); await kurIstegi.userChoice; kurIstegi = null; document.documentElement.classList.remove("kurulabilir"); $("#kurBandi").classList.add("gizli"); }
+document.addEventListener("click", (e) => { if (e.target.closest?.("#yukleDugme, #kurBandiDugme")) yukle(); });
 $("#kurBandiKapat").addEventListener("click", () => { $("#kurBandi").classList.add("gizli"); depo.koy("bantKapali", true); });
 function bantGoster() {
   if (kurulu() || depo.al("bantKapali", false)) return;
-  $("#kurBandiMetin").textContent = ios() ? "Uygulama gibi açmak için: Paylaş ⬆︎ → Ana Ekrana Ekle" : kurIstegi ? "Telefona uygulama olarak yükleyin." : "Tarayıcı menüsünden: Ana ekrana ekle";
+  $("#kurBandiMetin").textContent = ios() ? "Uygulama olarak kurmak için: Paylaş → Ana Ekrana Ekle" : kurIstegi ? "Borsa Veri Analisti'ni uygulama olarak kur" : "Uygulama olarak kurmak için: tarayıcı menüsü ⋮ → Ana ekrana ekle";
   $("#kurBandi").classList.remove("gizli");
 }
 
 // ------------------------------------------------------------------ başlat
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+simgeIzle();
 bantGoster();
 tanitimKur();
 // ❓ düğmesi: açık sekmenin kılavuz bölümüne gider
 $("#yardimDugme").addEventListener("click", () => { const { ad } = rota(); location.hash = `#/ben?k=${$("#s-" + ad) ? ad : "firsat"}`; });
 ekranYenile();
-caches?.keys?.().then((k) => { const v = k.find((x) => x.startsWith("vadeli-")); if (v && $("#uygSurum")) $("#uygSurum").textContent = v; }).catch(() => {});
+caches?.keys?.().then((k) => { const v = k.find((x) => x.startsWith("vadeli-")); if (v && $("#uygSurum")) $("#uygSurum").textContent = v.replace("vadeli-", ""); }).catch(() => {});

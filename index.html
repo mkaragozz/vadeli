@@ -14,20 +14,21 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="ikon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ikon-192.png">
-<link rel="stylesheet" href="stil.css?v=17">
+<link rel="stylesheet" href="stil.css?v=18">
 <script src="tema.js"></script>
 </head>
 <body>
 <header class="ust">
   <div class="baslik">
     <a class="marka" href="#/firsat"><svg class="marka-ikon" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--vurgu)"/><stop offset="1" stop-color="var(--vurgu2)"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#mg)"/><rect x="7" y="16" width="4" height="9" rx="1.5" fill="var(--marka-cubuk)"/><rect x="14" y="11" width="4" height="14" rx="1.5" fill="var(--marka-cubuk)"/><rect x="21" y="6" width="4" height="19" rx="1.5" fill="var(--marka-cubuk)"/></svg><strong class="marka-ad">Borsa Veri <b>Analisti</b></strong></a>
-    <button id="yardimDugme" type="button" class="ikon-dugme" aria-label="Bu sayfa nasıl kullanılır?" title="Bu sayfa nasıl kullanılır?">?</button>
-    <button id="temaDugme" type="button" class="ikon-dugme" aria-label="Tema">◐</button>
+    <button id="yardimDugme" type="button" class="ikon-dugme" aria-label="Bu sayfa nasıl kullanılır?" title="Bu sayfa nasıl kullanılır?"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6" class="dolu"/></svg></button>
+    <button id="temaDugme" type="button" class="ikon-dugme" aria-label="Tema"></button>
   </div>
   <div id="kurBandi" class="kur-bandi gizli">
+    <svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
     <span id="kurBandiMetin"></span>
-    <button id="kurBandiDugme" class="kucuk gizli">Yükle</button>
-    <button id="kurBandiKapat" class="kucuk ikincil" aria-label="Kapat">✕</button>
+    <button id="kurBandiDugme" class="kucuk gizli">Kur</button>
+    <button id="kurBandiKapat" class="kucuk ikon-sade" aria-label="Kapat"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <nav class="sekmeler" id="sekmeler">
     <a href="#/firsat" data-sekme="firsat"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" class="dolu"/></svg><span>Fırsatlar</span></a>
@@ -49,7 +50,7 @@
         <li><b>Coin:</b> bir coinin kısa, orta ve uzun vadede yükselme olasılığını, stop ve hedeflerini incele.</li>
         <li><b>Ben:</b> önce hesabını ve riskini ayarla; kullanma kılavuzu da orada.</li>
       </ol>
-      <p class="not">⚠️ Olasılıklar geçmişe dayanır, geleceği garanti etmez. Yatırım tavsiyesi değildir; uygulama emir göndermez. Sağ üstteki <b>?</b> her sayfanın açıklamasını açar.</p>
+      <p class="not">Olasılıklar geçmişe dayanır, geleceği garanti etmez. Yatırım tavsiyesi değildir; uygulama emir göndermez. Sağ üstteki yardım düğmesi her sayfanın açıklamasını açar.</p>
       <div class="dugme-satir"><button id="tanitimTamam" type="button">Anladım</button><a class="dugme-bag" href="#/ben?k=firsat">📖 Kılavuzu aç</a></div>
     </div>
     <div id="firsatKok"></div>
@@ -90,6 +91,7 @@
   </section>
 
   <section id="s-ben" class="ekran gizli">
+    <div id="benKok"></div>
     <div id="firsatAyarKok"></div>
 
     <div class="kart">
@@ -112,21 +114,18 @@
       <div id="pozListe" class="kartlar"></div>
     </div>
 
-    <div id="benKok"></div>
+    <div id="benAltKok"></div>
 
-    <div class="kart">
-      <h3 class="kart-baslik">🔔 Bildirim</h3>
-      <p class="soluk">Kurduğun fiyat alarmları için uygulama açıkken bildirim gelir. Uygulama kapalıyken de uyarı gönderen servis yakında eklenecek.</p>
-      <button id="bildirimIzni" class="ikincil">Bildirimlere izin ver</button>
-      <button id="yukleDugme" class="gizli">Bu cihaza uygulama olarak yükle</button>
-    </div>
-
-    <div class="kart soluk">
+    <div class="kart hakkinda">
       <h3 class="kart-baslik">ℹ️ Hakkında</h3>
-      <p>BORSA VERİ ANALİSTİ · sürüm <b id="uygSurum"></b></p>
-      <p>Veriler doğrudan Binance'in herkese açık uç noktalarından okunur: API anahtarı yok, emir yok. Ayarların ve kayıtların yalnızca bu cihazda saklanır.</p>
-      <p>Olasılıklar geçmiş verilere dayanır ve gelecekte aynı çıkmayabilir. Yatırım tavsiyesi değildir; kâr garantisi yoktur.</p>
-      <p>Kaynak kod: github.com/mkaragozz/vadeli</p>
+      <dl class="ayar-liste">
+        <div><dt>Uygulama</dt><dd>Borsa Veri Analisti</dd></div>
+        <div><dt>Sürüm</dt><dd id="uygSurum">-</dd></div>
+        <div class="uzun"><dt>Veri kaynağı</dt><dd>Binance herkese açık veriler · haber ve vadeli verileri 30 dakikada bir GitHub'da hazırlanır</dd></div>
+        <div class="uzun"><dt>Gizlilik</dt><dd>Hesap, API anahtarı ve emir yok. Ayarların ve kayıtların yalnız bu cihazda durur.</dd></div>
+        <div><dt>Kaynak kod</dt><dd>github.com/mkaragozz/vadeli</dd></div>
+      </dl>
+      <p class="not">Olasılıklar geçmiş verilere dayanır, gelecekte aynı çıkmayabilir. Yatırım tavsiyesi değildir; kâr garantisi yoktur.</p>
     </div>
   </section>
 </main>

@@ -98,7 +98,7 @@ def test_gruplama(monkeypatch):
 
 def test_kod_uret_js(tmp_path):
     """Telefondaki kod üretici: biçim doğru, her seferinde farklı, sabit girdiyle tekrarlanabilir."""
-    for ad in ("nobetci.js", "tarama.js", "dip.js", "strateji.js", "veri_dosya.js"):
+    for ad in ("nobetci.js", "ikon.js", "tarama.js", "dip.js", "strateji.js", "veri_dosya.js"):
         shutil.copy(KOK / ad, tmp_path / ad)
     (tmp_path / "package.json").write_text('{"type":"module"}')
     (tmp_path / "t.mjs").write_text('import { kodUret, kodGecerli, KONULAR } from "./nobetci.js";\n'

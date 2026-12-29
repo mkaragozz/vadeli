@@ -1,7 +1,8 @@
 /* 👤 Ben sekmesi (telefon): isim, görünüm (tema + yazı boyutu), yedekle / geri yükle / sıfırla, paylaş, kurulum rehberi,
  * kullanma kılavuzu ve terimler. Ayrıca: üstteki ❓ düğmesi, ilk açılış tanıtım kartı ve "Merhaba …" selamı. */
-import { el } from "./tarama.js";
+import { el, acilir } from "./tarama.js";
 import { nobetciKart } from "./nobetci.js";
+import { ikon } from "./ikon.js";
 
 const $ = (s) => document.querySelector(s);
 const ADRES = "https://mkaragozz.github.io/vadeli/";
@@ -98,12 +99,13 @@ const TERIMLER = [
 function kurulumKart() {
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua), android = /Android/.test(ua);
   const adim = (baslik, liste, acik) => el("details", { class: "kurulum-adim", open: acik || null }, el("summary", {}, baslik), el("ol", {}, ...liste.map((x) => el("li", {}, x))));
-  return el("div", { class: "kart", id: "kurulum" },
-    el("h3", { class: "kart-baslik" }, "📲 Telefona ve bilgisayara kurulum"),
+  return el("details", { class: "yardim-bolum", id: "kurulum" },
+    el("summary", {}, "📲 Telefona ve bilgisayara kurulum"),
     el("p", { class: "not" }, "Uygulama mağazadan değil, internet adresinden kurulur; ücretsizdir, yer kaplamaz, kendiliğinden güncellenir."),
-    adim("🤖 Android (Chrome)", ["Chrome'da " + ADRES + " adresini aç.", "Sağ üstteki ⋮ menüsüne dokun.", "\"Ana ekrana ekle\" ya da \"Uygulamayı yükle\"yi seç, sonra \"Yükle\"ye dokun.", "Uygulama simgesi ana ekrana gelir; oradan aç."], android),
-    adim("🍎 iPhone / iPad (Safari)", ["Safari'de " + ADRES + " adresini aç.", "Alttaki Paylaş düğmesine (kare ve yukarı ok) dokun.", "Aşağı kaydırıp \"Ana Ekrana Ekle\"yi seç, \"Ekle\"ye dokun."], ios),
-    adim("💻 Windows bilgisayar (Chrome ya da Edge)", ["Chrome ya da Edge'de " + ADRES + " adresini aç.",
+    el("button", { type: "button", id: "yukleDugme", class: "yalniz-kurulabilir" }, ikon("kaydet"), el("span", {}, "Bu cihaza uygulama olarak kur")),
+    adim("Android (Chrome)", ["Chrome'da " + ADRES + " adresini aç.", "Sağ üstteki ⋮ menüsüne dokun.", "\"Ana ekrana ekle\" ya da \"Uygulamayı yükle\"yi seç, sonra \"Yükle\"ye dokun.", "Uygulama simgesi ana ekrana gelir; oradan aç."], android),
+    adim("iPhone / iPad (Safari)", ["Safari'de " + ADRES + " adresini aç.", "Alttaki Paylaş düğmesine (kare ve yukarı ok) dokun.", "Aşağı kaydırıp \"Ana Ekrana Ekle\"yi seç, \"Ekle\"ye dokun."], ios),
+    adim("Windows bilgisayar (Chrome ya da Edge)", ["Chrome ya da Edge'de " + ADRES + " adresini aç.",
       "Adres çubuğunun sağındaki 'yükle' simgesine (ekran ve aşağı ok) tıkla. Görmüyorsan: Chrome'da ⋮ > Yayınla, kaydet ve paylaş > Sayfayı uygulama olarak yükle; Edge'de ··· > Uygulamalar > Bu siteyi uygulama olarak yükle.",
       "\"Yükle\"ye tıkla. Uygulama kendi penceresinde açılır; Başlat menüsüne ve istersen görev çubuğuna sabitlenir.",
       "Geniş ekranda kartlar 2-3 sütun yan yana dizilir."], !ios && !android));
@@ -122,9 +124,9 @@ export function benKur() {
   const G = window.gorunum;
   const temaDugmeleri = el("div", { class: "bolumler secenek-dugmeleri" }, ...["koyu", "acik", "karma", "otomatik"].map((t) =>
     el("button", { type: "button", "data-t": t, onclick: () => { G?.temaSec(t); gorunumCiz(); document.dispatchEvent(new CustomEvent("tema-degisti")); } },
-      { koyu: "🌙 Koyu", acik: "☀️ Açık", karma: "◑ Karma", otomatik: "◐ Otomatik" }[t])));
-  const boyutDugmeleri = el("div", { class: "bolumler secenek-dugmeleri" }, ...[["normal", "A Normal"], ["buyuk", "A+ Büyük"], ["cokbuyuk", "A++ Çok büyük"]].map(([b, t]) =>
-    el("button", { type: "button", "data-b": b, onclick: () => { G?.boyutSec(b); gorunumCiz(); } }, t)));
+      ikon({ koyu: "ay", acik: "gunes", karma: "karma", otomatik: "otomatik" }[t]), el("span", {}, { koyu: "Koyu", acik: "Açık", karma: "Karma", otomatik: "Cihaz" }[t]))));
+  const boyutDugmeleri = el("div", { class: "bolumler secenek-dugmeleri boyut-dugmeleri" }, ...[["normal", "Normal", 14], ["buyuk", "Büyük", 16], ["cokbuyuk", "Çok büyük", 18]].map(([b, t, px]) =>
+    el("button", { type: "button", "data-b": b, onclick: () => { G?.boyutSec(b); gorunumCiz(); } }, el("span", { class: "boyut-a", style: `font-size:${px}px` }, "A"), el("span", {}, t))));
   function gorunumCiz() {
     temaDugmeleri.querySelectorAll("button").forEach((x) => x.classList.toggle("secili", x.dataset.t === G?.tema()));
     boyutDugmeleri.querySelectorAll("button").forEach((x) => x.classList.toggle("secili", x.dataset.b === G?.boyut()));
@@ -163,30 +165,34 @@ export function benKur() {
     catch { prompt("Bağlantıyı kopyala:", ADRES); }
   }
   // Kılavuz
-  const kilavuz = el("details", { class: "kart kilavuz", id: "kilavuz" }, el("summary", {}, "📖 Kullanma kılavuzu"),
+  const kilavuz = el("details", { class: "yardim-bolum kilavuz", id: "kilavuz" }, el("summary", {}, "📚 Kullanma kılavuzu"),
     ...Object.entries(KILAVUZ).map(([k, [baslik, maddeler]]) => el("section", { id: "k-" + k, class: "k-bolum" }, el("h4", {}, baslik), el("ul", {}, ...maddeler.map((m) => el("li", {}, m))))),
     el("section", { id: "k-terim", class: "k-bolum" }, el("h4", {}, "📚 Terimler"),
       el("dl", { class: "terimler" }, ...TERIMLER.flatMap(([t, a]) => [el("dt", {}, t), el("dd", {}, a)]))),
     el("p", { class: "not" }, "Olasılıkların hepsi geçmiş verilerden sayılır; gelecekte aynı çıkmayabilir. Uygulama yatırım tavsiyesi vermez ve emir göndermez."));
 
+  const harf = () => (profil().isim || "?").trim().charAt(0).toLocaleUpperCase("tr-TR") || "?";
+  const avatar = el("div", { class: "avatar", "aria-hidden": "true" }, harf());
+  isim.addEventListener("input", () => { avatar.textContent = harf(); });
   kok.replaceChildren(
-    el("div", { class: "kart" }, el("h3", { class: "kart-baslik" }, "🙂 Profil"), el("label", { class: "tam" }, "Adın", isim),
-      el("p", { class: "not" }, "Yalnız bu cihazda saklanır; Fırsatlar'da \"Merhaba …\" diye selamlamak için.")),
+    el("div", { class: "kart profil-kart", "data-simgesiz": "1" }, avatar,
+      el("label", { class: "tam" }, el("span", { class: "etiket" }, "Adın"), isim),
+      el("p", { class: "not tam" }, "Yalnız bu cihazda saklanır; Fırsatlar'da seni adınla selamlamak için.")));
+  const satir = (simge, baslik, aciklama, ...sag) => el("div", { class: "ayar-satir" }, ikon(simge, "satir-ikon"),
+    el("div", { class: "ayar-metin" }, el("b", {}, baslik), aciklama ? el("span", { class: "not" }, aciklama) : null), ...sag);
+  $("#benAltKok").replaceChildren(
+    nobetciKart(),
     el("div", { class: "kart" }, el("h3", { class: "kart-baslik" }, "🎨 Görünüm"), el("p", { class: "etiket" }, "Tema"), temaDugmeleri,
       el("p", { class: "etiket" }, "Yazı boyutu"), boyutDugmeleri),
-    nobetciKart(),
-    kilavuz,
-    kurulumKart(),
-    el("div", { class: "kart" }, el("h3", { class: "kart-baslik" }, "🔗 Paylaş"),
-      el("p", { class: "not" }, "Arkadaşlarına uygulamanın adresini gönder. Herkesin ayarları ve kayıtları kendi cihazında kalır; seninkiler paylaşılmaz."),
-      el("div", { class: "dugme-satir" }, el("button", { type: "button", onclick: paylas }, "🔗 Paylaş"), el("code", { class: "adres" }, ADRES))),
-    el("div", { class: "kart" }, el("h3", { class: "kart-baslik" }, "💾 Yedekle / geri yükle"),
-      el("p", { class: "not" }, "Ayarların, pozisyonların, alarmların ve ismin tek bir dosyaya kaydedilir. Telefonu değiştirince ya da tarayıcı verileri silinince bu dosyayla geri gelir."),
-      el("div", { class: "dugme-satir" }, el("button", { type: "button", onclick: yedekIndir }, "💾 Yedek al"),
-        el("button", { type: "button", class: "ikincil", onclick: () => dosya.click() }, "📂 Geri yükle"), dosya),
-      el("details", { class: "ayrinti" }, el("summary", {}, "⚠️ Her şeyi sıfırla"),
-        el("p", { class: "not" }, "Bu cihazdaki tüm ayar ve kayıtları siler; uygulama ilk günkü hâline döner."),
-        el("button", { type: "button", class: "tehlike", onclick: sifirla }, "🗑️ Tüm verileri sil"))));
+    el("div", { class: "kart" }, el("h3", { class: "kart-baslik" }, "📖 Yardım"),
+      kilavuz, kurulumKart()),
+    el("div", { class: "kart" }, el("h3", { class: "kart-baslik" }, "💾 Veriler ve paylaşım"),
+      satir("kaydet", "Yedek al", "Ayarlar, pozisyonlar, alarmlar ve isim tek dosyaya kaydedilir.", el("button", { type: "button", class: "kucuk", onclick: yedekIndir }, "Yedek al")),
+      satir("yukle", "Geri yükle", "Telefon değişince ya da veriler silinince yedek dosyasıyla geri gelir.", el("button", { type: "button", class: "kucuk ikincil", onclick: () => dosya.click() }, "Dosya seç"), dosya),
+      satir("paylas", "Uygulamayı paylaş", "Arkadaşına adresi gönder; senin ayarların paylaşılmaz.", el("button", { type: "button", class: "kucuk ikincil", onclick: paylas }, "Paylaş")),
+      acilir("Her şeyi sıfırla",
+        el("p", { class: "not" }, "Bu cihazdaki tüm ayar ve kayıtları siler; uygulama ilk günkü hâline döner. Önce yedek almanı öneririz."),
+        el("button", { type: "button", class: "tehlike kucuk", onclick: sifirla }, ikon("cop"), el("span", {}, "Tüm verileri sil")))));
   gorunumCiz();
 }
 
