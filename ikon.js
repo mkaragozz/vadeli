@@ -62,9 +62,10 @@ const ESLE = {
   "🔽": "suzgec", "🕘": "saat", "⏰": "saat", "🕙": "saat", "📅": "takvim", "📆": "takvim", "🏛️": "banka", "🏛": "banka", "📦": "hacim",
   "🧱": "katman", "🫀": "nabiz", "❤️": "nabiz", "🌐": "dunya", "😨": "gosterge", "😱": "gosterge", "📋": "liste", "📜": "liste",
   "🏆": "kupa", "🧭": "pusula", "💵": "para", "💰": "para", "🛡️": "kalkan", "✅": "onay", "🔥": "ates", "🤖": "robot", "👋": "el",
-  "🛑": "dur", "🔄": "yenile",
+  "🛑": "dur", "🔄": "yenile", "⏳": "saat", "⌛": "saat", "💤": "hacim", "🚀": "yukselis", "🧠": "robot", "🌡️": "gosterge", "🌡": "gosterge",
+  "📥": "kaydet", "📤": "yukle", "📂": "yukle", "🗑️": "cop", "🗑": "cop", "🔐": "kalkan", "🔒": "kalkan", "➕": null, "▶": null, "🔙": null,
 };
-const BAS = /^\s*(\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*|[ℹ⚙⚠]\uFE0F?)\s*/u;
+const BAS = /^\s*((?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*)\s*/u;
 const NS = "http://www.w3.org/2000/svg";
 
 /** <svg class="ikon"> öğesi */
@@ -77,35 +78,60 @@ export function ikon(ad, sinif = "") {
   return s;
 }
 
-const HEDEF = ".kart-baslik, summary, h3, h4, .nb-adim > b";
-function donustur(e) {
-  if (e.dataset.simge || e.closest("[data-simgesiz]")) return;
-  // ilk metin düğümünü bul (summary içinde <b> vb. olabilir)
-  const yuru = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
-  let d;
-  while ((d = yuru.nextNode()) && !d.nodeValue.trim());
-  e.dataset.simge = "1";
-  if (!d) return;
-  const m = d.nodeValue.match(BAS);
-  if (!m) return;
-  const ad = ESLE[m[1]] || ESLE[m[1].replace(/\uFE0F/g, "")];
-  d.nodeValue = d.nodeValue.slice(m[0].length);
-  if (ad) d.parentNode.insertBefore(ikon(ad, "baslik-ikon"), d);
+const BASLIK = ".kart-baslik, summary, h3, h4, .nb-adim > b";
+// Renkli emoji (Emoji_Presentation ya da FE0F ile emoji gösterimli): ™ ↗ ★ ▲ ▼ gibi düz işaretlere dokunulmaz.
+const EMO = /(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)(?:\uFE0F)?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*/gu;
+const ATLA = new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "svg", "SVG", "CODE"]);
+
+/** Bir metin düğümünü temizler: ilk içerikse baştaki emoji simgeye döner, geri kalan emojiler kaldırılır. */
+function metinDuzelt(d) {
+  const v = d.nodeValue;
+  if (!v || !EMO.test(v)) return;
+  EMO.lastIndex = 0;
+  const ust = d.parentElement;
+  if (!ust || ATLA.has(ust.tagName) || ust.closest("svg, [data-simgesiz]")) return;
+  const m = v.match(BAS);
+  let simge = null, kalan = v;
+  if (m && ilkIcerik(d)) {
+    simge = ESLE[m[1]] || ESLE[m[1].replace(/\uFE0F/g, "")] || null;
+    kalan = v.slice(m[0].length);
+  }
+  kalan = kalan.replace(EMO, "").replace(/ {2,}/g, " ").replace(/\( /g, "(").replace(/ \)/g, ")");
+  if (/^\s/.test(v) && !/^\s/.test(kalan) && !simge) kalan = " " + kalan;
+  d.nodeValue = kalan;
+  if (simge && ust.tagName !== "OPTION") {
+    const baslik = ust.closest(BASLIK);
+    d.parentNode.insertBefore(ikon(simge, baslik && !ust.closest("button, a") ? "baslik-ikon" : "ic-ikon"), d);
+  }
+}
+/** Düğüm, ait olduğu bloğun ilk görünür içeriği mi? (başta simge göstermek için) */
+function ilkIcerik(d) {
+  let n = d;
+  while (n && n.parentElement) {
+    let o = n.previousSibling;
+    while (o && ((o.nodeType === 3 && !o.nodeValue.trim()) || (o.nodeType === 1 && o.tagName.toLowerCase() === "svg"))) o = o.previousSibling;
+    if (o) return false;
+    const u = n.parentElement;
+    if (getComputedStyle(u).display !== "inline") return true;
+    n = u;
+  }
+  return true;
 }
 export function simgele(kok = document.body) {
-  if (kok.nodeType !== 1) return;
-  if (kok.matches?.(HEDEF)) donustur(kok);
-  kok.querySelectorAll?.(HEDEF).forEach(donustur);
+  if (kok.nodeType === 3) { metinDuzelt(kok); return; }
+  if (kok.nodeType !== 1 || ATLA.has(kok.tagName)) return;
+  const w = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT);
+  const l = []; let d;
+  while ((d = w.nextNode())) if (EMO.test(d.nodeValue)) { l.push(d); EMO.lastIndex = 0; }
+  EMO.lastIndex = 0;
+  l.forEach(metinDuzelt);
 }
 export function simgeIzle() {
   simgele(document.body);
   new MutationObserver((l) => {
     for (const k of l) {
-      for (const n of k.addedNodes) if (n.nodeType === 1) simgele(n);
-      if (k.type === "characterData" || (k.type === "childList" && k.target.nodeType === 1)) {
-        const h = (k.target.nodeType === 1 ? k.target : k.target.parentElement)?.closest?.(HEDEF);
-        if (h && BAS.test(h.textContent)) { delete h.dataset.simge; donustur(h); }
-      }
+      if (k.type === "characterData") simgele(k.target);
+      else for (const n of k.addedNodes) simgele(n);
     }
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
 }

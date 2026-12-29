@@ -175,7 +175,7 @@ def test_4s_tetik_canli(tmp_path):
 
 def test_ortak_moduller_sunuluyor(istemci):
     """Telefonla ortak JS modülleri (3. aşamada eklenenler dahil) panoda da sunulur; içe aktarılan her dosya erişilebilir."""
-    for ad in ("coin.js", "coin_ek.js", "piyasa_veri.js", "nabiz.js", "veri_dosya.js", "haberler.js", "firsat.js", "analiz.js"):
+    for ad in ("sayi.js", "ikon.js", "coin.js", "coin_ek.js", "piyasa_veri.js", "nabiz.js", "veri_dosya.js", "haberler.js", "firsat.js", "analiz.js"):
         r = istemci.get(f"/static/{ad}")
         assert r.status_code == 200, ad
         for ic in __import__("re").findall(r'from "\./([\w.]+)"', r.text):

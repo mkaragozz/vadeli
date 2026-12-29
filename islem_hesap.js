@@ -2,6 +2,7 @@
  * likidasyon nerede; hesap ve risk ayarına göre ne kadarlık pozisyon açmalısın. Emir göndermez. */
 import { el } from "./tarama.js";
 import { likidasyon } from "./strateji.js";
+import { fiyat, yuzde, dolar, ondalik } from "./sayi.js";
 
 export const MALIYET = 0.003;   // al + sat: komisyon + kayma (pozisyon büyüklüğü üzerinden)
 const MMR = 0.005;              // Binance vadeli bakım teminatı (küçük pozisyonlar için tipik)
@@ -22,10 +23,8 @@ export function islemHesap({ yon, giris, stop, tutar, kaldirac = 1, hesap = 0, r
     onerilenTeminat: onerilenPoz ? onerilenPoz / kaldirac : null };
 }
 
-const fiyatM = (x) => (x == null || !isFinite(x) ? "-" : x >= 1000 ? x.toLocaleString("tr-TR", { maximumFractionDigits: 2 })
-  : x >= 1 ? String(+x.toPrecision(5)) : String(+x.toPrecision(4)));
-const yz = (x) => (x == null || !isFinite(x) ? "-" : (x > 0 ? "+" : "") + (x * 100).toFixed(1).replace(".", ",") + "%");
-const para = (x) => (x == null || !isFinite(x) ? "-" : Math.abs(x).toLocaleString("tr-TR", { maximumFractionDigits: Math.abs(x) >= 100 ? 0 : 2 }) + " $");
+const fiyatM = fiyat, yz = (x) => yuzde(x, 1);
+const para = (x) => (x == null || !isFinite(x) ? "-" : dolar(Math.abs(x)) + " $");
 
 /** Hesaplayıcı kutusu. ayar(): {hesap, risk} döndürür. Döner {kutu, doldur({yon, giris, stop, sembol})}. */
 export function hesaplayici(ayar) {
@@ -63,7 +62,7 @@ export function hesaplayici(ayar) {
       el("div", { class: "hs-ozet" },
         el("div", {}, el("span", {}, "Pozisyon"), el("b", {}, para(r.poz)), el("i", {}, d.kaldirac > 1 ? `${para(+d.tutar)} × ${d.kaldirac}` : "kaldıraçsız")),
         el("div", { class: "kotu" }, el("span", {}, "Stopta kayıp"), el("b", {}, "−" + para(r.kayip)),
-          el("i", {}, `fiyat ${yz(-d.yon * r.stopYuzde)}` + (r.kayipHesap != null ? ` · hesabın %${(r.kayipHesap * 100).toFixed(1).replace(".", ",")}` : "")))),
+          el("i", {}, `fiyat ${yz(-d.yon * r.stopYuzde)}` + (r.kayipHesap != null ? ` · hesabın %${ondalik(r.kayipHesap * 100, 1)}` : "")))),
       el("table", { class: "hs-tablo" },
         el("thead", {}, el("tr", {}, el("th", {}, "Hedef"), el("th", {}, "Fiyat"), el("th", {}, "Kazanç"))),
         el("tbody", {}, ...r.hedefler.map((h) => el("tr", {}, el("td", {}, el("b", {}, `1:${h.k}`)),

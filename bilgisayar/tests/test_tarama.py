@@ -30,7 +30,7 @@ def test_js_python_ayni(tmp_path, n):
     (tmp_path / "tarama.mjs").write_text(JS.read_text())
     # tarama.js → dip.js → strateji.js (+ dip.js'in tarama.js içe aktarımı): yanına kopyala, ES modülü olarak çalışsın
     (tmp_path / "package.json").write_text('{"type": "module"}')
-    for ad in ("tarama.js", "dip.js", "strateji.js"):
+    for ad in ("sayi.js", "ikon.js", "tarama.js", "dip.js", "strateji.js"):
         (tmp_path / ad).write_text((JS.parent / ad).read_text())
     m = [[int(t), float(r.open), float(r.high), float(r.low), float(r.close), float(r.quote_volume)]
          for t, r in zip(g.index.as_unit("ms").asi8, g.itertuples())]

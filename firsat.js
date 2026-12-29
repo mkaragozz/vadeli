@@ -7,7 +7,8 @@
  *   isabet = hedefin stoptan önce gelme oranı, ort_r = 1 birim riske karşı ortalama net kazanç (spot maliyetleriyle).
  * Emir göndermez. Yatırım tavsiyesi değildir.
  */
-import { tara, el } from "./tarama.js";
+import { tara, el, acilir } from "./tarama.js";
+import { ikon } from "./ikon.js";
 import { TF, tfTara, ist, istatistikYukle, alarmEkle, alarmIzle, EK } from "./analiz.js";
 import { coinHaberleri, veriAl } from "./veri_dosya.js";
 import { korkuEtiket } from "./piyasa_veri.js";
@@ -18,6 +19,7 @@ import { coinIkon } from "./coin_ikon.js";
 import { hesaplayici } from "./islem_hesap.js";
 import { yarismaKart } from "./yarisma.js";
 import { dipAdaylariKart } from "./dip.js";
+import { fiyat, yuzde, oran, dolar, ondalik, adet } from "./sayi.js";
 
 export const VADE = {
   kisa: { ad: "Kısa", alt: "4 saatlik · 1-5 gün", tfler: ["4h"] },
@@ -98,12 +100,8 @@ export function firsatlar(sembol, tf, x, ustTrend) {
 }
 
 // ------------------------------------------------------------------ biçim
-const fiyatM = (x) => (x == null || !isFinite(x) ? "-" : x >= 1000 ? x.toLocaleString("tr-TR", { maximumFractionDigits: 2 })
-  : x >= 1 ? String(+x.toPrecision(5)) : String(+x.toPrecision(4)));
-const yz = (x, n = 1) => (x == null || !isFinite(x) ? "-" : (x > 0 ? "+" : "") + (x * 100).toFixed(n) + "%");
-const oran = (x) => (x == null || !isFinite(x) ? "-" : "%" + Math.round(x * 100));
-const usd = (x) => (x == null || !isFinite(x) ? "-" : x >= 1e4 ? Math.round(x).toLocaleString("tr-TR") : x >= 100 ? x.toFixed(0) : x.toFixed(2));
-const ETIKET_AD = { dogrulanmis: "★ doğrulanmış", umut: "◆ umut verici", deneysel: "🧪 deneysel", yok: "" };
+const fiyatM = fiyat, yz = yuzde, usd = dolar;
+const ETIKET_AD = { dogrulanmis: "★ Doğrulanmış", umut: "◆ Umut verici", deneysel: "Deneysel", yok: "" };
 const $$ = (s, k = document) => [...k.querySelectorAll(s)];
 const COIN_VAR = () => !!document.getElementById("coinKok");   // Coin sayfası yalnız telefon arayüzünde var
 
@@ -166,7 +164,7 @@ export function ekranKur(kok) {
       "Beklenen: komisyon ve kayma düşüldükten sonra 1 birim riske karşı geçmişteki ortalama net kazanç (+0,10 = riske ettiğin her 100 TL'ye ortalama +10 TL). ",
       "Eksi ise geçmişte zarar ettirmiştir. Liste beklenen kazanca göre sıralıdır. Hiçbiri kâr garantisi değildir."));
   const hesap = hesaplayici(() => ({ hesap: a.hesap, risk: a.risk }));
-  const araKutu = el("input", { type: "search", class: "ara-kutu", placeholder: "🔎 Listede coin ara (ör. SOL)", maxlength: "15", "aria-label": "Listede coin ara",
+  const araKutu = el("input", { type: "search", class: "ara-kutu", placeholder: "Listede coin ara (ör. SOL)", maxlength: "15", "aria-label": "Listede coin ara",
     oninput: (e) => { d.ara = e.target.value.trim().toUpperCase(); ciz(); } });
   const dusukSec = el("label", { class: "onay-satir" }, el("input", { type: "checkbox", onchange: (e) => { a.dusukGoster = e.target.checked; ayarYaz(a); ciz(); } }),
     " Kazanma olasılığı düşük olanları da göster");
@@ -242,85 +240,85 @@ export function ekranKur(kok) {
     return aday.length ? aday.reduce((x, y) => (y.ev > x.ev ? y : x)) : null;
   }
 
-  /** Kartın başındaki öneri: hangi hedef, kazanma/kaybetme olasılığı, kazanırsan/kaybedersen, 10 işlemde ortalama net. */
-  function oneriKutusu(f, riskUsdt) {
+  /** Ayrıntıdaki öneri özeti: kazanırsan / kaybedersen / N işlemde ortalama. Öneri yoksa nedeni. */
+  function oneriAyrinti(f, riskUsdt) {
     const h = f.oneri, n = a.islem;
-    if (!h) {
-      const neden = f.hedefler.some((x) => x.p * 100 >= a.esik)
-        ? `kazanma olasılığı %${a.esik}'i geçen hedefler geçmişte maliyetlerden sonra zarar ettirmiş`
-        : `hiçbir hedefin kazanma olasılığı %${a.esik}'e ulaşmıyor (en yükseği ${oran(Math.max(...f.hedefler.map((x) => x.p)))})`;
-      return el("div", { class: "oneri yok" }, el("b", {}, "⛔ Uygun değil"), el("span", {}, neden + "."), ikiKatSatirlari(f));
-    }
+    if (!h) return null;
     const kazan = riskUsdt * (h.rr - h.maliyet) / (1 + h.maliyet);
-    const hedefAd = h.adi.split(" · ")[1];
-    return el("div", { class: "oneri" },
-      el("div", { class: "oneri-ust" }, el("b", {}, `✅ Öneri: ${hedefAd}`), el("span", {}, `${fiyatM(h.fiyat)} (${yz(h.fiyat / f.giris - 1)})`)),
-      el("div", { class: "oneri-izgara" },
-        el("div", { class: "pozitif" }, el("span", {}, "Kazanma"), el("b", {}, oran(h.p)), el("i", {}, `+${usd(kazan)} $`)),
-        el("div", { class: "negatif" }, el("span", {}, "Kaybetme"), el("b", {}, oran(1 - h.p)), el("i", {}, `−${usd(riskUsdt)} $`)),
-        el("div", {}, el("span", {}, `${n} işlemde ort.`), el("b", { class: h.ev > 0 ? "pozitif" : "negatif" }, `${h.ev > 0 ? "+" : ""}${usd(h.ev * riskUsdt * n)} $`),
-          el("i", {}, `≈ ${Math.round(h.p * n)} kazanç / ${n - Math.round(h.p * n)} kayıp`))),
-      h.stop !== f.stop ? el("p", { class: "not" }, `Bu hedef için stop: ${fiyatM(h.stop)}.`) : null,
-      ikiKatSatirlari(f));
+    return el("div", { class: "oneri-izgara" },
+      el("div", { class: "pozitif" }, el("span", {}, "Kazanırsan"), el("b", {}, `+${usd(kazan)} $`), el("i", {}, `olasılık ${oran(h.p)}`)),
+      el("div", { class: "negatif" }, el("span", {}, "Kaybedersen"), el("b", {}, `−${usd(riskUsdt)} $`), el("i", {}, `olasılık ${oran(1 - h.p)}`)),
+      el("div", {}, el("span", {}, `${n} işlemde ort.`), el("b", { class: h.ev > 0 ? "pozitif" : "negatif" }, `${h.ev > 0 ? "+" : "−"}${usd(Math.abs(h.ev * riskUsdt * n))} $`),
+        el("i", {}, `≈ ${Math.round(h.p * n)} kazanç, ${n - Math.round(h.p * n)} kayıp`)));
+  }
+  function uygunDegilNedeni(f) {
+    return f.hedefler.some((x) => x.p * 100 >= a.esik)
+      ? `Kazanma olasılığı %${a.esik}'i geçen hedefler geçmişte maliyetlerden sonra zarar ettirmiş.`
+      : `Hiçbir hedefin kazanma olasılığı %${a.esik}'e ulaşmıyor (en yükseği ${oran(Math.max(...f.hedefler.map((x) => x.p)))}).`;
   }
 
-  /** Sade 2 kat hesabı (kullanıcı istedi): işlem başı %10 risk, 10 işlem; 1:1 / 1:2 / 1:3 için kazanma olasılığı,
-   *  2 kat için kaç kazanç gerektiği, bunun olasılığı ve en erken kaçıncı işlemde 2 kat olunacağı. */
+  /** 2 kat hesabı: işlem başı risk, N işlem; 1:1 / 1:2 / 1:3 için 2 kat olmak için gereken kazanç sayısı ve olasılığı. */
   function ikiKatSatirlari(f) {
     const n = a.islem, r = a.risk / 100;
     const satirlar = [1, 2, 3].map((k) => f.hedefler.find((h) => h.k === k && /1:\d/.test(h.adi) && h.p > 0)).filter(Boolean).map((h) => {
       const s = H.senaryo(n, h.k, r, h.p, h.maliyet), ilk = H.ilkIkiKat(n, h.k, r, h.p, h.maliyet);
-      return el("li", {}, el("b", {}, `1:${h.k}`), ` → kazanma ${oran(h.p)} · `,
-        s.gereken === null ? el("span", { class: "negatif" }, `${n} işlemde 2 kat olmaz`)
-          : [`${n} işlemde `, el("b", {}, `${s.gereken} kazanç`), ` gerekir · olasılığı `, el("b", {}, `%${(s.ikiKat * 100).toFixed(1)}`),
-            ilk.enErken ? ` · hiç kaybetmezsen en erken ${ilk.enErken}. işlemde 2 kat` : null]);
+      return el("li", {}, el("b", {}, `1:${h.k}`), " · ",
+        s.gereken === null ? el("span", { class: "soluk" }, `${n} işlemde hesabı 2 katına çıkaramaz`)
+          : [el("b", {}, `${s.gereken} kazanç`), ` gerekir, olasılığı `, el("b", {}, "%" + ondalik(s.ikiKat * 100, 1)),
+            ilk.enErken ? `; hiç kaybetmezsen en erken ${ilk.enErken}. işlemde` : null]);
     });
-    return satirlar.length ? el("div", { class: "iki-kat" }, el("span", {}, `💰 %${a.risk} riskle (ayarlardan değişir) ${n} işlemde 2 kat için:`), el("ul", {}, satirlar)) : null;
+    return satirlar.length ? el("div", { class: "iki-kat" }, el("b", {}, `Hesabı 2 katına çıkarmak (${n} işlem, işlem başı %${ondalik(a.risk, 1, 0)} risk)`), el("ul", {}, satirlar)) : null;
   }
 
   function kart(f) {
     const sat = f.yon === -1, vadeli = !!f.meta.vadeli, coin = f.sembol.replace(/USDT$/, "");
     const rk = riskHesapla(f.giris, f.stop, f.yon, { hesap: a.hesap, risk_yuzde: a.risk, max_kaldirac: a.kaldirac });
     const riskUsdt = a.hesap * a.risk / 100;
-    const satir = (h) => el("tr", { class: h === f.oneri ? "en-iyi" : "" },
-      el("td", {}, h.adi, h.etiket !== "deneysel" ? el("i", { class: "e-" + h.etiket }, h.etiket === "dogrulanmis" ? " ★" : " ◆") : null),
-      el("td", {}, fiyatM(h.fiyat), el("small", {}, yz(h.fiyat / f.giris - 1))),
-      el("td", {}, el("b", {}, oran(h.p)), el("small", {}, "rastgele " + oran(h.rastgele))),
-      el("td", {}, "1:" + h.rr.toFixed(1)),
-      el("td", { class: h.ev > 0 ? "pozitif" : "negatif" }, el("b", {}, (h.ev > 0 ? "+" : "") + h.ev.toFixed(2)), el("small", {}, `≈ ${h.ev > 0 ? "+" : ""}${usd(h.ev * riskUsdt)} $`)));
-    const girisMetin = f.tip === "hemen" ? `~${fiyatM(f.giris)}` : `${sat ? "≤" : "≥"} ${fiyatM(f.giris)}`;
-    return el("div", { class: `kart firsat ${sat ? "sat" : "al"}${f.oneri ? " oneri-var" : ""}` },
-      el("div", { class: "ust-satir kbas" }, coinIkon(coin, 40),
-        el("div", { class: "kad" }, COIN_VAR() ? el("a", { class: "coin-ad coin-bag", href: `#/coin?sembol=${f.sembol}`, title: "Coin sayfasında incele" }, coin, " ›") : el("b", { class: "coin-ad" }, coin),
+    const h = f.oneri, stop = h?.stop ?? f.stop;
+    const satir = (x) => el("tr", { class: x === h ? "en-iyi" : "" },
+      el("td", {}, el("b", {}, x.adi.split(" · ")[0]), el("small", {}, x.adi.split(" · ")[1] + (x.etiket === "dogrulanmis" ? " ★" : x.etiket === "umut" ? " ◆" : ""))),
+      el("td", {}, fiyatM(x.fiyat), el("small", {}, yz(x.fiyat / f.giris - 1))),
+      el("td", {}, el("b", {}, oran(x.p)), el("small", {}, "normalde " + oran(x.rastgele))),
+      el("td", { class: x.ev > 0 ? "pozitif" : "negatif" }, el("b", {}, `${x.ev > 0 ? "+" : "−"}${usd(Math.abs(x.ev * riskUsdt))} $`), el("small", {}, `${x.ev > 0 ? "+" : "−"}${ondalik(Math.abs(x.ev), 2)} R`)));
+    const girisMetin = f.tip === "hemen" ? fiyatM(f.giris) : `${sat ? "≤ " : "≥ "}${fiyatM(f.giris)}`;
+    const deger = (ad, v, alt, sinif = "") => el("div", { class: "fo-hucre" }, el("span", {}, ad), el("b", { class: sinif }, v), alt ? el("i", {}, alt) : null);
+    const etiket = f.etiket !== "yok" ? el("span", { class: "etiket-rozet e-" + f.etiket }, ETIKET_AD[f.etiket]) : null;
+    return el("div", { class: `kart firsat ${sat ? "sat" : "al"}${h ? " oneri-var" : ""}` },
+      el("div", { class: "ust-satir kbas" }, coinIkon(coin, 36),
+        el("div", { class: "kad" }, COIN_VAR() ? el("a", { class: "coin-ad coin-bag", href: `#/coin?sembol=${f.sembol}`, title: "Coin sayfasında incele" }, coin) : el("b", { class: "coin-ad" }, coin),
           el("span", {}, `${VADE[f.vade].ad} vade · ${TF[f.tf].ad} · ${vadeli ? "Spot + Vadeli" : "Spot"}`)),
-        el("span", { class: "yon-rozet " + (sat ? "sat" : "al") }, sat ? "SAT" : "AL")),
-      f.etiket !== "yok" ? el("div", { class: "rozetler" },
-        el("span", { class: f.etiket === "dogrulanmis" ? "yildiz" : f.etiket === "umut" ? "umut-rozet" : "ai-rozet deneysel" }, ETIKET_AD[f.etiket])) : null,
-      ekRozetler(f, coin),
-      oneriKutusu(f, riskUsdt),
+        el("span", { class: "yon-rozet " + (sat ? "sat" : "al") }, sat ? "SAT ▼" : "AL ▲")),
       el("div", { class: "form-ad" }, f.tip === "hemen" ? (F.AD[f.ad] || f.ad) + (f.teyitli ? " · trend teyitli" : "")
-        : `${sat ? "Destek" : "Direnç"} kırılımı bekleniyor (şu an ${fiyatM(f.fiyat)})`),
-      el("div", { class: "fiyatlar" },
-        el("div", {}, el("span", {}, f.tip === "hemen" ? "Giriş (hemen)" : "Giriş (kırılınca)"), el("b", {}, girisMetin)),
-        el("div", {}, el("span", {}, "Stop"), el("b", { class: "negatif" }, fiyatM(f.stop)), el("i", {}, yz(f.stop / f.giris - 1))),
-        el("div", {}, el("span", {}, "Risk"), el("b", {}, usd(rk.risk_usdt) + " $"), el("i", {}, `hesabın %${a.risk}`))),
-      el("div", { class: "tablo-kap" }, el("table", { class: "hedef-tablo" },
-        el("thead", {}, el("tr", {}, ["Hedef", "Fiyat", "Olasılık", "1'e", "Beklenen"].map((t) => el("th", {}, t)))),
-        el("tbody", {}, f.hedefler.map(satir)))),
-      f.hedefler.some((h) => h.stop !== f.stop) ? el("p", { class: "not" }, `TP4 kendi stopuyla ölçüldü: ${fiyatM(f.hedefler.find((h) => h.stop !== f.stop).stop)} (karşı taraftaki en yakın seviyenin hemen ötesi). TP4'ü seçersen stopu buraya koy.`) : null,
-      vadeli || !sat ? el("div", { class: "kaldirac-kutu" },
-        vadeli ? el("div", {}, el("span", {}, "Vadeli"), el("b", {}, `${rk.kaldirac}x kaldıraç`),
-          el("i", {}, `pozisyon ${usd(rk.notional)} $ · teminat ${usd(rk.teminat)} $ · likidasyon ${fiyatM(rk.likidasyon)}`)) : null,
-        !sat ? el("div", {}, el("span", {}, "Spot"), el("b", {}, `${usd(Math.min(rk.notional, a.hesap))} $ al`),
-          el("i", {}, `${(Math.min(rk.notional, a.hesap) / f.giris).toPrecision(4)} ${coin} · kaldıraçsız`)) : null) : null,
-      sat && !vadeli ? el("p", { class: "not" }, "Spotta açığa satış yok: elinde varsa sat, yoksa alma.") : null,
+        : `${sat ? "Destek" : "Direnç"} kırılımı bekleniyor · şu an ${fiyatM(f.fiyat)}`, etiket),
+      ekRozetler(f, coin),
+      el("div", { class: "fo-ozet" },
+        deger(f.tip === "hemen" ? "Giriş" : "Kırılınca giriş", girisMetin),
+        deger("Stop", fiyatM(stop), yz(stop / f.giris - 1), "negatif"),
+        deger(h ? `Hedef ${h.adi.split(" · ")[1]}` : "Hedef", h ? fiyatM(h.fiyat) : "-", h ? yz(h.fiyat / f.giris - 1) : null, "pozitif"),
+        deger("Kazanma", h ? oran(h.p) : "-", h ? `normalde ${oran(h.rastgele)}` : null, h ? "pozitif" : "")),
+      h ? null : el("p", { class: "uygun-degil" }, "Önerilmiyor: " + uygunDegilNedeni(f).replace(/^./, (c) => c.toLocaleLowerCase("tr-TR"))),
       el("div", { class: "kart-dugmeler" },
-        el("button", { class: "kucuk ikincil", onclick: () => hesap.doldur({ yon: f.yon, giris: f.giris, stop: f.oneri?.stop ?? f.stop, sembol: coin }) }, "🧮 Hesapla"),
-        COIN_VAR() ? el("a", { class: "dugme-bag", href: `#/coin?sembol=${f.sembol}` }, "🪙 Coin sayfası") : null),
-      f.tip === "bekleyen" ? el("button", { class: "kucuk ikincil", onclick: () => {
-        alarmEkle({ sembol: f.sembol, seviye: f.giris, yon: sat ? "asagi" : "yukari", tf: f.tf, not: `Fırsat: ${sat ? "destek" : "direnç"} kırılımı` });
-        alarmIzle(); document.dispatchEvent(new CustomEvent("analiz-bildirim", { detail: `🔔 Alarm kuruldu: ${coin} ${fiyatM(f.giris)}` }));
-      } }, "🔔 Kırılınca haber ver") : null);
+        el("button", { class: "kucuk ikincil", onclick: () => hesap.doldur({ yon: f.yon, giris: f.giris, stop, sembol: coin }) }, ikon("hesap"), el("span", {}, "Hesapla")),
+        COIN_VAR() ? el("a", { class: "dugme-bag", href: `#/coin?sembol=${f.sembol}` }, ikon("coin"), el("span", {}, "Coin sayfası")) : null,
+        f.tip === "bekleyen" ? el("button", { class: "kucuk ikincil", onclick: () => {
+          alarmEkle({ sembol: f.sembol, seviye: f.giris, yon: sat ? "asagi" : "yukari", tf: f.tf, not: `Fırsat: ${sat ? "destek" : "direnç"} kırılımı` });
+          alarmIzle(); document.dispatchEvent(new CustomEvent("analiz-bildirim", { detail: `Alarm kuruldu: ${coin} ${fiyatM(f.giris)}` }));
+        } }, ikon("zil"), el("span", {}, "Kırılınca haber ver")) : null),
+      acilir("Ayrıntılar: hedefler, risk, kaldıraç",
+        oneriAyrinti(f, riskUsdt),
+        el("div", { class: "tablo-kap" }, el("table", { class: "hedef-tablo" },
+          el("thead", {}, el("tr", {}, ["Hedef", "Fiyat", "Kazanma", "Ortalama"].map((t) => el("th", {}, t)))),
+          el("tbody", {}, f.hedefler.map(satir)))),
+        el("p", { class: "not" }, `"Ortalama": geçmişte bu sinyalden sonra ${usd(riskUsdt)} $ riskle işlem başına ortalama sonuç (komisyon ve kayma düşülmüş). "Normalde": aynı coinlerde rastgele bir günde girilseydi.`),
+        f.hedefler.some((x) => x.stop !== f.stop) ? el("p", { class: "not" }, `TP4 kendi stopuyla ölçüldü: ${fiyatM(f.hedefler.find((x) => x.stop !== f.stop).stop)} (karşı taraftaki en yakın seviyenin hemen ötesi).`) : null,
+        el("div", { class: "kaldirac-kutu" },
+          el("div", {}, el("span", {}, "Risk"), el("b", {}, usd(rk.risk_usdt) + " $"), el("i", {}, `hesabın %${ondalik(a.risk, 1, 0)}'i`)),
+          vadeli ? el("div", {}, el("span", {}, "Vadeli"), el("b", {}, `${rk.kaldirac}x kaldıraç`),
+            el("i", {}, `pozisyon ${usd(rk.notional)} $ · teminat ${usd(rk.teminat)} $ · likidasyon ${fiyatM(rk.likidasyon)}`)) : null,
+          !sat ? el("div", {}, el("span", {}, "Spot"), el("b", {}, `${usd(Math.min(rk.notional, a.hesap))} $ al`),
+            el("i", {}, `${adet(Math.min(rk.notional, a.hesap) / f.giris)} ${coin} · kaldıraçsız`)) : null),
+        sat && !vadeli ? el("p", { class: "not" }, "Spotta açığa satış yok: elinde varsa sat, yoksa alma.") : null,
+        ikiKatSatirlari(f)));
   }
 
   function ciz() {
@@ -345,8 +343,8 @@ export function ekranKur(kok) {
     const r = [];
     if (e?.dagitim) r.push(el("span", { class: "ek-rozet dagitim", title: `Bant altı: ${fiyatM(e.bantAlt)}` }, "⚠️ Dağıtım evresi olabilir"));
     for (const h of e?.hacim || []) r.push(el("span", { class: "ek-rozet " + h.kod, title: h.acik }, h.ad));
-    if (e?.btc) r.push(el("span", { class: "ek-rozet btc-" + e.btc.sinif, title: `Son 90 günde ilişki ${e.btc.r.toFixed(2)}` },
-      e.btc.sinif === "birlikte" ? `🔗 BTC'yle birlikte (BTC %1 → %${e.btc.beta.toFixed(1).replace(".", ",")})` : e.btc.ad));
+    if (e?.btc) r.push(el("span", { class: "ek-rozet btc-" + e.btc.sinif, title: `Son 90 günde ilişki ${ondalik(e.btc.r, 2)}` },
+      e.btc.sinif === "birlikte" ? `BTC'yle birlikte (BTC %1 → %${ondalik(e.btc.beta, 1)})` : e.btc.ad));
     if (hab?.length) r.push(el("a", { class: "ek-rozet haber", href: COIN_VAR() ? `#/coin?sembol=${f.sembol}` : "#/haberler" }, `📰 Son 3 günde ${hab.length} önemli haber`));
     return r.length ? el("div", { class: "rozetler ek-rozetler" }, ...r) : null;
   }

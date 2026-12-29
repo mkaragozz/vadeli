@@ -1,15 +1,13 @@
 /* Coin sayfası ek bölümleri (3. aşama): hacim, dağıtım evresi uyarısı, Bitcoin'le ilişki, vadeli verileri,
  * emir defteri duvarları ve bu coinle ilgili son haberler. Her bölüm kendi verisini alır; biri gelmezse diğerleri görünür. */
 import { el, spotAl } from "./tarama.js";
+import { ikon } from "./ikon.js";
 import { hacimDurumu, dagitim, btcIliski, duvarlar } from "./piyasa_veri.js";
 import { coinVadeli, usd, vadeliKart } from "./nabiz.js";
 import { veriAl, coinHaberleri, once } from "./veri_dosya.js";
+import { yuzde, oran, fiyat, ondalik } from "./sayi.js";
 
-const yz = (x, n = 1) => (x == null || !isFinite(x) ? "-" : (x > 0 ? "+" : "") + (x * 100).toFixed(n).replace(".", ",") + "%");
-const oran = (x) => (x == null ? "-" : "%" + Math.round(x * 100));
-const fiyatM = (x) => (x == null || !isFinite(x) ? "-" : x >= 1000 ? x.toLocaleString("tr-TR", { maximumFractionDigits: 2 })
-  : x >= 1 ? x.toLocaleString("tr-TR", { maximumFractionDigits: 4 }) : x.toPrecision(4).replace(".", ","));
-const sayi = (x, n = 2) => (x == null || !isFinite(x) ? "-" : x.toFixed(n).replace(".", ","));
+const yz = yuzde, fiyatM = fiyat, sayi = (x, n = 2) => ondalik(x, n);
 const bekleyen = (ad) => el("div", { class: "kart" }, el("h3", { class: "kart-baslik" }, ad), el("p", { class: "soluk" }, "⏳ hesaplanıyor…"));
 
 // Emir defteri duvarlarının ilk görüldüğü an (sayfa açıkken; "ne kadar süredir duruyor")
@@ -137,7 +135,7 @@ function defterIcerik(sembol, o, sonKapanis, yenile) {
       d.alisDuvar.length ? el("table", { class: "ctablo kucuk" }, el("tbody", {}, ...d.alisDuvar.map((w) => sat(w, "a")))) : el("p", { class: "soluk" }, "Fiyatın %5 altına kadar belirgin duvar yok."),
       el("p", { class: "defter-baslik negatif" }, "🔴 Satış duvarları (direnç olabilir)"),
       d.satisDuvar.length ? el("table", { class: "ctablo kucuk" }, el("tbody", {}, ...d.satisDuvar.map((w) => sat(w, "s")))) : el("p", { class: "soluk" }, "Fiyatın %5 üstüne kadar belirgin duvar yok."),
-      el("div", { class: "defter-alt" }, el("small", { class: "soluk" }, "30 saniyede bir yenilenir"), el("button", { type: "button", class: "tara-sekme yenile-kucuk", onclick: yenile }, "Yenile"))),
+      el("div", { class: "defter-alt" }, el("small", { class: "soluk" }, "30 saniyede bir yenilenir"), el("button", { type: "button", class: "kucuk ikincil", onclick: yenile }, ikon("yenile"), el("span", {}, "Yenile")))),
     el("details", { class: "ayrinti" }, el("summary", {}, "ℹ️ Duvar nedir? Sahte olabilir mi?"),
       el("p", { class: "not" }, "Duvar: bir fiyat seviyesinde biriken, çevresindekilerin en az 4 katı büyüklükte bekleyen emirler. ",
         "⚠️ Büyük emirler fiyat yaklaşınca geri çekilebilir (sahte duvar). Uzun süredir duran duvar daha güvenilirdir; \"yeni göründü\" yazan duvara güvenme. ",

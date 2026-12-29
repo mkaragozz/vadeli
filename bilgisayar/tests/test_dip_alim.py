@@ -49,7 +49,7 @@ def test_telefon_dip_durumu_ayni(tmp_path):
     """dip.js dipDurumu (son gün) = dip_alim.isaretler; birkaç coin ve kesim noktasında."""
     import json, shutil, subprocess
     kok = Path(__file__).resolve().parents[2]
-    for ad in ("dip.js", "strateji.js"):
+    for ad in ("sayi.js", "ikon.js", "dip.js", "strateji.js"):
         shutil.copy(kok / ad, tmp_path / ad)
     (tmp_path / "tarama.js").write_text("export const el = () => null, acilir = () => null;\n")
     vakalar, beklenen = [], []

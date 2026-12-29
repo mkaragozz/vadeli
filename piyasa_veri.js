@@ -6,6 +6,7 @@
  *   duvarlar     · emir defterinde büyük alış / satış duvarları ve alıcı-satıcı dengesi
  * Hiçbir sayı uydurulmaz: hepsi verilen mumlardan / emir defterinden hesaplanır. */
 import { atr } from "./strateji.js";
+import { ondalik, yuzde } from "./sayi.js";
 
 const ort = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN);
 
@@ -24,11 +25,10 @@ export function hacimDurumu(v, c) {
   if (patlama >= 3) rozet.push({ kod: "patlama", ad: "🔥 Hacim patlaması", acik: `Dünkü hacim önceki 20 günün ortalamasının ${vg(patlama)} katı` });
   if (ucGun) rozet.push({ kod: "ucgun", ad: "📈 Hacim 3 gündür artıyor", acik: `Son 3 günün her birinde hacim bir önceki günden yüksek · fiyat 3 günde ${yz(fiyat3)}` });
   if (hafta >= 1.5) rozet.push({ kod: "hafta", ad: "📊 Hacim 1 haftadır yüksek", acik: `Son 7 günün ortalama hacmi son 30 günün ${vg(hafta)} katı · fiyat 7 günde ${yz(fiyat7)}` });
-  if (kuruma != null && kuruma <= 0.4) rozet.push({ kod: "kuruma", ad: "💤 Hacim kurumuş", acik: `Son 7 günün hacmi son 90 günün ortalamasının %${(kuruma * 100).toFixed(0)}'i` });
+  if (kuruma != null && kuruma <= 0.4) rozet.push({ kod: "kuruma", ad: "💤 Hacim kurumuş", acik: `Son 7 günün hacmi son 90 günün ortalamasının yüzde ${Math.round(kuruma * 100)}'i` });
   return { patlama, ucGun, hafta, kuruma, fiyat3, fiyat7, rozet };
 }
-const vg = (x) => x.toFixed(1).replace(".", ",");
-const yz = (x) => (x == null || !isFinite(x) ? "-" : (x > 0 ? "+" : "") + (x * 100).toFixed(1).replace(".", ",") + "%");
+const vg = (x) => ondalik(x, 1), yz = (x) => yuzde(x, 1);
 
 // ------------------------------------------------------------------ dağıtım evresi
 export const DAGITIM = { yukselis: 0.15, patlamaKat: 2, durmaOran: 0.6, bantAtr: 3, ufuk: 20, cokus: 0.15, aralik: 10 };
@@ -92,7 +92,7 @@ export function btcIliski(tCoin, cCoin, tBtc, cBtc) {
   const r = ana.r;
   const [sinif, ad] = r >= 0.6 ? ["birlikte", "🔗 Bitcoin'le birlikte"] : r >= 0.3 ? ["kismen", "🔗 Bitcoin'e kısmen bağlı"]
     : r > -0.3 ? ["bagimsiz", "🧭 Bitcoin'den bağımsız"] : ["ters", "🔄 Bitcoin'in tersine"];
-  const acik = `Son ${ana.n} günde ilişki ${r.toFixed(2).replace(".", ",")} · Bitcoin %1 hareket edince bu coin ortalama %${ana.beta.toFixed(1).replace(".", ",")} hareket etmiş`;
+  const acik = `Son ${ana.n} günde ilişki ${ondalik(r, 2)} · Bitcoin %1 hareket edince bu coin ortalama %${ondalik(ana.beta, 1)} hareket etmiş`;
   return { ...out, sinif, ad, acik };
 }
 

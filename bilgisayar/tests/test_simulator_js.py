@@ -28,7 +28,7 @@ def _veri(tohum=5, n_gun=700):
 
 
 def _js(tmp_path: Path, girdi: dict) -> dict:
-    for ad in ("simulator.js", "formasyon.js", "strateji.js"):
+    for ad in ("sayi.js", "ikon.js", "simulator.js", "formasyon.js", "strateji.js"):
         (tmp_path / ad).write_text((MOBIL / ad).read_text())
     (tmp_path / "tarama.js").write_text("export const el = () => null, acilir = () => null, spotAl = async () => [];\n")
     (tmp_path / "veri_dosya.js").write_text("export const veriAl = async () => null;\n")

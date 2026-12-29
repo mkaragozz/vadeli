@@ -5,10 +5,9 @@
  * Bölgeden dönüş senaryoları için ayrı bir ölçüm yok; ekranda bu açıkça yazar. Emir gönderilmez. */
 import { el, acilir } from "./tarama.js";
 import { seviyeler } from "./formasyon.js";
+import { fiyat, yuzde } from "./sayi.js";
 
-const fm = (x) => (x == null || !isFinite(x) ? "-" : x >= 1000 ? x.toLocaleString("tr-TR", { maximumFractionDigits: 2 })
-  : x >= 1 ? x.toLocaleString("tr-TR", { maximumFractionDigits: 4 }) : x.toLocaleString("tr-TR", { maximumSignificantDigits: 4 }));
-const yz = (x) => (x == null || !isFinite(x) ? "-" : (x > 0 ? "+" : "") + (x * 100).toFixed(1).replace(".", ",") + "%");
+const fm = fiyat, yz = (x) => yuzde(x, 1);
 
 /** Saf hesap (test edilebilir). m = kapanmış günlük mumlar {h,l,c}. */
 export function planHesapla(m) {

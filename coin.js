@@ -15,6 +15,7 @@ import { simulatorKart } from "./simulator.js";
 import { dipKart } from "./dip.js";
 import { ema, atr } from "./strateji.js";
 import { coinIkon } from "./coin_ikon.js";
+import { fiyat, yuzde, oran, dolar } from "./sayi.js";
 
 const MALIYET = 0.003;      // al + sat: komisyon + kayma (yön başına %0,15)
 const ESIK = 0.51;          // öneri için en az kazanma olasılığı
@@ -103,11 +104,8 @@ export function sembolDuzelt(x) {
 }
 
 // ------------------------------------------------------------------ biçim
-const fiyatM = (x) => (x == null || !isFinite(x) ? "-" : x >= 1000 ? x.toLocaleString("tr-TR", { maximumFractionDigits: 2 })
-  : x >= 1 ? String(+x.toPrecision(5)) : String(+x.toPrecision(4)));
-const yz = (x, n = 1) => (x == null || !isFinite(x) ? "-" : (x > 0 ? "+" : "") + (x * 100).toFixed(n).replace(".", ",") + "%");
-const oran = (x) => (x == null || !isFinite(x) ? "-" : "%" + Math.round(x * 100));
-const para = (x) => (x == null || !isFinite(x) ? "-" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toLocaleString("tr-TR", { maximumFractionDigits: Math.abs(x) >= 100 ? 0 : 2 }) + " $");
+const fiyatM = fiyat, yz = yuzde;
+const para = (x) => (x == null || !isFinite(x) ? "-" : (x > 0 ? "+" : x < 0 ? "−" : "") + dolar(Math.abs(x)) + " $");
 
 /** Son kapanışlardan küçük çizgi grafik (SVG). */
 export function minikGrafik(kapanis, gen = 120, yuk = 36) {
@@ -307,7 +305,7 @@ function ortalamaSatiri(kapanis, fiyat) {
     : "Uzun vadede yükseliş sürüyor ama kısa vadede zayıflama var.";
   return el("div", { class: "ortalama-satir" },
     el("div", { class: "ortalama-ciplar" }, ...o.map((x) => el("span", { class: "ortalama-cip " + (x.ust ? "pozitif" : "negatif") },
-      `${x.ust ? "▲" : "▼"} ${x.n} gün `, el("small", {}, (x.f >= 0 ? "+" : "") + (x.f * 100).toFixed(0) + "%")))),
+      `${x.ust ? "▲" : "▼"} ${x.n} gün `, el("small", {}, yuzde(x.f, 0))))),
     el("small", { class: "soluk" }, yorum),
     acilir("ℹ️ Bu ne demek?", "Fiyat bir ortalamanın üstündeyse o vadede yükseliş, altındaysa düşüş eğilimi vardır. 50 gün kısa-orta, 200 gün uzun vadeyi gösterir. Yüzdeler, dünkü kapanışın o ortalamaya uzaklığıdır."));
 }

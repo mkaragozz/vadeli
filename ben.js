@@ -38,13 +38,14 @@ const KILAVUZ = {
     "İşlem hesaplayıcının altındaki 🧪 İşlem simülatörü: bir coin yazıp ▶ Simüle et'e basınca o coinde seçtiğin yöntemle son 20 işlemi her biri 100 $ ile baştan oynar; her işlemin giriş, stop, hedef ve sonucunu gösterir. Ayrıca yöntemleri karşılaştırır ve hangi coinlerin kâr bıraktığını listeler. 🔄 Şimdi yeniden çalıştır: GitHub sayfası açılır, Run workflow'a basarsın (GitHub'a bir kez giriş yeter).",
     "Uygulama açılınca yüzlerce coini 4 saatlik, günlük, 3 günlük ve haftalık grafikte tarar; geçmişte işe yaramış formasyonları arar.",
     "En üstteki şerit: Bitcoin'in fiyatı, piyasanın genel yönü (coinlerin kaçı artıda), önerilen fırsat sayısı ve korku endeksi.",
-    "Tara düğmesi bütün coinleri baştan tarar (birkaç dakika sürebilir; tararken \"⏳ Taranıyor…\" yazar). Kartlardaki 🔥 hacim, 🔗 Bitcoin ve 📰 haber rozetleri ile \"tek işlem gibi\" uyarısı da bu taramadan gelir.",
-    "Kısa / Orta / Uzun düğmeleri vadeye göre süzer. 🔎 kutusuna coin adı yazınca yalnız o coin kalır. 🔽 Süzgeç: yön, giriş tipi, piyasa ve hacim.",
+    "Tara düğmesi bütün coinleri baştan tarar (birkaç dakika sürebilir; tararken \"Taranıyor…\" yazar). Kartlardaki hacim, Bitcoin ve haber rozetleri ile \"tek işlem gibi\" uyarısı da bu taramadan gelir.",
+    "Kısa / Orta / Uzun düğmeleri vadeye göre süzer. Arama kutusuna coin adı yazınca yalnız o coin kalır. Süzgeç: yön, giriş tipi, piyasa ve hacim.",
     "Yalnız kazanma olasılığı %51 ve üstü olanlar gösterilir. Altındakileri görmek istersen Süzgeç'teki kutuyu işaretle.",
-    "Altın kenarlı kartlar önerilendir: ✅ Öneri satırı hangi hedefin (1:1, 1:2 …) seçildiğini, kazanma ve kaybetme olasılığını, 10 işlemde ortalama ne kazandırdığını gösterir.",
-    "Karttaki 🧮 Hesapla, giriş ve stopu hesaplayıcıya aktarır. Coin adına ya da 🪙 Coin sayfası'na dokununca o coini ayrıntılı incelersin.",
+    "Her kartta ilk bakışta giriş, stop, önerilen hedef ve kazanma olasılığı görünür; \"normalde\" yazan oran aynı coinlerde rastgele bir günde girilseydi tutma oranıdır. Altın kenarlı kartlar önerilendir. Önerilmeyen kartta nedeni yazar.",
+    "\"Ayrıntılar\"a dokununca: kazanırsan ve kaybedersen ne olur, 10 işlemde ortalama sonuç, bütün hedefler (TP1-TP4) tablosu, risk, kaldıraç ve hesabı 2 katına çıkarma hesabı açılır.",
+    "Karttaki Hesapla, giriş ve stopu hesaplayıcıya aktarır. Coin adına ya da Coin sayfası'na dokununca o coini ayrıntılı incelersin.",
     "🔔 Kırılınca haber ver: bekleyen kırılım fırsatlarında fiyat seviyeyi geçince uygulama açıkken bildirim gelir.",
-    "🔔 Uygulama kapalıyken de uyarı almak için: Ben > 🔔 Uyarılar kartındaki kurulumu bir kez yap (ntfy uygulaması + GitHub sırrı). Hacim, fiyat ve fırsat, piyasa geneli ve önemli haber uyarılarından istediklerine abone olursun."]],
+    "Uygulama kapalıyken de uyarı almak için: Ben > Bildirimler kartındaki kurulumu bir kez yap (ntfy uygulaması + GitHub sırrı). Hacim, fiyat ve fırsat, piyasa geneli ve önemli haber uyarılarından istediklerine abone olursun."]],
   coin: ["🪙 Coin", [
     "🎯 İşlem planı: günlük grafikteki destek ve dirençlerden dört senaryo çıkar. Alım için \"şu direnci kırarsa\" ya da \"şu bölgeye inip tutunursa\", short için \"şu desteği kırarsa\" ya da \"şu dirençte geri dönerse\". Her birinde giriş, stop ve hedef yazar; dokununca geçmişteki başarı oranı ve 🔔 alarm düğmesi açılır.",
     "50, 100 ve 200 günlük ortalama satırı fiyatın kısa, orta ve uzun vadeli eğilimini gösterir.",
@@ -213,7 +214,7 @@ export function selamCiz() {
   const isim = profil().isim;
   const saat = new Date().getHours();
   const zaman = saat < 6 ? "İyi geceler" : saat < 12 ? "Günaydın" : saat < 18 ? "Merhaba" : "İyi akşamlar";
-  s.textContent = isim ? `${zaman} ${isim} 👋` : "";
+  s.textContent = isim ? `${zaman}, ${isim}` : "";
   s.classList.toggle("gizli", !isim);
 }
 export function tanitimKur() {

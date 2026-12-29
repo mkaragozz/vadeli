@@ -8,6 +8,7 @@ import { el, acilir, spotAl } from "./tarama.js";
 import { ema, atr } from "./strateji.js";
 import { sinyaller, trend, AILE } from "./formasyon.js";
 import { veriAl } from "./veri_dosya.js";
+import { fiyat } from "./sayi.js";
 
 export const STOP_ATR = 1.5, UFUK = 50, MALIYET = 0.0015, POZISYON = 100;
 export const YONTEMLER = {
@@ -196,7 +197,7 @@ export async function simuleEt(sembol, { kod, tf, yon, k }) {
 }
 
 // ------------------------------------------------------------------ ekran
-const fiyatY = (x) => (x >= 10 ? x.toLocaleString("tr-TR", { maximumFractionDigits: 2 }) : x >= 1 ? x.toLocaleString("tr-TR", { maximumFractionDigits: 4 }) : x.toPrecision(4).replace(".", ","));
+const fiyatY = fiyat;
 const dolarY = (x) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
 const tarihY = (t, tf) => new Date(t).toLocaleString("tr-TR", tf === "4h" ? { day: "numeric", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short", year: "numeric" });
 

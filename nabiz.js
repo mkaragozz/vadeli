@@ -5,12 +5,13 @@
 import { el, spotAl, acilir } from "./tarama.js";
 import { veriAl, once } from "./veri_dosya.js";
 import { korkuEtiket, korkuSonrasi, lsYuzde, oiYorum, vadeliOzet, genelVadeli, korkuDagilim, korkuBolge, KORKU_BOLGE, korkuDonemler } from "./piyasa_veri.js";
+import { yuzde, ondalik } from "./sayi.js";
 
-const yz = (x, n = 1) => (x == null || !isFinite(x) ? "-" : (x > 0 ? "+" : "") + (x * 100).toFixed(n).replace(".", ",") + "%");
+const yz = yuzde;
 const oran = (x) => (x == null ? "-" : "%" + Math.round(x * 100));
 export const usd = (x) => { if (x == null || !isFinite(x)) return "-"; const a = Math.abs(x);
   return a >= 1e9 ? (x / 1e9).toFixed(2).replace(".", ",") + " milyar $" : a >= 1e6 ? (x / 1e6).toFixed(1).replace(".", ",") + " milyon $" : Math.round(x).toLocaleString("tr-TR") + " $"; };
-const sayi = (x, n = 2) => (x == null || !isFinite(x) ? "-" : x.toFixed(n).replace(".", ","));
+const sayi = (x, n = 2) => ondalik(x, n);
 
 /** Yarım daire ibreli gösterge (0-100) */
 export function ibre(deger, { mini = false, renk = "currentColor" } = {}) {
@@ -142,6 +143,7 @@ export function nabizKur(kok) {
     }
     // 2) Bitcoin ve genel piyasa vadeli verileri (sayılar + sade yorum + kısa özet)
     const hl = v.hyperliquid?.BTC, ar = v.binance_arsiv?.coin?.BTC, gun = v.binance_arsiv?.gun;
+    const vadeliYer = {};
     const notMetin = `Fonlama: ${once(v.guncelleme)}. Diğerleri: ${gun || "-"} günü (Binance arşivi 1 gün gecikmeli yayınlar). İnternet sağlayıcın vadeli borsalarını engellediği için bu veriler GitHub'da toplanır.`;
     if (hl || ar) {
       const yer = el("div", {});
@@ -149,19 +151,27 @@ export function nabizKur(kok) {
         fonlama8s: hl?.fonlama8s, hacim: v.vadeli_hacim?.coin?.BTC, oi_usd: ar?.oi_usd, oi_degisim: ar?.oi_degisim, fiyat_degisim: fiyatDeg,
         ls_hesap: ar?.ls_hesap, ls_buyuk: ar?.ls_buyuk, alici_satici: ar?.alici_satici }, notMetin));
       ciz(null);
-      kutu.push(yer);
+      vadeliYer.btc = yer;
       if (ar && gun) spotAl("/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=10").then((m) => {   // arşiv günündeki BTC fiyat değişimi
         const i = m.findIndex((x) => new Date(x[0]).toISOString().slice(0, 10) === gun);
         if (i > 0) ciz(+m[i][4] / +m[i - 1][4] - 1);
       }).catch(() => {});
     }
     const g = genelVadeli(v);
-    if (g) kutu.push(vadeliKart(`🌐 Genel piyasa vadeli verileri`, {
+    if (g) vadeliYer.genel = (vadeliKart(`🌐 Tüm piyasa vadeli verileri`, {
       fonlama8s: g.fonlama8s, hacim: v.vadeli_hacim?.genel, oi_usd: g.oi_ar, oi_degisim: g.oi_degisim, fiyat_degisim: null,
       ls_hesap: g.ls_hesap, ls_buyuk: g.ls_buyuk, alici_satici: g.alici_satici,
       ek: { fonlama: g.fonlama_pozitif != null ? `Coinlerin %${Math.round(g.fonlama_pozitif * 100)}'ünde long'lar ödüyor (${g.coin_hl} coin, Hyperliquid)` : null,
         buyuk: `${g.coin_ar} büyük coinin ${g.buyuk_long_coin} tanesinde büyük oyuncular long ağırlıklı` } },
       `En büyük ${g.coin_ar} vadeli coinin (Binance) ve ${g.coin_hl} coinin (Hyperliquid) verisi, büyüklüğe göre ağırlıklı ortalama. ` + notMetin));
+    // Bitcoin ve tüm piyasa aynı yerde; üstteki seçimle biri gösterilir (alt alta tekrar etmesin)
+    if (vadeliYer.btc && vadeliYer.genel) {
+      const alan = el("div", {}, vadeliYer.btc);
+      const sec = el("div", { class: "bolumler vadeli-sec" }, ...[["btc", "Bitcoin"], ["genel", "Tüm piyasa"]].map(([k, ad]) =>
+        el("button", { type: "button", class: k === "btc" ? "secili" : "", onclick: (e) => {
+          sec.querySelectorAll("button").forEach((b) => b.classList.toggle("secili", b === e.currentTarget)); alan.replaceChildren(vadeliYer[k]); } }, ad)));
+      kutu.push(sec, alan);
+    } else if (vadeliYer.btc || vadeliYer.genel) kutu.push(vadeliYer.btc || vadeliYer.genel);
     if (!kutu.length) kutu.push(el("div", { class: "kart" }, el("p", { class: "soluk" }, "Piyasa nabzı verisi henüz hazır değil.")));
     kok.replaceChildren(el("details", { class: "nabiz", open: true }, el("summary", {}, el("b", {}, "🫀 Piyasa nabzı"), k.eski ? el("small", { class: "soluk" }, " · son kayıt (internet yok)") : null), ...kutu));
   })();
@@ -206,7 +216,7 @@ export function vadeliKart(baslik, d, notMetin) {
     ozet.length ? el("div", { class: "vadeli-ozet" }, el("b", {}, "🧭 Kısaca"), el("ul", {}, ...ozet.map((x) => el("li", {}, x)))) : null,
     el("details", { class: "ayrinti" }, el("summary", {}, "ℹ️ Bu sayılar ne demek?"),
       el("p", { class: "not" }, "Fonlama: vadelide fiyatı spota bağlı tutmak için taraflar birbirine 8 saatte bir küçük bir ücret öder. Artıdaysa long'lar öder, yani alıcılar daha istekli."),
-      el("p", { class: "not" }, "Vadeli işlem hacmi: vadelide bir günde el değiştiren para. \"3 günde +30%\" demek, son 3 günün toplam hacmi ondan önceki 3 günden %30 fazla demektir. Hacim artıyorsa ilgi artıyor, fiyat hareketleri daha güvenilir; azalıyorsa piyasa durgunlaşıyor."),
+      el("p", { class: "not" }, "Vadeli işlem hacmi: vadelide bir günde el değiştiren para. \"3 günde +%30\" demek, son 3 günün toplam hacmi ondan önceki 3 günden %30 fazla demektir. Hacim artıyorsa ilgi artıyor, fiyat hareketleri daha güvenilir; azalıyorsa piyasa durgunlaşıyor."),
       el("p", { class: "not" }, "Vadeliye para girişi: açık duran sözleşmelerin toplamındaki değişim. Tek başına yön söylemez; fiyatla birlikte okunur. Fiyat ve para girişi birlikte artıyorsa hareket güçlüdür; fiyat artıp para çıkıyorsa yükselişi short'ların kapanması itiyordur ve zayıftır."),
       el("p", { class: "not" }, "Long/short oranı: hesapların ya da pozisyonların ne kadarının yükselişe (long), ne kadarının düşüşe (short) oynadığı. Büyük oyuncular en büyük %20 hesaptır."),
       el("p", { class: "not" }, "Önemli: kalabalığın bir tarafa yığılması o yönün kazanacağı anlamına gelmez. Tersine, herkes aynı taraftaysa ters yönde küçük bir hareket zorunlu kapanmalarla büyüyebilir. Bu bilgiler yön tahmini değil, risk göstergesidir.")),

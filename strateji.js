@@ -165,7 +165,7 @@ export function pozisyonDegerlendir(poz, satir, p = VARSAYILAN, mmr = VARSAYILAN
   if (liqKalan < 0.3 * liqToplam) notlar.push("LİKİDASYONA YAKIN!");
   if (cikis) notlar.push(`ÇIKIŞ SİNYALİ: ${p.cikis_n} mumluk karşı kanal kırıldı (sonraki açılışta çıkış).`);
   const stopDegisti = (oneri - poz.stop) * yon > Math.abs(poz.stop) * 1e-6; // küsurat farkını yok say
-  if (stopDegisti) notlar.push(`Stopu ${+oneri.toPrecision(6)} seviyesine çekin.`);
+  if (stopDegisti) notlar.push(`Stopu ${String(+oneri.toPrecision(6)).replace(".", ",")} seviyesine çekin.`);
   return { son_fiyat: c, stop_degisti: stopDegisti, pnl, r: risk > 0 ? pnl / risk : null, onerilen_stop: oneri, likidasyon: liq, cikis,
     notlar: notlar.length ? notlar : ["Normal."], zaman: s.t };
 }

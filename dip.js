@@ -4,6 +4,7 @@
  */
 import { el, acilir } from "./tarama.js";
 import { atr } from "./strateji.js";
+import { fiyat } from "./sayi.js";
 
 export const DIP_ORAN = 0.5, ZIRVE_GUN = 365, DESTEK_GUN = 90, DESTEK_PAY = 0.03, DONUS_GUN = 20;
 const KOD_AD = { DA: "A) Destekte alım", DB: "B) Dönüş teyidiyle", D0: "Rastgele dipte alım" };
@@ -36,7 +37,7 @@ export async function dipOzetAl() {
 
 const yuzde = (x) => x == null ? "–" : `%${Math.round(x * 100)}`;
 const tl = (r) => r == null ? "–" : `${r > 0 ? "+" : r < 0 ? "−" : ""}${Math.abs(Math.round(r * 100))} ₺`;
-const fiyatY = (x) => (x >= 10 ? x.toLocaleString("tr-TR", { maximumFractionDigits: 2 }) : x >= 1 ? x.toLocaleString("tr-TR", { maximumFractionDigits: 4 }) : x.toPrecision(4).replace(".", ","));
+const fiyatY = fiyat;
 
 /** Geçmiş sonuç tablosu + risk + açıklama (Coin kartı ve Fırsatlar bölümü ortak). */
 export function gecmisBolumu(o) {

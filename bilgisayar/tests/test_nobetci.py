@@ -28,7 +28,7 @@ def _df(n=400, tohum=1, patlama_son=False):
 
 def test_dagitim_js_ile_ayni(tmp_path):
     """dagitim_mi = piyasa_veri.js dagitimMi (gerçek coinlerde her gün)."""
-    for ad in ("piyasa_veri.js", "strateji.js"):
+    for ad in ("piyasa_veri.js", "strateji.js", "sayi.js"):
         shutil.copy(KOK / ad, tmp_path / ad)
     kaynak = (tmp_path / "piyasa_veri.js").read_text().replace("function dagitimMi(", "export function dagitimMi(")
     (tmp_path / "piyasa_veri.js").write_text(kaynak)
@@ -98,7 +98,7 @@ def test_gruplama(monkeypatch):
 
 def test_kod_uret_js(tmp_path):
     """Telefondaki kod üretici: biçim doğru, her seferinde farklı, sabit girdiyle tekrarlanabilir."""
-    for ad in ("nobetci.js", "ikon.js", "tarama.js", "dip.js", "strateji.js", "veri_dosya.js"):
+    for ad in ("nobetci.js", "ikon.js", "sayi.js", "tarama.js", "dip.js", "strateji.js", "veri_dosya.js"):
         shutil.copy(KOK / ad, tmp_path / ad)
     (tmp_path / "package.json").write_text('{"type":"module"}')
     (tmp_path / "t.mjs").write_text('import { kodUret, kodGecerli, KONULAR } from "./nobetci.js";\n'

@@ -3,6 +3,7 @@ import { benKur, kilavuzAc, selamCiz, tanitimKur } from "./ben.js";
 import { simgeIzle } from "./ikon.js";
 import * as B from "./binance.js";
 import * as S from "./strateji.js";
+import { fiyat, ondalik, kisa } from "./sayi.js";
 
 const $ = (s, k = document) => k.querySelector(s);
 const $$ = (s, k = document) => [...k.querySelectorAll(s)];
@@ -18,12 +19,10 @@ function el(etiket, oz = {}, ...cocuk) {
   return e;
 }
 const fmt = {
-  f(x) { if (x == null || !isFinite(x)) return "-"; const a = Math.abs(x);
-    return a >= 1000 ? x.toLocaleString("tr-TR", { maximumFractionDigits: 2 }) : a >= 1 ? String(+x.toPrecision(6)) : String(+x.toPrecision(5)); },
-  d: (x, n = 2) => (x == null || !isFinite(x) ? "-" : Number(x).toFixed(n)),
-  y: (x, n = 1) => (x == null || !isFinite(x) ? "-" : (x * 100).toFixed(n) + "%"),
-  usd(x) { if (x == null || !isFinite(x)) return "-"; const a = Math.abs(x);
-    return a >= 1e9 ? (x / 1e9).toFixed(2) + "B" : a >= 1e6 ? (x / 1e6).toFixed(1) + "M" : a >= 1e3 ? (x / 1e3).toFixed(1) + "K" : x.toFixed(0); },
+  f: fiyat,
+  d: (x, n = 2) => ondalik(x == null ? x : Number(x), n),
+  y: (x, n = 1) => (x == null || !isFinite(x) ? "-" : "%" + ondalik(x * 100, n)),
+  usd: kisa,
   zaman: (ms) => new Date(ms).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
 };
 const kv = (k, v, sinif) => el("div", {}, el("span", {}, k), el("b", { class: sinif || "" }, v));
@@ -110,7 +109,7 @@ function grafikOlustur() {
   const chart = LightweightCharts.createChart($("#grafik"), { autoSize: true,
     layout: { background: { color: "transparent" }, textColor: koyu ? "#c9d1d9" : "#1f2328" },
     grid: { vertLines: { color: koyu ? "#1f2a35" : "#eef1f4" }, horzLines: { color: koyu ? "#1f2a35" : "#eef1f4" } },
-    timeScale: { timeVisible: true, secondsVisible: false }, localization: { locale: "tr-TR" } });
+    timeScale: { timeVisible: true, secondsVisible: false }, localization: { locale: "tr-TR", priceFormatter: (x) => fiyat(x) } });
   grafik = { chart, cizgi: [],
     mum: chart.addCandlestickSeries({ upColor: "#26a69a", downColor: "#ef5350", borderVisible: false, wickUpColor: "#26a69a", wickDownColor: "#ef5350" }),
     ema: chart.addLineSeries({ color: "#f0883e", lineWidth: 2, priceLineVisible: false, lastValueVisible: false }) };

@@ -7,6 +7,7 @@ import { tara, spotAl, havuz, el } from "./tarama.js";
 import * as F from "./formasyon.js";
 import { ozellikler, agacTahmin, SINYAL_KOD } from "./meta.js";
 import { hacimDurumu, btcIliski, dagitim } from "./piyasa_veri.js";
+import { fiyat, yuzde, oran, kisa } from "./sayi.js";
 
 export const TF = { "3d": { ad: "3 Günlük", ms: 3 * 86400e3, limit: 500, ofs: 86400e3 },
   "1w": { ad: "Haftalık", ms: 7 * 86400e3, limit: 500, ofs: 4 * 86400e3 }, "4h": { ad: "4 Saat", ms: 4 * 3600e3, limit: 500 },
@@ -24,11 +25,7 @@ const kucuk = (s) => (teyitli(s) ? s.slice(1) : s);
 const ALARM_ANAHTAR = "analiz:alarmlar";
 
 // ------------------------------------------------------------------ biçim
-const fiyatMetin = (x) => (x == null || !isFinite(x) ? "-" : x >= 1000 ? x.toLocaleString("tr-TR", { maximumFractionDigits: 2 })
-  : x >= 1 ? String(+x.toPrecision(5)) : String(+x.toPrecision(4)));
-const yuzde = (x, n = 1) => (x == null || !isFinite(x) ? "-" : (x > 0 ? "+" : "") + (x * 100).toFixed(n) + "%");
-const oran = (x) => (x == null || !isFinite(x) ? "-" : "%" + Math.round(x * 100));
-const usd = (x) => (x >= 1e9 ? (x / 1e9).toFixed(1) + "B" : x >= 1e6 ? (x / 1e6).toFixed(0) + "M" : (x / 1e3).toFixed(0) + "K");
+const fiyatMetin = fiyat, usd = kisa;
 
 // ------------------------------------------------------------------ veri
 async function mumlar(sembol, tf) {

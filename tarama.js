@@ -7,6 +7,7 @@
  * Ölçüler `vadeli/tarama.py` ile birebir aynı tanımlanır (geçmiş istatistikler oradan gelir: tarama_istatistik.json).
  */
 import { dipDurumu } from "./dip.js";
+import { yuzde, kisa, fiyat, kat } from "./sayi.js";
 
 const SPOT_TABANLAR = ["https://data-api.binance.vision", "https://api.binance.com"];
 const VADELI_TABAN = "https://fapi.binance.com";
@@ -195,11 +196,7 @@ export function el(etiket, oz = {}, ...cocuk) {
   for (const c of cocuk.flat()) if (c != null && c !== false) e.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
   return e;
 }
-const yuzde = (x, n = 1) => (x == null || !isFinite(x) ? "-" : (x > 0 ? "+" : "") + (x * 100).toFixed(n) + "%");
-const usd = (x) => { if (x == null || !isFinite(x)) return "-"; const a = Math.abs(x);
-  return a >= 1e9 ? (x / 1e9).toFixed(2) + "B" : a >= 1e6 ? (x / 1e6).toFixed(1) + "M" : a >= 1e3 ? (x / 1e3).toFixed(0) + "K" : x.toFixed(0); };
-const fiyatMetin = (x) => (x >= 1000 ? x.toLocaleString("tr-TR", { maximumFractionDigits: 2 }) : x >= 1 ? x.toPrecision(5) : x.toPrecision(4));
-const kat = (x) => (x == null || !isFinite(x) ? "-" : x.toFixed(1) + "×");
+const usd = kisa, fiyatMetin = fiyat;
 
 const SINIF_AD = { patlama: "Hacim patlaması", artan: "Hacmi artıyor", kuruma: "Hacmi kurumuş" };
 const SINIF_ACIKLAMA = {
@@ -237,7 +234,19 @@ export function ekranKur(kok, secenek = {}) {
       && (!d.pazar || (d.pazar === "vadeli" ? x.vadeli : !x.vadeli)));
   }
 
+  const DAR = matchMedia("(max-width: 640px)");
+  DAR.addEventListener?.("change", () => ciz());
   function tabloCiz(satirlar, sutunlar) {
+    // Telefonda: satır listesi (coin + ana değer, altında diğer değerler); geniş ekranda tablo
+    if (DAR.matches) {
+      const [, anaF, anaS] = sutunlar[1];
+      return el("ol", { class: "tarama-liste" }, satirlar.map((x, i) => el("li", {},
+        el("span", { class: "tl-sira" }, i + 1),
+        el("div", { class: "tl-ana" }, sutunlar[0][1](x),
+          el("div", { class: "tl-alt" }, sutunlar.slice(2).map(([ad, f, sinif]) => { const v = f(x);
+            return v == null || v === "-" || (Array.isArray(v) && !v.length) ? null : el("span", {}, el("small", {}, ad.replace(/ \$$/, "") + " "), el("b", { class: sinif ? sinif(x) : "" }, v)); }))),
+        el("div", { class: "tl-deger" }, el("small", {}, sutunlar[1][0]), el("b", { class: anaS ? anaS(x) : "" }, anaF(x))))));
+    }
     const t = el("table", { class: "tarama-tablo" },
       el("thead", {}, el("tr", {}, el("th", {}, "#"), sutunlar.map((s) => el("th", {}, s[0])))),
       el("tbody", {}, satirlar.map((x, i) => el("tr", {}, el("td", { class: "soluk" }, i + 1),
@@ -267,11 +276,11 @@ export function ekranKur(kok, secenek = {}) {
       liste = liste.filter((x) => x[g] != null).sort((a, b) => (d.sekme === "dusen" ? a[g] - b[g] : b[g] - a[g])).slice(0, 50);
       const ad = DONEMLER[d.donem].ad;
       const anlat = d.sekme === "dusen"
-        ? acilir("ℹ️ Bu liste ne anlatıyor?", `Son ${ad}da fiyatı en çok düşen 50 coin. Örneğin "-80%" demek, ${ad} önce 100 $ olan coin bugün 20 $ demektir. `,
+        ? acilir("ℹ️ Bu liste ne anlatıyor?", `Son ${ad}da fiyatı en çok düşen 50 coin. Örneğin "−%80" demek, ${ad} önce 100 $ olan coin bugün 20 $ demektir. `,
             el("br"), "Ne işe yarar: çok düşmüş coinler bazen ucuzlamış fırsat olur, ama çoğu zaman düşüş sürer. Burada olmak tek başına alım nedeni değildir; coine dokunup Coin sayfasındaki sinyallere bak.")
-        : acilir("ℹ️ Bu liste ne anlatıyor?", `Son ${ad}da fiyatı en çok yükselen 50 coin. Örneğin "+200%" demek, ${ad} önce 100 $ olan coin bugün 300 $ demektir. `,
+        : acilir("ℹ️ Bu liste ne anlatıyor?", `Son ${ad}da fiyatı en çok yükselen 50 coin. Örneğin "+%200" demek, ${ad} önce 100 $ olan coin bugün 300 $ demektir. `,
             el("br"), "Ne işe yarar: güçlü giden coinleri gösterir, ama çok yükselmiş coinde geç kalıp tepeden alma riski vardır. Coine dokunup Coin sayfasındaki sinyallere bak.");
-      icerik.replaceChildren(anlat, acilir("ℹ️ Sütunlar ne demek?", `Sütunlar: ${ad} = o dönemdeki değişim · Fiyat = şu anki fiyat ($) · 24s = son 24 saatteki değişim · 24s hacim = son 24 saatte el değiştiren para · Zirveden = en yüksek fiyatından ne kadar aşağıda. Tablo yana kayar.`), tabloCiz(liste, [["Coin", coinHucre], [DONEMLER[d.donem].ad, (x) => yuzde(x[g]), renk(g)],
+      icerik.replaceChildren(anlat, acilir("ℹ️ Sütunlar ne demek?", `Sütunlar: ${ad} = o dönemdeki değişim · Fiyat = şu anki fiyat ($) · 24s = son 24 saatteki değişim · 24s hacim = son 24 saatte el değiştiren para · Zirveden = en yüksek fiyatından ne kadar aşağıda.`), tabloCiz(liste, [["Coin", coinHucre], [DONEMLER[d.donem].ad, (x) => yuzde(x[g]), renk(g)],
         ["Fiyat", (x) => fiyatMetin(x.fiyat)], ["24s", (x) => yuzde(x.d24), renk("d24")], ["24s hacim $", (x) => usd(x.hacim24)],
         ["Hacim eğilimi", (x) => kat(x.hacim_egilim)], ["Zirveden", (x) => yuzde(x.zirveden, 0)], ["Hacim durumu", hacimEtiket]]),
         el("p", { class: "not" }, `${DONEMLER[d.donem].ad}lık geçmişi olmayan ${eksik} yeni coin bu listeye girmez. Hacim eğilimi: son 7 gün / son 30 gün ortalama hacim.`));
