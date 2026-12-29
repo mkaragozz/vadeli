@@ -88,6 +88,13 @@ Bu plan yalnızca **vadeli** deposuna aittir. Kitap & Notlarım uygulamasıyla h
 
 Teknik risk: Binance bazı ülkelerdeki sunuculara erişimi engelliyor. Nöbetçi için önce ücretsiz sunucu seçenekleri (GitHub Actions, Cloudflare Workers vb.) Binance erişimi açısından denenecek. Hiçbiri olmazsa kullanıcıya seçenekler sunulacak.
 
+**Durum (9.6.0, yayın bekliyor):** kullanıcının seçimi: ntfy, Android, 15 dakikada bir, dört uyarı grubu.
+- `.github/workflows/nobetci.yml` (15 dk) → `bilgisayar/vadeli/nobetci.py`; durum ve son uyarılar `nobetci` dalında; kişisel kod GitHub sırrı `NTFY_ONEK`.
+- Konular: `<kod>-hacim`, `<kod>-fiyat`, `<kod>-piyasa`, `<kod>-haber`. Seçim, ntfy'da abone olunarak yapılır (Ben > 🔔 Uyarılar).
+- Yapıldı: hacim patlaması / 3 gün artış / dağıtım (tükenme), dağıtım bandı kırılımı, güçlü fırsat (1d ve 4h kapanışında, %51+, doğrulanmış ya da umut verici), korku ≤20 / açgözlülük ≥80, çok önemli haber, FED olayından 1 saat önce.
+- Tekrar önleme 8 saat - 10 gün; TR 00:00-08:00 sessiz; konu başına en çok 3 bildirim + özet; ilk çalıştırma sessiz.
+- Ertelendi: büyük likidasyon (GitHub'dan erişilen ücretsiz kaynak yok), emir duvarı, pozisyonlarım.
+
 ---
 
 ## Kullanıcıdan gerekenler

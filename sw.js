@@ -1,6 +1,6 @@
 /* Vadeli Tarayıcı (telefon) — yalnızca uygulama kabuğunu önbellekler; Binance verisini ASLA önbelleklemez. */
-const SURUM = "vadeli-9.5.2";
-const KABUK = ["./", "index.html", "stil.css?v=16", "tema.js", "lib/exo-2-latin-800-normal.woff2", "lib/exo-2-latin-ext-800-normal.woff2", "uygulama.js?v=6", "tarama.js", "tarama_baslat.js?v=6", "firsat.js", "hesap.js", "coin_ikon.js", "coin.js", "islem_hesap.js", "ben.js", "analiz.js", "meta.js", "meta_model.json", "formasyon.js", "formasyon_istatistik.json", "tarama_istatistik.json", "strateji.js", "binance.js", "piyasa_veri.js", "veri_dosya.js", "haberler.js", "nabiz.js", "coin_ek.js", "islem_plani.js", "yarisma.js", "yarisma_ozet.json", "simulator.js", "simulator_coin.json", "dip.js", "dip_ozet.json",
+const SURUM = "vadeli-9.6.0";
+const KABUK = ["./", "index.html", "stil.css?v=17", "tema.js", "lib/exo-2-latin-800-normal.woff2", "lib/exo-2-latin-ext-800-normal.woff2", "uygulama.js?v=6", "tarama.js", "tarama_baslat.js?v=6", "firsat.js", "hesap.js", "coin_ikon.js", "coin.js", "islem_hesap.js", "ben.js", "analiz.js", "meta.js", "meta_model.json", "formasyon.js", "formasyon_istatistik.json", "tarama_istatistik.json", "strateji.js", "binance.js", "piyasa_veri.js", "veri_dosya.js", "haberler.js", "nabiz.js", "coin_ek.js", "islem_plani.js", "yarisma.js", "yarisma_ozet.json", "simulator.js", "simulator_coin.json", "dip.js", "dip_ozet.json", "nobetci.js",
   "lib/lightweight-charts.standalone.production.js", "manifest.json", "ikon.svg", "ikon-192.png", "ikon-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(SURUM).then((c) => c.addAll(KABUK))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {

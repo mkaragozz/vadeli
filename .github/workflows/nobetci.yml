@@ -1,0 +1,68 @@
+# 🔔 Nöbetçi (Aşama 5): 15 dakikada bir coinleri tarar, uyarı koşulu oluşunca ntfy ile telefona bildirim gönderir.
+# Kişisel bildirim kodu GitHub sırrında durur (Settings → Secrets → Actions → NTFY_ONEK); uygulamaya ve depoya yazılmaz.
+# Durum (tekrar önleme) ve son uyarılar 'nobetci' dalına yazılır. Kurallar: bilgisayar/vadeli/nobetci.py
+name: Nobetci
+
+on:
+  schedule:
+    - cron: "4,19,34,49 * * * *"     # 15 dakikada bir (yoğun :00 dakikasından kaçınmak için)
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: "normal = tarama · deneme = dört konuya deneme bildirimi"
+        type: choice
+        options: [normal, deneme]
+        default: normal
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nobetci
+  cancel-in-progress: false
+
+jobs:
+  nobet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Paketler
+        run: pip install --quiet pandas numpy requests
+      - name: Önceki durum
+        run: |
+          mkdir -p nb
+          if git fetch -q --depth 1 origin nobetci 2>/dev/null; then
+            git show FETCH_HEAD:durum.json > nb/durum.json || rm -f nb/durum.json
+            git show FETCH_HEAD:son.json > nb/son.json || rm -f nb/son.json
+          fi
+      - name: Deneme bildirimi
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mod == 'deneme' }}
+        working-directory: bilgisayar
+        env:
+          NTFY_ONEK: ${{ secrets.NTFY_ONEK }}
+        run: python -m vadeli.nobetci --deneme
+      - name: Tara ve bildir
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mod == 'deneme') }}
+        working-directory: bilgisayar
+        env:
+          NTFY_ONEK: ${{ secrets.NTFY_ONEK }}
+        run: python -m vadeli.nobetci ../nb/durum.json ../nb/son.json
+      - name: "nobetci dalına yaz (tek commit, geçmiş birikmez)"
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mod == 'deneme') }}
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd nb
+          git init -q -b nobetci
+          git config user.name "nobetci"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add durum.json son.json
+          git commit -q -m "nöbet: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" nobetci

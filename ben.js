@@ -1,11 +1,12 @@
 /* 👤 Ben sekmesi (telefon): isim, görünüm (tema + yazı boyutu), yedekle / geri yükle / sıfırla, paylaş, kurulum rehberi,
  * kullanma kılavuzu ve terimler. Ayrıca: üstteki ❓ düğmesi, ilk açılış tanıtım kartı ve "Merhaba …" selamı. */
 import { el } from "./tarama.js";
+import { nobetciKart } from "./nobetci.js";
 
 const $ = (s) => document.querySelector(s);
 const ADRES = "https://mkaragozz.github.io/vadeli/";
 // Yedeğe giren anahtarlar: ayarlar ve kayıtlar. Önbellekler (tarama:v2, vadeli.evren) girmez, yeniden indirilebilir.
-const YEDEK_DESEN = /^(firsat:ayar|coin:ayar|hesaplayici|analiz:alarmlar|analiz:ayar|tarama:ayar|tema|yaziBoyutu|profil|tanitim|vadeli\.pozisyonlar|vadeli\.bantKapali)$/;
+const YEDEK_DESEN = /^(firsat:ayar|coin:ayar|hesaplayici|analiz:alarmlar|analiz:ayar|tarama:ayar|tema|yaziBoyutu|profil|tanitim|vadeli\.pozisyonlar|vadeli\.bantKapali|nobetci:onek)$/;
 
 function profil() { try { return JSON.parse(localStorage.getItem("profil") || "{}"); } catch { return {}; } }
 function profilYaz(p) { try { localStorage.setItem("profil", JSON.stringify(p)); } catch { /* dolu */ } }
@@ -41,7 +42,8 @@ const KILAVUZ = {
     "Yalnız kazanma olasılığı %51 ve üstü olanlar gösterilir. Altındakileri görmek istersen Süzgeç'teki kutuyu işaretle.",
     "Altın kenarlı kartlar önerilendir: ✅ Öneri satırı hangi hedefin (1:1, 1:2 …) seçildiğini, kazanma ve kaybetme olasılığını, 10 işlemde ortalama ne kazandırdığını gösterir.",
     "Karttaki 🧮 Hesapla, giriş ve stopu hesaplayıcıya aktarır. Coin adına ya da 🪙 Coin sayfası'na dokununca o coini ayrıntılı incelersin.",
-    "🔔 Kırılınca haber ver: bekleyen kırılım fırsatlarında fiyat seviyeyi geçince uygulama açıkken bildirim gelir."]],
+    "🔔 Kırılınca haber ver: bekleyen kırılım fırsatlarında fiyat seviyeyi geçince uygulama açıkken bildirim gelir.",
+    "🔔 Uygulama kapalıyken de uyarı almak için: Ben > 🔔 Uyarılar kartındaki kurulumu bir kez yap (ntfy uygulaması + GitHub sırrı). Hacim, fiyat ve fırsat, piyasa geneli ve önemli haber uyarılarından istediklerine abone olursun."]],
   coin: ["🪙 Coin", [
     "🎯 İşlem planı: günlük grafikteki destek ve dirençlerden dört senaryo çıkar. Alım için \"şu direnci kırarsa\" ya da \"şu bölgeye inip tutunursa\", short için \"şu desteği kırarsa\" ya da \"şu dirençte geri dönerse\". Her birinde giriş, stop ve hedef yazar; dokununca geçmişteki başarı oranı ve 🔔 alarm düğmesi açılır.",
     "50, 100 ve 200 günlük ortalama satırı fiyatın kısa, orta ve uzun vadeli eğilimini gösterir.",
@@ -172,6 +174,7 @@ export function benKur() {
       el("p", { class: "not" }, "Yalnız bu cihazda saklanır; Fırsatlar'da \"Merhaba …\" diye selamlamak için.")),
     el("div", { class: "kart" }, el("h3", { class: "kart-baslik" }, "🎨 Görünüm"), el("p", { class: "etiket" }, "Tema"), temaDugmeleri,
       el("p", { class: "etiket" }, "Yazı boyutu"), boyutDugmeleri),
+    nobetciKart(),
     kilavuz,
     kurulumKart(),
     el("div", { class: "kart" }, el("h3", { class: "kart-baslik" }, "🔗 Paylaş"),
