@@ -606,3 +606,21 @@ tabandan daha iyi tahmin ediyor mu? Kod: `vadeli/model_sinavi.py`, rapor: `rapor
 * Geçen olursa: Coin sayfasına "🤖 Yapay zekâ tahmini" kartı önerilir (günlük otomatik çalışma kullanıcıya ayrıca sorulur).
   Birden çok geçen olursa en düşük Brier'li seçilir. Hiçbiri geçmezse uygulama değişmez; sonuç kullanıcıya bildirilir.
 * Sağlama: aynı değerlendirme, M1 yerine "her noktada p = 0,5" ile de raporlanır (bilgi amaçlı).
+
+### D23 — Yeni nesil model sınavı sonuçları (§14; `raporlar/model_sinavi.json`)
+150 coin (ilk 50 hacim + 100 rastgele), 31.145 test noktası (2025-01-01 → 2026-11), her 3. gün. Brier (düşük iyi):
+
+| h | Chronos-2 | TiRex-2 | TabICLv2 | M1 şu anki | M0 taban | p=0,5 |
+|---|---|---|---|---|---|---|
+| 1 gün | 0,2564 | 0,2511 | 0,2541 | **0,2464** | 0,2467 | 0,2500 |
+| 7 gün | 0,2481 | 0,2498 | 0,2527 | **0,2429** | 0,2448 | 0,2500 |
+| 30 gün | 0,2520 | 0,2547 | 0,2425 | **0,2367** | 0,2374 | 0,2500 |
+
+* **Hiçbir model geçmedi.** 9 model × vade hücresinin hepsinde Brier, şu anki yöntemden ve tabandan kötü; Chronos-2 ve TiRex-2 çoğu
+  hücrede anlamlı biçimde kötü (NW t +2,6 … +5,3) ve sabit 0,5'ten bile kötü. Uygulama değişmiyor.
+* Neden: sıfır-atış modeller ortalamada ~%46-48 "yükselir" diyor, gerçekleşen %33-44 (2025-26 düşüş piyasası); yön sıralama
+  gücü yok (AUC 0,44-0,50).
+* TabICLv2 30 gün: havuz AUC 0,615 ve işlem denemesi +%5,2 (M1 +%4,3) ama Brier kötü (olasılık düzeyi yanlış). Gün içi (aynı gün
+  coinler arası) AUC 0,522 — M1 0,541'den düşük; yani üstünlük coin seçmekten değil, piyasanın genel yönünü tahminden geliyor,
+  2026'da kayboluyor (0,497) ve 30 günlük örtüşen işlemlerde etkin örnek az. Önceden yazılmış kurala göre geçmedi; ileride ancak
+  yeni (henüz görülmemiş) veriyle, ayrıca ön kayıtla sınanabilir.
