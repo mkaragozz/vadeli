@@ -32,6 +32,7 @@ export function yedekCoz(metin) {
 const KILAVUZ = {
   firsat: ["🎯 Fırsatlar", [
     "Alttaki menü, sayfada herhangi bir yere dokununca ya da aşağı kaydırınca saklanır; ekranın en altındaki ince çizgiye dokununca geri gelir.",
+    "📉 Dipten alım adayları (Fırsatlar) ve Coin sayfasındaki 📉 Dipten alım kartı: zirvesinden %50+ düşmüş coinlerde A) destekte alım ve B) dönüş teyidiyle alım koşulu şu an var mı, geçmişte ne kadar tuttu ve toparlanmama riski.",
     "İşlem hesaplayıcının altındaki 🧪 İşlem simülatörü: bir coin yazıp ▶ Simüle et'e basınca o coinde seçtiğin yöntemle son 20 işlemi her biri 100 $ ile baştan oynar; her işlemin giriş, stop, hedef ve sonucunu gösterir. Ayrıca yöntemleri karşılaştırır ve hangi coinlerin kâr bıraktığını listeler. 🔄 Şimdi yeniden çalıştır: GitHub sayfası açılır, Run workflow'a basarsın (GitHub'a bir kez giriş yeter).",
     "Uygulama açılınca yüzlerce coini 4 saatlik, günlük, 3 günlük ve haftalık grafikte tarar; geçmişte işe yaramış formasyonları arar.",
     "En üstteki şerit: Bitcoin'in fiyatı, piyasanın genel yönü (coinlerin kaçı artıda), önerilen fırsat sayısı ve korku endeksi.",

@@ -652,3 +652,24 @@ Eğitim 2019-01 → 2024-12, test 2025-01 → kayan son (veri sonu − 51 mum). 
   Karar kuralı §12'ninki (kazanan → bilgi; yerine koyma ayrıca konuşulur). §12'nin 1:1 / 1:2 sonuçları değişmez (ayrı tablo).
 * Simülatör: Hedef 1:3 ve 1:4 seçenekleri eklenir; tüm hedeflerde süre dolan işlem 50. mum kapanışından kapatılıp sayılır
   ("⌛ Süre doldu").
+
+### D24 — Dipten alım ve 1:3 / 1:4 sonuçları (§15; `raporlar/dip_alim.json`, `raporlar/yarisma_1d_k4.json`)
+**A) Dipten alım** (test 2025-01 → 2026-10-10, işlem başına R; t = D0'a karşı eşleştirilmiş):
+
+| hedef | D0 rastgele dipte | DA destekte | DB dönüş teyidi |
+|---|---|---|---|
+| 1:1 | −0,123 (n 17094) | −0,155 (n 3456, t +0,95) | −0,079 (n 2687, t −2,22) |
+| 1:2 | −0,175 | −0,155 (t 0,01) | −0,085 (t −2,00) |
+| 1:3 | −0,212 | −0,127 (t −0,62) | −0,120 (t −1,30) |
+| 1:4 | −0,230 | −0,098 (t −0,52) | −0,177 (t −1,88) |
+
+* **Hiçbiri işe yaramadı:** her yöntem × hedefte test ort. R < 0; DA eğitimde de negatif. DB'nin ortalaması D0'dan iyi görünse de
+  aynı günlerde eşleştirince kötü (t ≤ −1,3): dönüş sinyalleri genel piyasanın zaten toparlandığı günlere denk geliyor.
+* Toparlanmama riski (881 olay): 1 yıl içinde 2 kat %31, yarı yarıya daha düşüş %66, borsadan çıkma %10 (ikisi de %9).
+* Telefonda: Coin sayfası "📉 Dipten alım" kartı ve Fırsatlar "📉 Dipten alım adayları" — şu anki A/B durumu + bu tablo + risk,
+  "zarar ettirdi" uyarısıyla. Hiçbir öneri hesabına girmez.
+
+**B) 1:3 / 1:4** (günlük, süre dolunca kapanıştan; 1:1-1:2 de aynı kuralla yeniden): **hiçbir hücrede kazanan yok.** Long her hedefte
+bütün yöntemlerde zarar (1:4'te rastgele −0,23 R). Short'ta rastgele bile kârlı (1:4 +0,22 R) ve hiçbir yöntem onu kesin geçemiyor
+(en yüksek t: Y4 1:1 +2,51 ama 2026'da rastgeleden kötü; Y6 1:3 +1,79). Not: ilk çalıştırmada hücre adı 1:3/1:4'ü "1:2"ye yazıyordu
+(özet anahtarı hatası); işlemler doğru kaydedilmişti, özet kaydedilmiş işlemlerden yeniden hesaplandı. §12'nin 1:1/1:2 sonuçları etkilenmedi.

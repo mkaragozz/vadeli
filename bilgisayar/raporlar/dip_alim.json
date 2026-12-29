@@ -1,0 +1,224 @@
+{
+ "olusturma": "2026-12-29",
+ "kural": "DENEYLER.md §15 A",
+ "test_son": "2026-10-10",
+ "hucreler": {
+  "1:1": {
+   "D0": {
+    "n_test": 17094,
+    "isabet_test": 0.4454779454779455,
+    "sure_doldu": 0.013806013806013807,
+    "ort_r_test": -0.1234704988267711,
+    "ort_getiri_test": -0.02052824722728504,
+    "ort_r_2025": -0.1385588712108046,
+    "ort_r_2026": -0.09931946187980376,
+    "n_egitim": 34602,
+    "ort_r_egitim": 0.055589506351952825,
+    "t_taban": null
+   },
+   "DA": {
+    "n_test": 3456,
+    "isabet_test": 0.41724537037037035,
+    "sure_doldu": 0.0625,
+    "ort_r_test": -0.15524347333228214,
+    "ort_getiri_test": -0.02501254439135098,
+    "ort_r_2025": -0.1635555010709828,
+    "ort_r_2026": -0.14394705884234837,
+    "n_egitim": 6275,
+    "ort_r_egitim": -0.03632296345747086,
+    "t_taban": 0.9515655297680727,
+    "kosullar": {
+     "n": true,
+     "kar_ve_tabandan_iyi": false,
+     "iki_yil": 0.0,
+     "egitim_kar": false
+    },
+    "ise_yaradi": false
+   },
+   "DB": {
+    "n_test": 2687,
+    "isabet_test": 0.47525120952735395,
+    "sure_doldu": 0.0003721622627465575,
+    "ort_r_test": -0.07917489183455102,
+    "ort_getiri_test": -0.010910493810387053,
+    "ort_r_2025": -0.03195525794266426,
+    "ort_r_2026": -0.13427715815838986,
+    "n_egitim": 5778,
+    "ort_r_egitim": -0.005047666944407279,
+    "t_taban": -2.217722567895313,
+    "kosullar": {
+     "n": true,
+     "kar_ve_tabandan_iyi": false,
+     "iki_yil": 0.0,
+     "egitim_kar": false
+    },
+    "ise_yaradi": false
+   }
+  },
+  "1:2": {
+   "D0": {
+    "n_test": 10723,
+    "isabet_test": 0.26298610463489697,
+    "sure_doldu": 0.05931175976872144,
+    "ort_r_test": -0.17499837810297098,
+    "ort_getiri_test": -0.03239232837195622,
+    "ort_r_2025": -0.20975324371766088,
+    "ort_r_2026": -0.12112627011806044,
+    "n_egitim": 20771,
+    "ort_r_egitim": 0.08699075704100045,
+    "t_taban": null
+   },
+   "DA": {
+    "n_test": 3025,
+    "isabet_test": 0.2631404958677686,
+    "sure_doldu": 0.10677685950413224,
+    "ort_r_test": -0.1553413907399656,
+    "ort_getiri_test": -0.029542627306271375,
+    "ort_r_2025": -0.14326432121592242,
+    "ort_r_2026": -0.17198533954157544,
+    "n_egitim": 5298,
+    "ort_r_egitim": -0.028882700088017754,
+    "t_taban": 0.012524904671370731,
+    "kosullar": {
+     "n": true,
+     "kar_ve_tabandan_iyi": false,
+     "iki_yil": 0.0,
+     "egitim_kar": false
+    },
+    "ise_yaradi": false
+   },
+   "DB": {
+    "n_test": 2255,
+    "isabet_test": 0.3139689578713969,
+    "sure_doldu": 0.0017738359201773836,
+    "ort_r_test": -0.08535589969892993,
+    "ort_getiri_test": -0.0138496445030881,
+    "ort_r_2025": -0.042468133465839754,
+    "ort_r_2026": -0.13396473976254586,
+    "n_egitim": 4745,
+    "ort_r_egitim": 0.040926626942490794,
+    "t_taban": -1.9970288245893035,
+    "kosullar": {
+     "n": true,
+     "kar_ve_tabandan_iyi": false,
+     "iki_yil": 0.0,
+     "egitim_kar": true
+    },
+    "ise_yaradi": false
+   }
+  },
+  "1:3": {
+   "D0": {
+    "n_test": 8767,
+    "isabet_test": 0.17155241245580016,
+    "sure_doldu": 0.10368427056005475,
+    "ort_r_test": -0.2118427838762414,
+    "ort_getiri_test": -0.03931221052717779,
+    "ort_r_2025": -0.28024216554454134,
+    "ort_r_2026": -0.1026185342986925,
+    "n_egitim": 16435,
+    "ort_r_egitim": 0.1093574467097967,
+    "t_taban": null
+   },
+   "DA": {
+    "n_test": 2907,
+    "isabet_test": 0.19263845889232886,
+    "sure_doldu": 0.13553491572067425,
+    "ort_r_test": -0.12662990273228003,
+    "ort_getiri_test": -0.026562616142522484,
+    "ort_r_2025": -0.10612755502344673,
+    "ort_r_2026": -0.15522172700827244,
+    "n_egitim": 5058,
+    "ort_r_egitim": -0.019084978729351863,
+    "t_taban": -0.620568341948812,
+    "kosullar": {
+     "n": true,
+     "kar_ve_tabandan_iyi": false,
+     "iki_yil": 0.0,
+     "egitim_kar": false
+    },
+    "ise_yaradi": false
+   },
+   "DB": {
+    "n_test": 2043,
+    "isabet_test": 0.22418012726382772,
+    "sure_doldu": 0.00881057268722467,
+    "ort_r_test": -0.12012178676890901,
+    "ort_getiri_test": -0.017608219731536305,
+    "ort_r_2025": -0.13986862058827626,
+    "ort_r_2026": -0.09827812420377395,
+    "n_egitim": 4288,
+    "ort_r_egitim": 0.09313130164813459,
+    "t_taban": -1.2955463608332434,
+    "kosullar": {
+     "n": true,
+     "kar_ve_tabandan_iyi": false,
+     "iki_yil": 1.0,
+     "egitim_kar": true
+    },
+    "ise_yaradi": false
+   }
+  },
+  "1:4": {
+   "D0": {
+    "n_test": 7916,
+    "isabet_test": 0.11824153612935827,
+    "sure_doldu": 0.13959070237493684,
+    "ort_r_test": -0.23026305007707476,
+    "ort_getiri_test": -0.04360022883940574,
+    "ort_r_2025": -0.32010809976753024,
+    "ort_r_2026": -0.08031935622415691,
+    "n_egitim": 14691,
+    "ort_r_egitim": 0.1296818265354471,
+    "t_taban": null
+   },
+   "DA": {
+    "n_test": 2868,
+    "isabet_test": 0.14470013947001395,
+    "sure_doldu": 0.16736401673640167,
+    "ort_r_test": -0.09773146531877581,
+    "ort_getiri_test": -0.02512574139519019,
+    "ort_r_2025": -0.064480850086457,
+    "ort_r_2026": -0.14468502543236977,
+    "n_egitim": 4953,
+    "ort_r_egitim": -0.013242135640856245,
+    "t_taban": -0.5174663049748021,
+    "kosullar": {
+     "n": true,
+     "kar_ve_tabandan_iyi": false,
+     "iki_yil": 0.0,
+     "egitim_kar": false
+    },
+    "ise_yaradi": false
+   },
+   "DB": {
+    "n_test": 1914,
+    "isabet_test": 0.16091954022988506,
+    "sure_doldu": 0.02821316614420063,
+    "ort_r_test": -0.1768815340922256,
+    "ort_getiri_test": -0.025235067191171672,
+    "ort_r_2025": -0.2169190124949073,
+    "ort_r_2026": -0.13298502162663478,
+    "n_egitim": 4023,
+    "ort_r_egitim": 0.15997675006291517,
+    "t_taban": -1.8828734516293066,
+    "kosullar": {
+     "n": true,
+     "kar_ve_tabandan_iyi": false,
+     "iki_yil": 0.0,
+     "egitim_kar": true
+    },
+    "ise_yaradi": false
+   }
+  }
+ },
+ "risk": {
+  "olay": 881,
+  "iki_kat": 0.3132803632236095,
+  "yari": 0.659477866061294,
+  "cikti": 0.09875141884222474,
+  "hicbiri": 0.09194097616345062,
+  "ikisi_de": 0.09194097616345062
+ },
+ "sure_sn": 5
+}

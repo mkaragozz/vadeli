@@ -872,3 +872,9 @@ html[data-boyut="cokbuyuk"] .sim-ozet { grid-template-columns: 1fr; }
 .olas-satir .olas-alt { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; }
 .olas-satir .olas-alt i { font-size: 11.5px; color: var(--soluk); font-style: normal; }
 html[data-boyut="cokbuyuk"] .olas-satir .olas-cift { grid-template-columns: auto auto; }
+/* Dipten alım */
+details.dip > summary { cursor: pointer; font-weight: 700; font-size: 16px; }
+.dip-durum { display: grid; gap: 6px; margin: 8px 0; }
+.dip-durum > div { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 1px solid var(--kenar); border-radius: 10px; }
+.dip-durum > div.pozitif { border-color: #30a46c; } .dip-durum small { color: var(--soluk); font-size: 12.5px; }
+.dip-durum > div.pozitif b { color: #30a46c; }

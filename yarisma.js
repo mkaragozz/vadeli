@@ -64,6 +64,7 @@ export function yarismaKart() {
         el("ul", { class: "yr-notlar" },
           el("li", {}, "2025'ten bu yana altcoinler düştü: rastgele alımlar bile işlem başına zarar etti. Hiçbir yöntem long tarafını kâra çeviremedi."),
           el("li", {}, "Günlük short'ta şu anki yöntem ve teyitli formasyonlar kârda ve rastgele short'tan iyi. Ama fark, şans eseri olmadığını söyleyecek kadar büyük değil."),
+          el("li", {}, "Hedef 1:3 ve 1:4 ile de denendi (50 günde hedefe ulaşmayan işlem 50. günün kapanışından kapatılarak): yine hiçbir yöntem kazanmadı. Long tarafı her hedefte zarar etti."),
           el("li", {}, "Korku endeksi short'u çok iyi görünüyor ama işlemlerin hepsi tek bir günden (22 Ocak 2025). Tek olaya güvenilmez."),
           el("li", {}, `Geçmişte (2019–2024) kazandıran coinler, 2025'ten sonra çoğunlukla diğer coinlerden daha iyi sonuç vermedi (${kalSay()[1]} denemenin yalnız ${kalSay()[0]} tanesinde verdi). Bir coinin geçmişte kâr bırakmış olması tek başına giriş sebebi değil.`),
           el("li", {}, "Sağlama: aynı hesap karıştırılmış (anlamsız) veride yapıldı, hiçbir yöntem kazanmadı. Yani hesap sahte kazanan üretmiyor."))),

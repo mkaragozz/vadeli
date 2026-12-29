@@ -91,6 +91,8 @@ export function yuru(m, i, yon, k, a) {
     if (sv || bos) return { durum: 0, cikis: bos ? ac : stop, son: j, giris, stop, hedef, i };
     if (hv) return { durum: 1, cikis: hedef, son: j, giris, stop, hedef, i };
   }
+  // 50 mumda ne hedef ne stop: 50. mumun kapanışından çıkılır ve sayılır (DENEYLER §15); süresi daha dolmamışsa sürüyor.
+  if (i + UFUK < n && m.c) return { durum: -1, cikis: m.c[i + UFUK], son: UFUK + 1, giris, stop, hedef, i, doldu: true };
   return { durum: -1, cikis: null, son: UFUK + 1, giris, stop, hedef, i };
 }
 
@@ -103,8 +105,8 @@ export function islemler(m, sinyal, yon, k) {
     const x = yuru(m, i, yon, k, a);
     if (!x) continue;
     bos = i + x.son;
-    const getiri = x.durum >= 0 ? yon * (x.cikis / x.giris - 1) - 2 * MALIYET : null;
-    out.push({ ...x, t: m.t[i + 1], dolar: getiri == null ? null : POZISYON * getiri, R: x.durum >= 0 ? (yon * (x.cikis - x.giris) - 2 * MALIYET * x.giris) / (STOP_ATR * a[i]) : null });
+    const getiri = x.cikis != null ? yon * (x.cikis / x.giris - 1) - 2 * MALIYET : null;
+    out.push({ ...x, t: m.t[i + 1], dolar: getiri == null ? null : POZISYON * getiri, R: x.cikis != null ? (yon * (x.cikis - x.giris) - 2 * MALIYET * x.giris) / (STOP_ATR * a[i]) : null });
   }
   return out;
 }
@@ -236,11 +238,11 @@ export function simulatorKart(sembol, { acik = false } = {}) {
     el("label", { class: "sim-etiket" }, "Yöntem", yontem),
     seg("yon", [[1, "▲ Long (yükseliş)"], [-1, "▼ Short (düşüş)"]]),
     seg("tf", [["1d", "Günlük"], ["4h", "4 saatlik"]]),
-    seg("k", [[1, "Hedef 1:1"], [2, "Hedef 1:2"]]),
+    seg("k", [[1, "Hedef 1:1"], [2, "Hedef 1:2"], [3, "Hedef 1:3"], [4, "Hedef 1:4"]]),
     dugme, sonuc,
     acilir("ℹ️ Nasıl hesaplanıyor?",
-      el("p", {}, "Son 1000 mumda yöntemin sinyal verdiği her yerde, bir sonraki mumun açılışında 100 $'lık işleme girilir (kaldıraçsız). Stop: ortalama oynaklığın (ATR) 1,5 katı. Hedef: stop mesafesi kadar (1:1) ya da iki katı (1:2)."),
-      el("p", {}, "Önceki işlem kapanmadan yenisi açılmaz. 50 mumda ne hedef ne stop gelirse \"sonuçlanmadı\" yazar ve toplama girmez. Komisyon ve kayma (%0,15 + %0,15) düşülmüştür."),
+      el("p", {}, "Son 1000 mumda yöntemin sinyal verdiği her yerde, bir sonraki mumun açılışında 100 $'lık işleme girilir (kaldıraçsız). Stop: ortalama oynaklığın (ATR) 1,5 katı. Hedef: stop mesafesinin 1, 2, 3 ya da 4 katı (1:1 … 1:4)."),
+      el("p", {}, "Önceki işlem kapanmadan yenisi açılmaz. 50 mumda ne hedef ne stop gelirse 50. mumun kapanışından çıkılır (\"⌛ Süre doldu\") ve toplama girer; süresi henüz dolmayan son işlem \"⏳ Sürüyor\" yazar ve toplama girmez. Komisyon ve kayma (%0,15 + %0,15) düşülmüştür."),
       el("p", {}, "Hacmi günde 1 milyon $'ın altındaki dönemlerde işlem açılmaz. \"Ayna\" yöntemi büyük bir geçmiş kütüphanesi istediği için telefonda yoktur.")));
   if (acik) setTimeout(calistir, 0);
 
@@ -259,15 +261,16 @@ export function simulatorKart(sembol, { acik = false } = {}) {
 
   function ciz(liste, ozet, coin) {
     const son20 = liste.slice(-20);
-    const biten = son20.filter((x) => x.durum >= 0), kaz = biten.filter((x) => x.durum === 1).length;
+    const biten = son20.filter((x) => x.dolar != null), kaz = biten.filter((x) => x.durum === 1).length;
+    const dol = biten.filter((x) => x.durum === -1).length;
     const top = biten.reduce((s, x) => s + x.dolar, 0);
-    const tumBiten = liste.filter((x) => x.durum >= 0), tumTop = tumBiten.reduce((s, x) => s + x.dolar, 0);
+    const tumBiten = liste.filter((x) => x.dolar != null), tumTop = tumBiten.reduce((s, x) => s + x.dolar, 0);
     if (!liste.length) {
       sonuc.replaceChildren(el("p", { class: "soluk" }, "Bu yöntem bu coinde son 1000 mumda hiç sinyal vermedi (ya da hacim düşüktü)."));
       return;
     }
     const satir = (x) => {
-      const sonucY = x.durum === 1 ? "✅ Hedef" : x.durum === 0 ? "❌ Stop" : "⏳ Sonuçlanmadı";
+      const sonucY = x.durum === 1 ? "✅ Hedef" : x.durum === 0 ? "❌ Stop" : x.doldu ? "⌛ Süre doldu" : "⏳ Sürüyor";
       return el("div", { class: "sim-islem " + (x.durum === 1 ? "kazandi" : x.durum === 0 ? "kaybetti" : "acik") },
         el("div", { class: "sim-ust" }, el("span", {}, tarihY(x.t, ayar.tf)), el("b", {}, sonucY),
           el("b", { class: x.dolar > 0 ? "pozitif" : x.dolar < 0 ? "negatif" : "soluk" }, x.dolar == null ? "–" : dolarY(x.dolar))),
@@ -281,15 +284,15 @@ export function simulatorKart(sembol, { acik = false } = {}) {
     const kal = ozet?.kalicilik?.[anahtar];
     sonuc.replaceChildren(
       el("div", { class: "sim-ozet " + (top > 0 ? "pozitif-zemin" : top < 0 ? "negatif-zemin" : "") },
-        el("div", {}, el("span", {}, `Son ${son20.length} işlem`), el("b", {}, `${kaz} ✅ · ${biten.length - kaz} ❌`)),
+        el("div", {}, el("span", {}, `Son ${son20.length} işlem`), el("b", {}, `${kaz} ✅ · ${biten.length - kaz - dol} ❌${dol ? ` · ${dol} ⌛` : ""}`)),
         el("div", {}, el("span", {}, "Toplam (100 $/işlem)"), el("b", { class: top > 0 ? "pozitif" : top < 0 ? "negatif" : "" }, dolarY(top))),
-        el("div", {}, el("span", {}, "Tutma oranı"), el("b", {}, biten.length ? `%${Math.round((kaz / biten.length) * 100)}` : "–"))),
+        el("div", {}, el("span", {}, "Hedefe ulaşma"), el("b", {}, biten.length ? `%${Math.round((kaz / biten.length) * 100)}` : "–"))),
       birikim(son20),
       liste.length > 20 ? el("small", { class: "soluk" }, `Son 1000 mumdaki tüm ${liste.length} işlem: toplam ${dolarY(tumTop)}`) : null,
       el("div", { class: "sim-liste" }, ...[...son20].reverse().map(satir)),
-      c ? el("p", { class: "sim-not" }, `📋 Büyük testte (2025'ten bu yana, coin geçmişinin tamamıyla) bu coin bu yöntemle: ${c[0]} işlem, ${c[1]} kazanç, toplam ${dolarY(c[3])}.`) : null,
+      c ? el("p", { class: "sim-not" }, `📋 Büyük testte (2025'ten bu yana, hedef 1:1) bu coin bu yöntemle: ${c[0]} işlem, ${c[1]} kazanç, toplam ${dolarY(c[3])}.`) : null,
       kal ? el("p", { class: "sim-uyari" }, kal.kalici
-        ? `✅ Bu yöntemde geçmişte kazanan coinler sonraki dönemde de daha iyi sonuç verdi.`
+        ? `✅ Bu yöntemde geçmişte kazanan coinler sonraki dönemde de daha iyi sonuç verdi; ama bu 30 denemenin yalnız 3'ünde çıktı, şans olabilir.`
         : `⚠️ Dikkat: bu yöntemde 2019–2024'te kazandıran ${kal.kazanan_coin} coin, 2025'ten sonra diğerlerinden daha iyi sonuç vermedi (100 ₺ riske işlem başına ${dolarR(kal.kazanan_test_r)}, diğerleri ${dolarR(kal.diger_test_r)}). Bir coinin geçmişte kazandırmış olması tek başına yeterli değil.`) : null);
   }
   return kart;

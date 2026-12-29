@@ -17,6 +17,7 @@ import * as H from "./hesap.js";
 import { coinIkon } from "./coin_ikon.js";
 import { hesaplayici } from "./islem_hesap.js";
 import { yarismaKart } from "./yarisma.js";
+import { dipAdaylariKart } from "./dip.js";
 
 export const VADE = {
   kisa: { ad: "Kısa", alt: "4 saatlik · 1-5 gün", tfler: ["4h"] },
@@ -178,7 +179,7 @@ export function ekranKur(kok) {
   const ayarYolu = ayarYeri ? el("a", { class: "tara-sekme ikinci", href: "#/ben" }, "⚙️ Ayarlar") : null;
   const suzgec = el("details", { class: "suzgec" }, el("summary", {}, "🔽 Süzgeç"),
     el("div", { class: "filtre" }, yonSec, tipSec, pazarSec, hacimSec), dusukSec, bilgi);
-  kok.replaceChildren(serit, ...(ayarYeri ? [] : [ayarKutu]), hesap.kutu, yarismaKart(), vadeler, el("div", { class: "ara-satir" }, araKutu, suzgec),
+  kok.replaceChildren(serit, ...(ayarYeri ? [] : [ayarKutu]), hesap.kutu, yarismaKart(), dipAdaylariKart(async () => d.evren || (d.evren = await tara())), vadeler, el("div", { class: "ara-satir" }, araKutu, suzgec),
     el("div", { class: "tara-satir" }, yenile, ayarYolu), el("div", { class: "durum-satir" }, durum), icerik);
 
   /** Üstteki özet şeridi: Bitcoin fiyatı, piyasanın genel yönü, uygun fırsat sayısı. */

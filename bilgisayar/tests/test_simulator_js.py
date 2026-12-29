@@ -38,7 +38,7 @@ import * as S from './simulator.js';
 import fs from 'fs';
 const g = JSON.parse(fs.readFileSync(new URL('./girdi.json', import.meta.url)));
 const out = { H: S.hurst(g.m.c), PE: S.permEntropi(g.m.c), islem: {}, sinyal: {} };
-for (const yon of [1, -1]) for (const k of [1, 2]) out.islem[`${yon}_${k}`] = S.islemler(g.m, g.sinyal, yon, k).map((x) => [x.i, x.durum, x.dolar, x.R]);
+for (const yon of [1, -1]) for (const k of [1, 2, 3, 4]) out.islem[`${yon}_${k}`] = S.islemler(g.m, g.sinyal, yon, k).map((x) => [x.i, x.durum, x.dolar, x.R]);
 for (const kod of ['Y0', 'Y2', 'Y4', 'Y6', 'Y7']) for (const yon of [1, -1])
   out.sinyal[`${kod}_${yon}`] = S.yontemSinyali(kod, g.m, '1d', yon, { ust: g.ust, btc: g.btc, ozet: { esik: { '1d': g.esik } } });
 console.log(JSON.stringify(out));
@@ -53,7 +53,7 @@ def _m(df):
             "l": df["low"].tolist(), "c": df["close"].tolist(), "v": df["quote_volume"].tolist()}
 
 
-def test_simulator_yarisma_ile_ayni(tmp_path):
+def test_simulator_yarisma_ile_ayni(tmp_path, monkeypatch):
     df = _veri()
     btc = _veri(tohum=9)
     btc.index = df.index[: len(btc)]
@@ -70,14 +70,15 @@ def test_simulator_yarisma_ile_ayni(tmp_path):
     # işlemler: aynı girişler, aynı sonuç, aynı R ve 100 $ kazanç
     a = (F.STOP_ATR * __import__("vadeli.strateji", fromlist=["atr"]).atr(df, 14) / df["open"].shift(-1)).to_numpy()
     for yon in (1, -1):
-        for k in (1.0, 2.0):
+        for k in (1.0, 2.0, 3.0, 4.0):
+            monkeypatch.setattr(Y, "KAPAT", True)          # §15: süre dolan işlem 50. mum kapanışından (simülatörle aynı)
             d, r, s = Y.yuru(df, yon, k)
             sec = Y.ust_uste_binmeden(sinyal & np.isfinite(a), s)
             py = [[int(i), int(d[i])] for i in sec]
             jj = js["islem"][f"{yon}_{int(k)}"]
             assert [[x[0], x[1]] for x in jj] == py
             for (i, durum, dolar, R) in jj:
-                if durum >= 0:
+                if R is not None:
                     assert abs(R - r[i]) < 1e-9 and abs(dolar - 100 * r[i] * a[i]) < 1e-7
     # yöntem sinyalleri (evren: ≥ 200 mum + son 30 gün ort. hacim ≥ 1M $)
     uni = Y.evren(df, "1d")

@@ -6,10 +6,11 @@
  *  3) Hacim durumu: hacmi artan, aşırı artan (kısa vadede düşüş riski?), kurumuş (toparlanma?)
  * Ölçüler `vadeli/tarama.py` ile birebir aynı tanımlanır (geçmiş istatistikler oradan gelir: tarama_istatistik.json).
  */
+import { dipDurumu } from "./dip.js";
 
 const SPOT_TABANLAR = ["https://data-api.binance.vision", "https://api.binance.com"];
 const VADELI_TABAN = "https://fapi.binance.com";
-const ONBELLEK_ANAHTAR = "tarama:v3";
+const ONBELLEK_ANAHTAR = "tarama:v4";
 const ONBELLEK_SURE = 60 * 60 * 1000; // 1 saat
 export const DONEMLER = { "3a": { ad: "3 ay", gun: 90 }, "6a": { ad: "6 ay", gun: 180 }, "1y": { ad: "1 yıl", gun: 365 } };
 
@@ -164,7 +165,9 @@ export async function tara({ ilerleme, zorla = false } = {}) {
     if (!o) return;
     const tur = varlikTuru(a.baz, m.map((x) => x[4]));
     if (tur === "stabil") return;
-    satirlar.push({ ...a, ...o, tur, vadeli: vadeli.has(a.sembol) });
+    const dp = dipDurumu({ h: m.map((x) => x[2]), l: m.map((x) => x[3]), c: m.map((x) => x[4]) });
+    const dip = dp && dp.dipte ? { dipte: true, dusus: dp.dusus, A: dp.A, B: dp.B } : null;
+    satirlar.push({ ...a, ...o, tur, vadeli: vadeli.has(a.sembol), dip });
   });
   const sonuc = { zaman: Date.now(), satirlar, vadeli_bilgisi: vadeli.size > 0 };
   try { localStorage.setItem(ONBELLEK_ANAHTAR, JSON.stringify(sonuc)); } catch { /* dolu */ }

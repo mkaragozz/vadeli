@@ -31,6 +31,13 @@ EGITIM_BAS = {"1d": pd.Timestamp("2019-01-01", tz="UTC"), "4h": pd.Timestamp("20
 GUNDE = {"1d": 1, "4h": 6}
 UFUK = F.UFUK
 HEDEF_K = (1.0, 2.0)
+# §15 (1:3 / 1:4): YARISMA_K="1,2,3,4" YARISMA_KAPAT=1 YARISMA_ETIKET=k4 → süre dolan işlem 50. mum kapanışından kapatılıp
+# sayılır; önbellek ve rapor ayrı adla yazılır, telefon özetleri (birlestir) değişmez.
+import os as _os
+if _os.environ.get("YARISMA_K"):
+    HEDEF_K = tuple(float(x) for x in _os.environ["YARISMA_K"].split(","))
+KAPAT = _os.environ.get("YARISMA_KAPAT") == "1"
+ETIKET = _os.environ.get("YARISMA_ETIKET", "")
 AYNA_UZ, AYNA_KOMSU, AYNA_ESIK, AYNA_KUTUP = 30, 50, 0.55, 300_000
 YONTEM = {"Y0": "Rastgele (taban)", "Y1": "Mevcut yöntem", "Y2": "Teyitli mum/grafik formasyonları", "Y3": "Ayna (benzer grafik)",
           "Y4": "Kaos (Hurst + entropi)", "Y5": "Korku endeksi", "Y6": "Hacim patlaması", "Y7": "Eski kırılım stratejisi"}
@@ -87,6 +94,10 @@ def yuru(df: pd.DataFrame, yon: int, k: float) -> tuple[np.ndarray, np.ndarray, 
         durum[s_i], cikis[s_i], son[s_i] = 0, np.where(bos[kayip], ac[kayip], stop[s_i]), j
         durum[k_i], cikis[k_i], son[k_i] = 1, hedef[k_i], j
         acik[s_i] = acik[k_i] = False
+    if KAPAT:                                          # §15: süre doldu → 50. mumun kapanışından çık
+        c = df["close"].to_numpy(float)
+        ii = np.where(acik & (np.arange(n) + UFUK < n))[0]
+        cikis[ii] = c[ii + UFUK]
     with np.errstate(invalid="ignore", divide="ignore"):
         r = yon * (cikis - giris) / mesafe - 2 * F.MALIYET * giris / mesafe
     return durum, r, son
@@ -250,7 +261,7 @@ def gecis2(args) -> list[tuple]:
                 key = f"{yon}_{k}"
                 d, r, s = p[f"d{key}"], p[f"r{key}"], p[f"s{key}"]
                 for i in ust_uste_binmeden(m, s):
-                    if d[i] >= 0:
+                    if d[i] >= 0 or (KAPAT and np.isfinite(r[i])):
                         kayit.append((kod, tf, yon, k, int(p["t"][i]), bool(p["test"][i]), int(d[i]), float(r[i]), sembol, float(r[i] * p["sm"][i])))
     return kayit
 
@@ -280,10 +291,10 @@ def ozet(tablo: pd.DataFrame, gun_ms: int) -> dict:
             te, eg = x[x.test], x[~x.test]
             te25, te26 = te[te.t < yari], te[te.t >= yari]
             hucre[kod] = {
-                "ad": YONTEM[kod], "n_test": len(te), "isabet_test": te.durum.mean() if len(te) else None,
+                "ad": YONTEM[kod], "n_test": len(te), "isabet_test": (te.durum == 1).mean() if len(te) else None,
                 "ort_r_test": te.r.mean() if len(te) else None,
                 "ort_r_2025": te25.r.mean() if len(te25) else None, "ort_r_2026": te26.r.mean() if len(te26) else None,
-                "n_egitim": len(eg), "isabet_egitim": eg.durum.mean() if len(eg) else None,
+                "n_egitim": len(eg), "isabet_egitim": (eg.durum == 1).mean() if len(eg) else None,
                 "ort_r_egitim": eg.r.mean() if len(eg) else None,
                 "t_taban": _t_gunluk(te, tb_te) if kod != "Y0" else None,
             }
@@ -302,13 +313,13 @@ def ozet(tablo: pd.DataFrame, gun_ms: int) -> dict:
             h["gecti"] = all(kos)
         gecen = [k_ for k_, h in hucre.items() if h.get("gecti")]
         kazanan = max(gecen, key=lambda k_: hucre[k_]["ort_r_test"]) if gecen else None
-        sonuc[f"{tf}|{'long' if yon == 1 else 'short'}|{'1:1' if k == 1 else '1:2'}"] = {"yontemler": hucre, "kazanan": kazanan}
+        sonuc[f"{tf}|{'long' if yon == 1 else 'short'}|1:{int(k)}"] = {"yontemler": hucre, "kazanan": kazanan}
     return sonuc
 
 
 def coin_ozeti(tablo: pd.DataFrame) -> dict:
     """§13: coin bazında (1:1) eğitim ve test sonuçları + kalıcılık ölçüsü (eğitimde kazanan coinler testte de kazandı mı?)."""
-    x = tablo[tablo.k == 1.0]
+    x = tablo[tablo.k == 1.0].assign(durum=lambda d: (d.durum == 1).astype(int))
     out = {}
     for (kod, yon), g in x.groupby(["kod", "yon"]):
         eg = g[~g.test].groupby("sembol").agg(n=("r", "size"), r=("r", "mean"))
@@ -331,7 +342,7 @@ def coin_ozeti(tablo: pd.DataFrame) -> dict:
 
 def calistir(klasor: str, tfler=("1d", "4h")) -> dict:
     klasor = Path(klasor)
-    onbellek = klasor / "onbellek"
+    onbellek = klasor / ("onbellek" + (f"_{ETIKET}" if ETIKET else ""))
     onbellek.mkdir(exist_ok=True)
     korku = _korku(klasor)
     rapor = {"olusturma": time.strftime("%Y-%m-%d"), "kural": "DENEYLER.md §12", "hucreler": {}, "kabul_y1": {}, "esik": {}}
@@ -394,16 +405,18 @@ def calistir(klasor: str, tfler=("1d", "4h")) -> dict:
             for k in ex.map(gecis2, isler, chunksize=4):
                 kayit += k
         tablo = pd.DataFrame(kayit, columns=["kod", "tf", "yon", "k", "t", "test", "durum", "r", "sembol", "getiri"])
-        tablo.to_pickle(klasor / f"islemler_{tf}.pkl")
+        tablo.to_pickle(klasor / f"islemler_{tf}{'_' + ETIKET if ETIKET else ''}.pkl")
         rapor.setdefault("test_son", {})[tf] = str(pd.to_datetime(tablo[tablo.test].t.max(), utc=True).date())
         rapor.setdefault("coinler", {})[tf] = coin_ozeti(tablo)
         rapor["hucreler"].update(ozet(tablo, 0))
         print(tf, "bitti", round(time.time() - t0), "sn", flush=True)
     for tf in tfler:
-        (KOK / "raporlar" / f"yarisma_{tf}.json").write_text(json.dumps(
+        (KOK / "raporlar" / f"yarisma_{tf}{'_' + ETIKET if ETIKET else ''}.json").write_text(json.dumps(
             {**rapor, "hucreler": {k: v for k, v in rapor["hucreler"].items() if k.startswith(tf + "|")},
              "kabul_y1": {tf: rapor["kabul_y1"][tf]}, "esik": {tf: rapor["esik"][tf]},
              "test_son": {tf: rapor["test_son"][tf]}, "coinler": {tf: rapor["coinler"][tf]}}, ensure_ascii=False, default=float))
+    if ETIKET:
+        return rapor
     return birlestir()
 
 

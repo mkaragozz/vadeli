@@ -12,6 +12,7 @@ import { el, spotAl, acilir } from "./tarama.js";
 import { ekKur } from "./coin_ek.js";
 import { planKart } from "./islem_plani.js";
 import { simulatorKart } from "./simulator.js";
+import { dipKart } from "./dip.js";
 import { ema, atr } from "./strateji.js";
 import { coinIkon } from "./coin_ikon.js";
 
@@ -249,7 +250,7 @@ export function ekranKur(kok) {
         `Günler birbirine yakın olduğu için olaylar bağımsız değildir; sayılar kabaca okunmalı. Geçmiş geleceğin garantisi değildir.`));
     const simAc = new URLSearchParams(location.hash.split("?")[1] || "").get("sim") === "1";
     const sim = simulatorKart(sembol, { acik: simAc });
-    icerik.replaceChildren(baslik, planKart(sembol, m1, durum), olas, sim, yatirim, vadeKartlari, ekKur(sembol, m1), ayrinti, el("p", { class: "alt-uyari" }, "Yatırım tavsiyesi değildir. Uygulama emir göndermez."));
+    icerik.replaceChildren(baslik, planKart(sembol, m1, durum), olas, sim, dipKart(sembol, m1), yatirim, vadeKartlari, ekKur(sembol, m1), ayrinti, el("p", { class: "alt-uyari" }, "Yatırım tavsiyesi değildir. Uygulama emir göndermez."));
     if (simAc) setTimeout(() => sim.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }
 
