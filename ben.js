@@ -185,7 +185,7 @@ export function benKur() {
     nobetciKart(),
     el("div", { class: "kart" }, el("h3", { class: "kart-baslik" }, "🎨 Görünüm"), el("p", { class: "etiket" }, "Tema"), temaDugmeleri,
       el("p", { class: "etiket" }, "Yazı boyutu"), boyutDugmeleri),
-    el("div", { class: "kart" }, el("h3", { class: "kart-baslik" }, "📖 Yardım"),
+    el("div", { class: "kart" }, el("h3", { class: "kart-baslik" }, ikon("yardim", "baslik-ikon"), "Yardım"), el("p", { class: "kart-alt" }, "Aşağıdaki başlıklara dokununca açılır."),
       kilavuz, kurulumKart()),
     el("div", { class: "kart" }, el("h3", { class: "kart-baslik" }, "💾 Veriler ve paylaşım"),
       satir("kaydet", "Yedek al", "Ayarlar, pozisyonlar, alarmlar ve isim tek dosyaya kaydedilir.", el("button", { type: "button", class: "kucuk", onclick: yedekIndir }, "Yedek al")),

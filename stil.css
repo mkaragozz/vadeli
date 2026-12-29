@@ -1054,3 +1054,11 @@ button.en-dugme { background: transparent !important; color: var(--soluk) !impor
   min-height: 0; height: 26px; padding: 0 8px; border-radius: 8px; letter-spacing: .04em; }
 button.en-dugme.secili { color: var(--vurgu) !important; border-color: var(--vurgu) !important; }
 .ayar-liste dd { min-width: 0; overflow-wrap: anywhere; }
+.kart-alt { margin: -4px 0 6px; font-size: 13px; color: var(--soluk); }
+/* alt menü tutamağı: yazının üstünü çizmiş gibi görünmesin, kendi şeridinde dursun */
+@media (max-width: 700px) {
+  button.menu-tut { height: calc(22px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--bg) 88%, transparent) !important;
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-top: 1px solid var(--kenar) !important; }
+  .menu-tut-cizgi { width: 64px; height: 4px; box-shadow: none; opacity: .55; }
+  main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+}
