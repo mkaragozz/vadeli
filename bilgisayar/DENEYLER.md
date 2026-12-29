@@ -624,3 +624,31 @@ tabandan daha iyi tahmin ediyor mu? Kod: `vadeli/model_sinavi.py`, rapor: `rapor
   coinler arası) AUC 0,522 — M1 0,541'den düşük; yani üstünlük coin seçmekten değil, piyasanın genel yönünü tahminden geliyor,
   2026'da kayboluyor (0,497) ve 30 günlük örtüşen işlemlerde etkin örnek az. Önceden yazılmış kurala göre geçmedi; ileride ancak
   yeni (henüz görülmemiş) veriyle, ayrıca ön kayıtla sınanabilir.
+
+## §15 — Dipten alım ve 1:3 / 1:4 hedefleri (ÖNCEDEN KAYIT, sonuçlar görülmeden; 2026-12-29)
+Ortak: `yarisma_veri.py` mumları, `yarisma.yuru` kuralı (giriş sonraki açılış, aynı mumda stop önce, boşlukla açılış stop),
+maliyet %0,15/yön, aynı coin + yönde üst üste binme yok, ufuk 50 mum. **Yeni:** 50 mumda ne stop ne hedef gelirse işlem 50. mumun
+kapanışından kapatılır ve sayılır (§12'de sayılmıyordu; 1:3-1:4'te sonuçsuz işlem çok olacağı için dışarıda bırakmak yanıltır).
+Eğitim 2019-01 → 2024-12, test 2025-01 → kayan son (veri sonu − 51 mum). Evren: §12 (≥ 200 mum, 30 g ort. hacim ≥ 1 M $).
+
+### A) Dipten alım (yalnız günlük, long). Kod: `vadeli/dip_alim.py`, rapor `raporlar/dip_alim.json`, telefon `dip_ozet.json`.
+* "Dipte" günü t: kapanış ≤ 0,5 × son 365 günün (t dahil) en yüksek high'ı.
+* D0 rastgele: her dipte günü sinyal; stop 1,5 ATR14.
+* DA destekte alım: dipte ve low[t] ≤ 1,03 × L90 ve close[t] > L90 (L90 = t−90 … t−1 en düşük low). Stop = min(low[t], L90) − 0,5 ATR14
+  (mesafe < 0,5 ATR ise 0,5 ATR). Hedef k × (giriş − stop).
+* DB dönüş teyidiyle: dipte ve close[t] > t−20 … t−1 en yüksek high'ı. Stop 1,5 ATR14.
+* k ∈ {1, 2, 3, 4}. Her yöntem × k için: işlem sayısı, hedefe ulaşma oranı, ort. R, 2025 / 2026 ort. R, eğitim ort. R,
+  D0'a karşı giriş gününe göre eşleştirilmiş t (§12 / D21 yöntemi).
+* "İşe yaradı" (telefonda ✓): test n ≥ 100, ort. R > 0, D0'dan iyi ve eşleştirilmiş t ≥ 2, 2025 ve 2026'nın ikisinde de D0'dan iyi,
+  eğitim ort. R > 0. Değilse telefonda sayılarla "işe yaramadı / belirsiz" yazar; hiçbir öneri hesabına girmez.
+* Toparlanmama riski (tüm dönem, olaylar 365 gün sonrası verisi olanlar): bir coinin dipte bölgesine ilk girdiği gün (önceki 30 gün
+  dipte değilse yeni olay). Sonraki 365 günde: kapanış girişin 2 katına çıktı mı; girişin yarısına indi mi; verisi bitti mi
+  (listeden çıktı: veri sonu − 30 günden önce bitti). Oranlar telefonda gösterilir.
+* Telefon: Coin sayfası (coin şu an dipteyse) "📉 Dipten alım" kartı: A/B'nin geçmiş sonuçları, şu an A ya da B koşulu var mı,
+  toparlanmama riski. Fırsatlar: "📉 Dipten alım adayları" açılır bölümü (taranan coinlerden dipte olanlar, A/B durumu).
+
+### B) 1:3 / 1:4 (yöntem yarışması, yalnız günlük — 4 saatlikte 50 mum ≈ 8 gün, 1:4 için anlamsız)
+* §12'nin aynısı, HEDEF_K = 1, 2, 3, 4 ve yukarıdaki "süre dolunca kapanıştan çık" kuralıyla; rapor `raporlar/yarisma_1d_k4.json`.
+  Karar kuralı §12'ninki (kazanan → bilgi; yerine koyma ayrıca konuşulur). §12'nin 1:1 / 1:2 sonuçları değişmez (ayrı tablo).
+* Simülatör: Hedef 1:3 ve 1:4 seçenekleri eklenir; tüm hedeflerde süre dolan işlem 50. mum kapanışından kapatılıp sayılır
+  ("⌛ Süre doldu").
