@@ -14,7 +14,8 @@ Bu plan yalnızca **vadeli** deposuna aittir. Kitap & Notlarım uygulamasıyla h
   - geçmişte maliyetler düşüldükten sonra net kazandırmış olmak,
   - rastgele girişten daha iyi olmak.
 - **Sürüm kuralı (kullanıcı kararı):**
-  - Ara değişiklik / küçük düzeltme → son hane artar: 9.5 → 9.5.1 → 9.5.2 …
+  - Ara değişiklik (birkaç şeyi birlikte değiştiren iş) → üçüncü hane artar: 9.5 → 9.5.1 → 9.5.2 …
+  - Tekli ufak değişiklik (tek bir küçük düzeltme) → dördüncü hane eklenir/artar: 9.6.1 → 9.6.1.1 → 9.6.1.2 … Sonraki ara değişiklik 9.6.2 olur.
   - Köklü değişiklik (ör. yeni aşamaya geçmek, 5. aşama gibi) → orta hane artar ve sıfırdan başlar: 9.6.0, sonra 9.6.1, 9.6.2 …
   - Yayınlanmamış sürümün numarası yeniden artırılmaz; yayın yalnız kullanıcı "yayınla" deyince yapılır.
 - Her aşamadan sonra ekran görüntüleri gönderilir. Kullanıcı "yayınla" demeden yayınlanmaz.
