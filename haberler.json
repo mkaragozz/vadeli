@@ -1,0 +1,1200 @@
+{
+ "surum": 1,
+ "guncelleme": "2027-01-02T10:47:18+00:00",
+ "kaynak_durumu": {
+  "Cointelegraph": "tamam (30)",
+  "CoinDesk": "HATA: https://www.coindesk.com/arc/outboundfeeds/rss/: HTTP Error 429: Too Many Requests",
+  "Decrypt": "tamam (33)",
+  "The Block": "tamam (20)",
+  "Bitcoin Magazine": "tamam (10)",
+  "CryptoSlate": "tamam (10)",
+  "Cointelegraph Türkçe": "tamam (30)",
+  "Koin Finans": "tamam (10)",
+  "BTCHaber": "tamam (10)",
+  "Bitcoin Sistemi": "tamam (20)",
+  "FED": "tamam (15)",
+  "Binance": "tamam (10)",
+  "Ekonomi takvimi": "tamam (1)"
+ },
+ "haberler": [
+  {
+   "id": "cbaa246a2219",
+   "baslik_en": "December crypto hack losses fall 25% to $206M, PeckShield says",
+   "baslik_tr": "Aralık kripto hack kayıpları %25'ten $ 206M'ye düştü, PeckShield",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/news/december-crypto-hack-losses-fall-25-to-206m-peckshield-says?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2027-01-02T08:51:00+00:00",
+   "onem": 7,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "cok"
+  },
+  {
+   "id": "f73b822d41a6",
+   "baslik_en": null,
+   "baslik_tr": "PeckShield’e göre aralık ayında kripto hack’lerinden kaynaklanan kayıplar yüzde 25 düşerek 206 milyon dolara geriledi",
+   "kaynak": [
+    "Cointelegraph Türkçe"
+   ],
+   "link": "https://cointelegraph-tr.com/news/december-crypto-hack-losses-fall-25-to-206m-peckshield-says?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2027-01-02T08:51:00+00:00",
+   "onem": 5,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "4a5118cfa0c5",
+   "baslik_en": null,
+   "baslik_tr": "Bitcoin Neden Düşüyor? Trump’ın İran’a Saldırı Kararı Aldığı İddiası Gündemde",
+   "kaynak": [
+    "Bitcoin Sistemi"
+   ],
+   "link": "https://www.bitcoinsistemi.com/bitcoin-neden-dusuyor-trumpin-irana-saldiri-karari-aldigi-iddiasi-gundemde/",
+   "tarih": "2027-01-01T22:06:25+00:00",
+   "onem": 6,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "7654824c2ff9",
+   "baslik_en": "Why IRS relief may leave overseas Ethereum ETF investors with the same staking payout",
+   "baslik_tr": "Neden IRS rahatlaması, denizaşırı Ethereum ETF yatırımcılarını aynı titiz ödeme ile terk edebilir?",
+   "kaynak": [
+    "CryptoSlate"
+   ],
+   "link": "https://cryptoslate.com/why-irs-relief-may-leave-overseas-ethereum-etf-investors-with-the-same-staking-payout/",
+   "tarih": "2027-01-01T19:30:09+00:00",
+   "onem": 4,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "ETH"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "b663f9008b9a",
+   "baslik_en": "Satoshi-Era Wallets Keep Waking Up. Here's Who Moved Their Bitcoin in 2026",
+   "baslik_tr": "Satoshi-Era cüzdanları uyanmaya devam ediyor. 2026'da Bitcoin'lerini kim taşıdı?",
+   "kaynak": [
+    "Decrypt"
+   ],
+   "link": "https://decrypt.co/385838/satoshi-era-wallets-waking-up-who-moved-bitcoin-2026",
+   "tarih": "2027-01-01T18:01:03+00:00",
+   "onem": 4,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "756041099eaa",
+   "baslik_en": "Bitcoin options show little relief in sight after US jobs and inflation reports",
+   "baslik_tr": "Bitcoin seçenekleri, ABD işlerinden ve enflasyon raporlarından sonra görüş alanında çok az rahatlama gösteriyor",
+   "kaynak": [
+    "CryptoSlate"
+   ],
+   "link": "https://cryptoslate.com/bitcoin-options-show-little-relief-in-sight-after-us-jobs-and-inflation-reports/",
+   "tarih": "2027-01-01T17:30:03+00:00",
+   "onem": 4,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "213f1fe40329",
+   "baslik_en": null,
+   "baslik_tr": "Kriptonun 2026’daki en büyük tahminleri nerede yanıldı",
+   "kaynak": [
+    "Cointelegraph Türkçe"
+   ],
+   "link": "https://cointelegraph-tr.com/magazine/where-cryptos-biggest-predictions-went-wrong-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2027-01-01T17:13:39+00:00",
+   "onem": 5,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "011dc5bb53e5",
+   "baslik_en": "Strategy pays $243 million to make waiting for Bitcoin’s recovery cheaper",
+   "baslik_tr": "Strateji, Bitcoin'in toparlanmasını daha ucuza beklemek için 243 milyon dolar ödüyor",
+   "kaynak": [
+    "CryptoSlate"
+   ],
+   "link": "https://cryptoslate.com/strategy-bitcoin-preferred-stock-buyback/",
+   "tarih": "2027-01-01T16:30:28+00:00",
+   "onem": 4,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "8061927f60d4",
+   "baslik_en": null,
+   "baslik_tr": "Franklin Templeton’dan Altcoin Tahmini! 2027’de Delistler Yeni Listelemeleri Geçebilir",
+   "kaynak": [
+    "Bitcoin Sistemi"
+   ],
+   "link": "https://www.bitcoinsistemi.com/franklin-templetondan-altcoin-tahmini-2027de-delistler-yeni-listelemeleri-gecebilir/",
+   "tarih": "2027-01-01T16:21:00+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "1b87d3ce80bd",
+   "baslik_en": "Bitcoin mining difficulty posts first annual decline as AI reshapes the industry",
+   "baslik_tr": "Bitcoin madenciliği zorluğu, AI endüstriyi yeniden şekillendirirken ilk yıllık düşüşü yayınladı",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/magazine/bitcoin-mining-difficulty-posts-first-annual-decline-ai-reshapes-industry?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2027-01-01T16:14:13+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "b2f57ca05337",
+   "baslik_en": "Trump signs death bets ban but a prediction market can still offer bets on leaders leaving office",
+   "baslik_tr": "Trump ölüm bahisleri yasağını imzaladı, ancak bir tahmin pazarı hala liderlerin görevden ayrılmasına dair bahisler sunabilir",
+   "kaynak": [
+    "CryptoSlate"
+   ],
+   "link": "https://cryptoslate.com/trump-banned-death-bets-but-a-us-rule-could-restrict-prediction-market-on-world-leaders-leaving-office/",
+   "tarih": "2027-01-01T15:30:01+00:00",
+   "onem": 4,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "0f36f1904f14",
+   "baslik_en": "Prediction market mania: Where do they go from here?",
+   "baslik_tr": "Tahmin piyasası mani: Buradan nereye gidiyorlar?",
+   "kaynak": [
+    "The Block"
+   ],
+   "link": "https://www.theblock.co/news/regulation/2027-01-01-prediction-market-mania-where-do-they-go-from-here-455911",
+   "tarih": "2027-01-01T15:01:02+00:00",
+   "onem": 6,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "7e3abe12826e",
+   "baslik_en": "Crypto Crystal Ball 2027: Can Crypto Make a Comeback?",
+   "baslik_tr": "Kripto kristal topu 2027: Kripto geri dönüş yapabilir mi?",
+   "kaynak": [
+    "Decrypt"
+   ],
+   "link": "https://decrypt.co/385226/crypto-crystal-ball-2027-can-crypto-make-comeback",
+   "tarih": "2027-01-01T14:01:03+00:00",
+   "onem": 5,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "e65665b6b898",
+   "baslik_en": "US Bitcoin ETFs post first annual net outflows as investors pull $7.3B",
+   "baslik_tr": "ABD Bitcoin ETF'leri, yatırımcılar 7,3 milyar dolar çekerken ilk yıllık net çıkışlarını yayınladı",
+   "kaynak": [
+    "Cointelegraph",
+    "Cointelegraph Türkçe"
+   ],
+   "link": "https://cointelegraph.com/news/bitcoin-etfs-2026-first-year-net-sales?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2027-01-01T13:33:03+00:00",
+   "onem": 6,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "99758cb90a2e",
+   "baslik_en": null,
+   "baslik_tr": "The Economist “Bitcoin Bu Kez Gerçekten Öldü mü?” Diye Sordu!",
+   "kaynak": [
+    "Bitcoin Sistemi"
+   ],
+   "link": "https://www.bitcoinsistemi.com/the-economist-bitcoin-bu-kez-gercekten-oldu-mu-diye-sordu/",
+   "tarih": "2027-01-01T13:02:00+00:00",
+   "onem": 5,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "b54799fe25a8",
+   "baslik_en": "Bitcoin starts 2027 below $50K as economist warns of familiar risks",
+   "baslik_tr": "Bitcoin, ekonomistin tanıdık riskler konusunda uyardığı gibi 2027 $ 50K'nın altında başlıyor",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/markets/bitcoin-starts-2027-50k-analyst-warns-old-macro-risks?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2027-01-01T12:20:41+00:00",
+   "onem": 4,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "f1400530ecb0",
+   "baslik_en": "Relay halts services as 2027 kicks off with suspected $11M exploit",
+   "baslik_tr": "Relay, 2027'nin şüpheli 11 milyon dolarlık exploit ile başlattığı gibi hizmetleri durdurdu",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/news/relay-protocol-halts-services-zachxbt-11m-exploit?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2027-01-01T11:43:13+00:00",
+   "onem": 5,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "3a579721d34e",
+   "baslik_en": "Crypto VC funding fell 40% in 2026, with fewer but larger deals",
+   "baslik_tr": "Kripto VC finansmanı 2026'da %40 düştü, daha az ama daha büyük anlaşmalarla",
+   "kaynak": [
+    "The Block"
+   ],
+   "link": "https://www.theblock.co/news/deals/2026-12-31-crypto-vc-funding-fell-40-in-2026-with-fewer-but-larger-deals-458118",
+   "tarih": "2026-12-31T22:32:13+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "e7b0ade7fd58",
+   "baslik_en": "Best and worst crypto stocks of 2026: Riot Platforms bucks trend as Coinbase, Strategy and more slide",
+   "baslik_tr": "2026'nın en iyi ve en kötü kripto stokları: Riot Platforms Coinbase, Strateji ve daha fazla slayt olarak para trendi",
+   "kaynak": [
+    "The Block"
+   ],
+   "link": "https://www.theblock.co/news/markets/2026-12-31-best-worst-crypto-stocks-2026-strategy-riot-coinbase-456332",
+   "tarih": "2026-12-31T19:31:02+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "a0271c1a15c0",
+   "baslik_en": "CryptoQuant says bitcoin price could hit $99,000 in 2027 depending on Fed and quantum developments",
+   "baslik_tr": "CryptoQuant, Bitcoin fiyatının Fed ve kuantum gelişmelere bağlı olarak 2027'de 99.000 $'a ulaşabileceğini söylüyor.",
+   "kaynak": [
+    "The Block"
+   ],
+   "link": "https://www.theblock.co/news/markets/2026-12-31-cryptoquant-says-bitcoin-price-could-hit-99000-in-2027-depending-on-fed-and-quantum-developments-458106",
+   "tarih": "2026-12-31T19:01:38+00:00",
+   "onem": 6,
+   "tur": "kripto",
+   "fed": "genel",
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "307445087ebd",
+   "baslik_en": null,
+   "baslik_tr": "Bitcoin Neden Düşüyor? Trump’ın İran Hamlesi Piyasaları Sarstı!",
+   "kaynak": [
+    "Bitcoin Sistemi"
+   ],
+   "link": "https://www.bitcoinsistemi.com/bitcoin-neden-dusuyor-trumpin-iran-hamlesi-piyasalari-sarsti/",
+   "tarih": "2026-12-31T18:36:16+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "5e5e60ae2d1d",
+   "baslik_en": "Out of Crypto, Into AI: Why Treasury Firms Swapped Tokens for Data Centers",
+   "baslik_tr": "Kriptodan, AI'ya: hazine şirketleri neden veri merkezleri için jeton değiştirdi?",
+   "kaynak": [
+    "Decrypt"
+   ],
+   "link": "https://decrypt.co/385830/crypto-ai-why-treasury-firms-swapped-tokens-data-centers",
+   "tarih": "2026-12-31T18:01:03+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "4abb720ceb21",
+   "baslik_en": "Bitcoin battles for $50K as US stocks fall in last 2026 trading session",
+   "baslik_tr": "ABD hisse senetleri son 2026 ticaret oturumunda düştükçe 50K $ için Bitcoin savaşları",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/markets/bitcoin-battles-50k-us-stocks-fall-last-2026-trading-session?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-31T17:32:01+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "f3eec80745b1",
+   "baslik_en": "Ethereum Fell From 80% of RWA Volume to 14%. Here’s Who Took It",
+   "baslik_tr": "Ethereum, RWA hacminin %80'inden %14'e düştü.",
+   "kaynak": [
+    "The Block"
+   ],
+   "link": "https://www.theblock.co/newsletters/tokenization-briefing/2026-12-31-ethereum-fell-from-80-of-rwa-volume-to-14-457979",
+   "tarih": "2026-12-31T17:00:00+00:00",
+   "onem": 5,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "ETH"
+   ],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "b7b3b8e03aa8",
+   "baslik_en": "Ethereum researcher urges privacy protocol withdrawals, warns $500M at risk",
+   "baslik_tr": "Ethereum araştırmacısı gizlilik protokolünü geri çekme çağrısında bulundu, 500 milyon dolar risk altında uyarısında bulundu",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/news/ethereum-researcher-urges-privacy-protocol-withdrawals-warns-500m-at-risk?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-31T16:59:29+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "ETH"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "77b8b65a671c",
+   "baslik_en": null,
+   "baslik_tr": "Ethereum araştırmacısı gizlilik protokollerinden para çekilmesini istedi, 500 milyon doların risk altında olduğu uyarısında bulundu",
+   "kaynak": [
+    "Cointelegraph Türkçe"
+   ],
+   "link": "https://cointelegraph-tr.com/news/ethereum-researcher-urges-privacy-protocol-withdrawals-warns-500m-at-risk?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-31T16:59:29+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "ETH"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "3e6923257777",
+   "baslik_en": "Fake Android VPN app gives hackers access to crypto wallet private keys: Kaspersky",
+   "baslik_tr": "Sahte Android VPN uygulaması, bilgisayar korsanlarına kripto cüzdan özel anahtarlarına erişim sağlar: Kaspersky",
+   "kaynak": [
+    "The Block"
+   ],
+   "link": "https://www.theblock.co/news/ecosystems/2026-12-31-fake-android-vpn-app-gives-hackers-access-to-crypto-wallet-private-keys-kaspersky-458087",
+   "tarih": "2026-12-31T14:54:45+00:00",
+   "onem": 5,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "f6d6772a55bd",
+   "baslik_en": null,
+   "baslik_tr": "Morgan Stanley FED Tutanaklarını Değerlendirdi! 2027’de Peş Peşe Üç Faiz Artırımı Bekliyor!",
+   "kaynak": [
+    "Bitcoin Sistemi"
+   ],
+   "link": "https://www.bitcoinsistemi.com/morgan-stanley-fed-tutanaklarini-degerlendirdi-2027de-pes-pese-uc-faiz-artirimi-bekliyor/",
+   "tarih": "2026-12-31T13:07:50+00:00",
+   "onem": 4,
+   "tur": "kripto",
+   "fed": "beklenti",
+   "coinler": [],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "f743ea1c0d3a",
+   "baslik_en": "A serial hacker? Bittensor attacker’s wallets linked to 19 incidents",
+   "baslik_tr": "Bir seri hacker? Bittensor saldırganının 19 olayla bağlantılı cüzdanları",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/news/bittensor-exploit-points-serial-hacker-19-incidents?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-31T12:40:29+00:00",
+   "onem": 5,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "de35e739f08c",
+   "baslik_en": "Bitcoin active addresses fall 11% in a week to lowest since 2019",
+   "baslik_tr": "Bitcoin aktif adresleri bir hafta içinde %11 düşerek 2019'dan bu yana en düşük seviyesine geriledi.",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/markets/bitcoin-active-addresses-fall-2019-levels-return?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-31T10:25:50+00:00",
+   "onem": 4,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "b27045fbb596",
+   "baslik_en": null,
+   "baslik_tr": "Bitcoin aktif adresleri bir haftada yüzde 11 düşerek 2019'dan bu yana en düşük seviyeye indi",
+   "kaynak": [
+    "Cointelegraph Türkçe"
+   ],
+   "link": "https://cointelegraph-tr.com/markets/bitcoin-active-addresses-fall-2019-levels-return?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-31T10:25:50+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "8360627b4e95",
+   "baslik_en": "Cambodia detains North Korean man over fraud, money laundering charges linked to $1.2 billion in bitcoin transfers: report",
+   "baslik_tr": "Kamboçya, Kuzey Koreli adamı Bitcoin transferlerinde 1.2 milyar dolara bağlı dolandırıcılık, kara para aklama suçlamaları nedeniyle gözaltına aldı: rapor",
+   "kaynak": [
+    "The Block"
+   ],
+   "link": "https://www.theblock.co/news/regulation/2026-12-31-cambodia-detains-north-korean-man-bitcoin-458079",
+   "tarih": "2026-12-31T09:13:35+00:00",
+   "onem": 4,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "dac931006d32",
+   "baslik_en": "Bitcoin ETFs draw $53M in inflows on penultimate trading day of 2026",
+   "baslik_tr": "Bitcoin ETF'leri, 2026'nın son işlem gününde 53 milyon dolar giriş yaptı",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/news/bitcoin-etfs-53m-inflows-final-trading-2026?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-31T08:38:29+00:00",
+   "onem": 4,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "0c166b7e53d5",
+   "baslik_en": "Binance Loans Will Delist Collateral Assets: REQ and TUSD on 2027-01-06",
+   "baslik_tr": "Binance kredileri teminat varlıklarını listeleyecek: 2027-01-06 tarihinde REQ ve TUSD",
+   "kaynak": [
+    "Binance"
+   ],
+   "link": "https://www.binance.com/tr/support/announcement/8018a51c99cf408085463de26184550b",
+   "tarih": "2026-12-31T08:00:05.337000+00:00",
+   "onem": 7,
+   "tur": "binance",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "cok"
+  },
+  {
+   "id": "f4399dbef482",
+   "baslik_en": "Bitcoin dev stands by Waystone compromise despite NSA warning",
+   "baslik_tr": "Bitcoin dev, NSA uyarısına rağmen Waystone uzlaşmasının arkasında duruyor",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/news/bitcoin-dev-stands-by-waystone-compromise-despite-nsa-warning?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-31T05:09:07+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "d63866b017a6",
+   "baslik_en": "Bitcoin briefly tops $51K as $350M in BTC shorts liquidated",
+   "baslik_tr": "Bitcoin, BTC şortunda 350 milyon dolar olarak kısa bir süre için 51 bin doları aştı",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/markets/bitcoin-briefly-tops-51k-as-350m-in-btc-shorts-liquidated?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-31T02:14:05+00:00",
+   "onem": 9,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "cok"
+  },
+  {
+   "id": "7c4e90df779d",
+   "baslik_en": null,
+   "baslik_tr": "Bitcoin kısa süreliğine 51.000 doların üzerine çıktı; 350 milyon dolarlık BTC short pozisyonu tasfiye edildi",
+   "kaynak": [
+    "Cointelegraph Türkçe"
+   ],
+   "link": "https://cointelegraph-tr.com/markets/bitcoin-briefly-tops-51k-as-350m-in-btc-shorts-liquidated?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-31T02:14:05+00:00",
+   "onem": 6,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "2b55910352f6",
+   "baslik_en": "NSA names cryptographic algorithms at risk from AI advances",
+   "baslik_tr": "NSA, AI ilerlemelerinden kaynaklanan risk altındaki kriptografik algoritmaları adlandırıyor",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/news/us-agencies-identify-cryptography-at-risk-from-ai-advances?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-30T23:26:58+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "3a65946b2a16",
+   "baslik_en": null,
+   "baslik_tr": "NSA, yapay zeka ilerlemeleri karşısında risk altındaki kriptografik algoritmaları açıkladı",
+   "kaynak": [
+    "Cointelegraph Türkçe"
+   ],
+   "link": "https://cointelegraph-tr.com/news/us-agencies-identify-cryptography-at-risk-from-ai-advances?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-30T23:26:58+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "ad82058a6e14",
+   "baslik_en": "Bitcoin Price Roars Toward $50,000 in Sudden Late-Day Rally",
+   "baslik_tr": "Bitcoin fiyatı, ani geç gün mitinginde 50.000 dolara doğru kükredi",
+   "kaynak": [
+    "Bitcoin Magazine"
+   ],
+   "link": "https://bitcoinmagazine.com/markets/bitcoin-price-roars-toward-50000",
+   "tarih": "2026-12-30T22:36:25+00:00",
+   "onem": 5,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "70b667d88122",
+   "baslik_en": "Crypto’s 2027 outlook: Bitcoin’s recovery, quantum security and a $600 billion stablecoin market",
+   "baslik_tr": "Crypto'nun 2027 Görünümü: Bitcoin'in toparlanması, kuantum güvenliği ve 600 milyar dolarlık bir stablecoin pazarı",
+   "kaynak": [
+    "The Block"
+   ],
+   "link": "https://www.theblock.co/news/markets/2026-12-30-bitcoin-recovery-quantum-security-600-billion-stablecoin-market-cryptos-2027-outlook-455360",
+   "tarih": "2026-12-30T22:31:02+00:00",
+   "onem": 4,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "147944e2b2ab",
+   "baslik_en": null,
+   "baslik_tr": "Trump, ABD tahmin piyasalarında savaş ve ölüm bahislerini yasaklayan yasayı imzaladı: Rapor",
+   "kaynak": [
+    "Cointelegraph Türkçe"
+   ],
+   "link": "https://cointelegraph-tr.com/news/trump-signs-law-banning-war-death-bets-on-us-prediction-markets-report?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-30T22:11:27+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "6917134645dc",
+   "baslik_en": "‘All done behind the scenes’: Vitalik Buterin details Ethereum’s planned switch to quantum-safe wallets",
+   "baslik_tr": "'Her şey sahne arkasında yapıldı': Vitalik Buterin, Ethereum'un planlanan kuantum güvenli cüzdanlarına geçişini ayrıntılarıyla anlatıyor",
+   "kaynak": [
+    "The Block"
+   ],
+   "link": "https://www.theblock.co/news/ecosystems/2026-12-30-all-done-behind-the-scenes-vitalik-buterin-details-ethereums-planned-switch-to-quantum-safe-wallets-458064",
+   "tarih": "2026-12-30T22:00:42+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "ETH"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "653658c6ce1b",
+   "baslik_en": "Fed officials float larger rate hikes as inflation progress stalls",
+   "baslik_tr": "Fed yetkilileri enflasyon ilerlemesi durdukça daha büyük faiz zammı yapıyor",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/news/fed-officials-float-larger-rate-hikes-asinflation-progress-stalls?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-30T21:46:13+00:00",
+   "onem": 8,
+   "tur": "kripto",
+   "fed": "beklenti",
+   "coinler": [],
+   "onem_seviye": "cok"
+  },
+  {
+   "id": "5d97fcab24f6",
+   "baslik_en": null,
+   "baslik_tr": "Fed yetkilileri daha büyük faiz artırımlarını gündeme getiriyor",
+   "kaynak": [
+    "Cointelegraph Türkçe"
+   ],
+   "link": "https://cointelegraph-tr.com/news/fed-officials-float-larger-rate-hikes-asinflation-progress-stalls?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-30T21:46:13+00:00",
+   "onem": 6,
+   "tur": "kripto",
+   "fed": "genel",
+   "coinler": [],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "3e7f6c45b546",
+   "baslik_en": "Zcash nears $1K, heads for back-to-back annual gains despite crypto downturn",
+   "baslik_tr": "Zcash 1K $'a yaklaştı, kripto gerilemesine rağmen arka arkaya yıllık kazançlara yöneldi",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/news/zcash-nears-1k-back-to-back-annual-gains-despite-crypto-downturn?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-30T20:04:25+00:00",
+   "onem": 6,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "c09ce56e0b03",
+   "baslik_en": "New York overhauls stablecoin rules ahead of GENIUS Act rollout",
+   "baslik_tr": "New York, GENIUS Yasası'nın yürürlüğe girmesinden önce stablecoin kurallarını elden geçirdi",
+   "kaynak": [
+    "Cointelegraph",
+    "The Block"
+   ],
+   "link": "https://cointelegraph.com/news/new-york-overhauls-stablecoin-rules-genius-act-rollout?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-30T19:38:27+00:00",
+   "onem": 5,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "fb132b7dece0",
+   "baslik_en": "Trump signs DEATH BETS Act, banning prediction market bets on war and assassination",
+   "baslik_tr": "Trump, Savaş ve Suikast Üzerine Tahmin Piyasa Bahislerini Yasaklayan ÖLÜM BETS Yasasını İmzaladı",
+   "kaynak": [
+    "The Block",
+    "Cointelegraph"
+   ],
+   "link": "https://www.theblock.co/news/regulation/2026-12-30-trump-signs-death-bets-act-banning-prediction-market-bets-on-war-and-assassination-458058",
+   "tarih": "2026-12-30T19:13:50+00:00",
+   "onem": 6,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "48f988699a7c",
+   "baslik_en": "Ethereum researcher claims AI advance that could weaken crypto wallet security",
+   "baslik_tr": "Ethereum araştırmacısı, kripto cüzdan güvenliğini zayıflatabilecek AI ilerlemesini iddia ediyor",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/news/ethereum-foundation-researcher-claims-unverified-advance-in-elliptic-curve-cryptography?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-30T19:09:45+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "ETH"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "1b37b9ca763a",
+   "baslik_en": null,
+   "baslik_tr": "Ethereum araştırmacısı, yapay zeka ilerlemesinin kripto cüzdan güvenliğini zayıflatabileceğini öne sürdü",
+   "kaynak": [
+    "Cointelegraph Türkçe"
+   ],
+   "link": "https://cointelegraph-tr.com/news/ethereum-foundation-researcher-claims-unverified-advance-in-elliptic-curve-cryptography?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-30T19:09:45+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "ETH"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "8655541140e0",
+   "baslik_en": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
+   "baslik_tr": "Federal açık piyasa komitesinin tutanakları, Aralık 8-9, 2026",
+   "kaynak": [
+    "FED"
+   ],
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm",
+   "tarih": "2026-12-30T19:00:00+00:00",
+   "onem": 8,
+   "tur": "fed",
+   "fed": "genel",
+   "coinler": [],
+   "onem_seviye": "cok"
+  },
+  {
+   "id": "8e66f682898b",
+   "baslik_en": "Bittensor co-founder pledges to repay users after $39M hack",
+   "baslik_tr": "Bittensor kurucu ortağı, 39 milyon dolarlık hack işleminden sonra kullanıcılara geri ödeme sözü verdi",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/news/bittensor-co-founder-pledges-reimburse-users-following-39m-hack?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-30T18:25:50+00:00",
+   "onem": 6,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "1967b9e17429",
+   "baslik_en": "The Trillion-Dollar Haircut",
+   "baslik_tr": "Trilyon Dollar saç kesimi",
+   "kaynak": [
+    "The Block"
+   ],
+   "link": "https://www.theblock.co/newsletters/data-and-insights/2026-12-30-the-trillion-dollar-haircut-etf-carnage-456572",
+   "tarih": "2026-12-30T17:35:00+00:00",
+   "onem": 4,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "75c996e904a5",
+   "baslik_en": "21Shares Is Closing Its Dogecoin, Ethereum and Solana ETFs",
+   "baslik_tr": "21Shares, Dogecoin, Ethereum ve Solana ETF'lerini kapatıyor",
+   "kaynak": [
+    "Decrypt"
+   ],
+   "link": "https://decrypt.co/385812/21shares-closing-dogecoin-ethereum-solana-etfs",
+   "tarih": "2026-12-30T17:01:02+00:00",
+   "onem": 5,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "DOGE",
+    "ETH",
+    "SOL"
+   ],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "bb8430923593",
+   "baslik_en": "Coinbase Confirms Christmas Day Hack Cost It $87.5 Million, Blames It on Solana Deposit Bug in Its Software",
+   "baslik_tr": "Coinbase, Noel günü hack'inin 87.5 milyon dolara mal olduğunu doğruladı, yazılımındaki Solana mevduat hatasını suçladı",
+   "kaynak": [
+    "Decrypt"
+   ],
+   "link": "https://decrypt.co/385809/coinbase-hack-cost-87-5-million-solana-bug",
+   "tarih": "2026-12-30T16:36:58+00:00",
+   "onem": 5,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "SOL"
+   ],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "47ea81db522b",
+   "baslik_en": "Why Coinbase may need a new clearinghouse for Bitcoin perpetuals",
+   "baslik_tr": "Coinbase, Bitcoin süreklileri için neden yeni bir takashaneye ihtiyaç duyabilir?",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/news/why-coinbase-may-need-new-clearinghouse-bitcoin-perpetuals?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-30T16:21:32+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "b4962134e3eb",
+   "baslik_en": null,
+   "baslik_tr": "Coinbase Bitcoin sürekli vadeli işlemleri için neden yeni bir takas merkezine ihtiyaç duyabilir?",
+   "kaynak": [
+    "Cointelegraph Türkçe"
+   ],
+   "link": "https://cointelegraph-tr.com/news/why-coinbase-may-need-new-clearinghouse-bitcoin-perpetuals?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-30T16:21:32+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "0828268b93e7",
+   "baslik_en": "Coinbase (COIN) Puts Christmas Exploit Loss at $87.5 Million as Security Chief Says Customers Lost Nothing",
+   "baslik_tr": "Coinbase (COIN), güvenlik şefinin müşterilerin hiçbir şey kaybetmediğini söylediği için Noel istismarı kaybını 87.5 milyon dolara çıkardı",
+   "kaynak": [
+    "Bitcoin Magazine"
+   ],
+   "link": "https://bitcoinmagazine.com/news/coinbase-coin-puts-christmas-exploit-loss",
+   "tarih": "2026-12-30T16:16:26+00:00",
+   "onem": 6,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "01c84bae1b45",
+   "baslik_en": "Bitcoin price tests $49K as markets brace for Fed minutes",
+   "baslik_tr": "Bitcoin fiyatı piyasalar Fed dakikalarına hazırlanırken 49K $ test ediyor",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/markets/bitcoin-price-tests-49k-as-markets-brace-for-fed-minutes?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-30T15:59:01+00:00",
+   "onem": 6,
+   "tur": "kripto",
+   "fed": "genel",
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "3d225b8a238f",
+   "baslik_en": "Ethereum researcher says AI-assisted method beats standard attack on two elliptic curves, withholds details",
+   "baslik_tr": "Ethereum araştırmacısı, AI destekli yöntemin iki eliptik eğride standart saldırıyı yendiğini, ayrıntıları engellediğini söylüyor",
+   "kaynak": [
+    "The Block"
+   ],
+   "link": "https://www.theblock.co/news/ecosystems/2026-12-30-ethereum-researcher-says-ai-assisted-method-beats-standard-attack-on-two-elliptic-curves-withholds-details-458042",
+   "tarih": "2026-12-30T15:40:48+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "ETH"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "4c1410d7d3a9",
+   "baslik_en": "CFTC Chairman Michael Selig Vows to Appeal Stock Perpetuals Halt as Agency Faces Jan. 5 Deadline",
+   "baslik_tr": "CFTC başkanı Michael Selig, ajansın jan ile karşı karşıya kalmasıyla birlikte stok sürekliliğine itiraz etmeye yemin etti. 5 son tarih",
+   "kaynak": [
+    "Bitcoin Magazine"
+   ],
+   "link": "https://bitcoinmagazine.com/news/cftc-chairman-michael-selig-vows-to-appeal",
+   "tarih": "2026-12-30T15:00:00+00:00",
+   "onem": 4,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "3fdbc0e34f77",
+   "baslik_en": "Satoshi’s estimated Bitcoin fortune exceeds public trackers by $1 billion, Coinbase director says",
+   "baslik_tr": "Satoshi'nin tahmini Bitcoin serveti, kamu takipçilerini 1 milyar dolar aştı, Coinbase yöneticisi diyor",
+   "kaynak": [
+    "The Block"
+   ],
+   "link": "https://www.theblock.co/news/ecosystems/2026-12-30-satoshis-estimated-bitcoin-fortune-exceeds-public-trackers-by-1-billion-coinbase-director-says-458033",
+   "tarih": "2026-12-30T14:46:11+00:00",
+   "onem": 4,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "836714e51495",
+   "baslik_en": "South Korea’s Fair Trade Commission Blocks Naver’s $11.4 Billion Takeover of Dunamu, Citing Competition Risks",
+   "baslik_tr": "Güney Kore'nin adil ticaret komisyonu, rekabet risklerini gerekçe göstererek naver'in 11,4 milyar dolarlık dunamu devralmasını engelledi",
+   "kaynak": [
+    "Bitcoin Magazine"
+   ],
+   "link": "https://bitcoinmagazine.com/news/south-koreas-fair-commission-naver-dunamu",
+   "tarih": "2026-12-30T14:25:00+00:00",
+   "onem": 5,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "0c5ca4ac92ea",
+   "baslik_en": "Bitcoin Price Holds Near $48,600 and Heads for Worst Year Since 2022 as Fed Minutes Loom",
+   "baslik_tr": "Bitcoin fiyatı yaklaşık 48.600 dolar tutuyor ve 2022'den bu yana Fed dakikaları tezgah olarak en kötü yıl başı çekiyor",
+   "kaynak": [
+    "Bitcoin Magazine"
+   ],
+   "link": "https://bitcoinmagazine.com/markets/bitcoin-price-holds-near-48600",
+   "tarih": "2026-12-30T13:57:01+00:00",
+   "onem": 6,
+   "tur": "kripto",
+   "fed": "genel",
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "yuksek"
+  },
+  {
+   "id": "a6766ede9958",
+   "baslik_en": "US judge freezes approvals for stock perps on Coinbase and Kalshi",
+   "baslik_tr": "ABD hakimi Coinbase ve Kalshi'deki hisse senedi suçluları için onayları dondurdu",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/news/us-judge-cftc-stock-perpetual-coinbase-bitnomial-kalshi?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-30T13:07:52+00:00",
+   "onem": 4,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "5d501d51b4b2",
+   "baslik_en": null,
+   "baslik_tr": "ABD'li yargıç, Coinbase ve Kalshi'deki hisse senedi sürekli vadeli işlem onaylarını dondurdu",
+   "kaynak": [
+    "Cointelegraph Türkçe"
+   ],
+   "link": "https://cointelegraph-tr.com/news/us-judge-cftc-stock-perpetual-coinbase-bitnomial-kalshi?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-30T13:07:52+00:00",
+   "onem": 4,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "cc4a84b84c29",
+   "baslik_en": "Would Bitcoin survive a zombie apocalypse? Big Questions",
+   "baslik_tr": "Bitcoin zombi kıyametinden kurtulabilir mi? Büyük Sorular",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/magazine/would-bitcoin-survive-a-zombie-apocalypse-big-questions?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-30T13:03:00+00:00",
+   "onem": 4,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "6d854a715a1a",
+   "baslik_en": "Coinbase exec links another $1B in Bitcoin to Satoshi Nakamoto",
+   "baslik_tr": "Coinbase exec, Bitcoin'de 1 milyar doları Satoshi Nakamoto'ya bağladı",
+   "kaynak": [
+    "Cointelegraph"
+   ],
+   "link": "https://cointelegraph.com/news/satoshi-nakamoto-extra-20800-bitcoin?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-30T11:44:23+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [
+    "BTC"
+   ],
+   "onem_seviye": "orta"
+  },
+  {
+   "id": "8586ba334bda",
+   "baslik_en": null,
+   "baslik_tr": "Kriptonun 2027’de Wall Street’le bağlarını derinleştirebileceği üç yol",
+   "kaynak": [
+    "Cointelegraph Türkçe"
+   ],
+   "link": "https://cointelegraph-tr.com/magazine/three-ways-crypto-deepen-ties-wall-street-2027?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound",
+   "tarih": "2026-12-30T11:00:00+00:00",
+   "onem": 3,
+   "tur": "kripto",
+   "fed": null,
+   "coinler": [],
+   "onem_seviye": "orta"
+  }
+ ],
+ "takvim": [
+  {
+   "tarih": "2026-12-30T14:00:00-05:00",
+   "olay_tr": "FED toplantı tutanakları",
+   "olay_en": "FOMC Meeting Minutes",
+   "tahmin": null,
+   "onceki": null,
+   "gercek": null,
+   "fed": true
+  }
+ ],
+ "_ceviri": {
+  "Coinbase (COIN) Puts Christmas Exploit Loss at $87.5 Million as Security Chief Says Customers Lost Nothing": "Coinbase (COIN), güvenlik şefinin müşterilerin hiçbir şey kaybetmediğini söylediği için Noel istismarı kaybını 87.5 milyon dolara çıkardı",
+  "Bitcoin price tests $49K as markets brace for Fed minutes": "Bitcoin fiyatı piyasalar Fed dakikalarına hazırlanırken 49K $ test ediyor",
+  "Bitcoin Price Holds Near $48,600 and Heads for Worst Year Since 2022 as Fed Minutes Loom": "Bitcoin fiyatı yaklaşık 48.600 dolar tutuyor ve 2022'den bu yana Fed dakikaları tezgah olarak en kötü yıl başı çekiyor",
+  "21Shares Is Closing Its Dogecoin, Ethereum and Solana ETFs": "21Shares, Dogecoin, Ethereum ve Solana ETF'lerini kapatıyor",
+  "South Korea’s Fair Trade Commission Blocks Naver’s $11.4 Billion Takeover of Dunamu, Citing Competition Risks": "Güney Kore'nin adil ticaret komisyonu, rekabet risklerini gerekçe göstererek naver'in 11,4 milyar dolarlık dunamu devralmasını engelledi",
+  "CFTC Chairman Michael Selig Vows to Appeal Stock Perpetuals Halt as Agency Faces Jan. 5 Deadline": "CFTC başkanı Michael Selig, ajansın jan ile karşı karşıya kalmasıyla birlikte stok sürekliliğine itiraz etmeye yemin etti. 5 son tarih",
+  "Satoshi’s estimated Bitcoin fortune exceeds public trackers by $1 billion, Coinbase director says": "Satoshi'nin tahmini Bitcoin serveti, kamu takipçilerini 1 milyar dolar aştı, Coinbase yöneticisi diyor",
+  "US judge freezes approvals for stock perps on Coinbase and Kalshi": "ABD hakimi Coinbase ve Kalshi'deki hisse senedi suçluları için onayları dondurdu",
+  "Would Bitcoin survive a zombie apocalypse? Big Questions": "Bitcoin zombi kıyametinden kurtulabilir mi? Büyük Sorular",
+  "Why Coinbase may need a new clearinghouse for Bitcoin perpetuals": "Coinbase, Bitcoin süreklileri için neden yeni bir takashaneye ihtiyaç duyabilir?",
+  "Ethereum researcher says AI-assisted method beats standard attack on two elliptic curves, withholds details": "Ethereum araştırmacısı, AI destekli yöntemin iki eliptik eğride standart saldırıyı yendiğini, ayrıntıları engellediğini söylüyor",
+  "Coinbase exec links another $1B in Bitcoin to Satoshi Nakamoto": "Coinbase exec, Bitcoin'de 1 milyar doları Satoshi Nakamoto'ya bağladı",
+  "Fed officials float larger rate hikes as inflation progress stalls": "Fed yetkilileri enflasyon ilerlemesi durdukça daha büyük faiz zammı yapıyor",
+  "Minutes of the Federal Open Market Committee, December 8-9, 2026": "Federal açık piyasa komitesinin tutanakları, Aralık 8-9, 2026",
+  "Zcash nears $1K, heads for back-to-back annual gains despite crypto downturn": "Zcash 1K $'a yaklaştı, kripto gerilemesine rağmen arka arkaya yıllık kazançlara yöneldi",
+  "Bittensor co-founder pledges to repay users after $39M hack": "Bittensor kurucu ortağı, 39 milyon dolarlık hack işleminden sonra kullanıcılara geri ödeme sözü verdi",
+  "Bitcoin Price Roars Toward $50,000 in Sudden Late-Day Rally": "Bitcoin fiyatı, ani geç gün mitinginde 50.000 dolara doğru kükredi",
+  "Trump signs DEATH BETS Act, banning prediction market bets on war and assassination": "Trump, Savaş ve Suikast Üzerine Tahmin Piyasa Bahislerini Yasaklayan ÖLÜM BETS Yasasını İmzaladı",
+  "Coinbase Confirms Christmas Day Hack Cost It $87.5 Million, Blames It on Solana Deposit Bug in Its Software": "Coinbase, Noel günü hack'inin 87.5 milyon dolara mal olduğunu doğruladı, yazılımındaki Solana mevduat hatasını suçladı",
+  "Crypto’s 2027 outlook: Bitcoin’s recovery, quantum security and a $600 billion stablecoin market": "Crypto'nun 2027 Görünümü: Bitcoin'in toparlanması, kuantum güvenliği ve 600 milyar dolarlık bir stablecoin pazarı",
+  "New York overhauls stablecoin rules ahead of GENIUS Act rollout": "New York, GENIUS Yasası'nın yürürlüğe girmesinden önce stablecoin kurallarını elden geçirdi",
+  "The Trillion-Dollar Haircut": "Trilyon Dollar saç kesimi",
+  "‘All done behind the scenes’: Vitalik Buterin details Ethereum’s planned switch to quantum-safe wallets": "'Her şey sahne arkasında yapıldı': Vitalik Buterin, Ethereum'un planlanan kuantum güvenli cüzdanlarına geçişini ayrıntılarıyla anlatıyor",
+  "Ethereum researcher claims AI advance that could weaken crypto wallet security": "Ethereum araştırmacısı, kripto cüzdan güvenliğini zayıflatabilecek AI ilerlemesini iddia ediyor",
+  "Bitcoin briefly tops $51K as $350M in BTC shorts liquidated": "Bitcoin, BTC şortunda 350 milyon dolar olarak kısa bir süre için 51 bin doları aştı",
+  "Binance Loans Will Delist Collateral Assets: REQ and TUSD on 2027-01-06": "Binance kredileri teminat varlıklarını listeleyecek: 2027-01-06 tarihinde REQ ve TUSD",
+  "Bitcoin active addresses fall 11% in a week to lowest since 2019": "Bitcoin aktif adresleri bir hafta içinde %11 düşerek 2019'dan bu yana en düşük seviyesine geriledi.",
+  "Cambodia detains North Korean man over fraud, money laundering charges linked to $1.2 billion in bitcoin transfers: report": "Kamboçya, Kuzey Koreli adamı Bitcoin transferlerinde 1.2 milyar dolara bağlı dolandırıcılık, kara para aklama suçlamaları nedeniyle gözaltına aldı: rapor",
+  "Bitcoin ETFs draw $53M in inflows on penultimate trading day of 2026": "Bitcoin ETF'leri, 2026'nın son işlem gününde 53 milyon dolar giriş yaptı",
+  "Bitcoin dev stands by Waystone compromise despite NSA warning": "Bitcoin dev, NSA uyarısına rağmen Waystone uzlaşmasının arkasında duruyor",
+  "NSA names cryptographic algorithms at risk from AI advances": "NSA, AI ilerlemelerinden kaynaklanan risk altındaki kriptografik algoritmaları adlandırıyor",
+  "CryptoQuant says bitcoin price could hit $99,000 in 2027 depending on Fed and quantum developments": "CryptoQuant, Bitcoin fiyatının Fed ve kuantum gelişmelere bağlı olarak 2027'de 99.000 $'a ulaşabileceğini söylüyor.",
+  "Ethereum Fell From 80% of RWA Volume to 14%. Here’s Who Took It": "Ethereum, RWA hacminin %80'inden %14'e düştü.",
+  "Fake Android VPN app gives hackers access to crypto wallet private keys: Kaspersky": "Sahte Android VPN uygulaması, bilgisayar korsanlarına kripto cüzdan özel anahtarlarına erişim sağlar: Kaspersky",
+  "A serial hacker? Bittensor attacker’s wallets linked to 19 incidents": "Bir seri hacker? Bittensor saldırganının 19 olayla bağlantılı cüzdanları",
+  "Out of Crypto, Into AI: Why Treasury Firms Swapped Tokens for Data Centers": "Kriptodan, AI'ya: hazine şirketleri neden veri merkezleri için jeton değiştirdi?",
+  "Bitcoin battles for $50K as US stocks fall in last 2026 trading session": "ABD hisse senetleri son 2026 ticaret oturumunda düştükçe 50K $ için Bitcoin savaşları",
+  "Ethereum researcher urges privacy protocol withdrawals, warns $500M at risk": "Ethereum araştırmacısı gizlilik protokolünü geri çekme çağrısında bulundu, 500 milyon dolar risk altında uyarısında bulundu",
+  "Crypto VC funding fell 40% in 2026, with fewer but larger deals": "Kripto VC finansmanı 2026'da %40 düştü, daha az ama daha büyük anlaşmalarla",
+  "Best and worst crypto stocks of 2026: Riot Platforms bucks trend as Coinbase, Strategy and more slide": "2026'nın en iyi ve en kötü kripto stokları: Riot Platforms Coinbase, Strateji ve daha fazla slayt olarak para trendi",
+  "Prediction market mania: Where do they go from here?": "Tahmin piyasası mani: Buradan nereye gidiyorlar?",
+  "Crypto Crystal Ball 2027: Can Crypto Make a Comeback?": "Kripto kristal topu 2027: Kripto geri dönüş yapabilir mi?",
+  "US Bitcoin ETFs post first annual net outflows as investors pull $7.3B": "ABD Bitcoin ETF'leri, yatırımcılar 7,3 milyar dolar çekerken ilk yıllık net çıkışlarını yayınladı",
+  "Relay halts services as 2027 kicks off with suspected $11M exploit": "Relay, 2027'nin şüpheli 11 milyon dolarlık exploit ile başlattığı gibi hizmetleri durdurdu",
+  "Strategy pays $243 million to make waiting for Bitcoin’s recovery cheaper": "Strateji, Bitcoin'in toparlanmasını daha ucuza beklemek için 243 milyon dolar ödüyor",
+  "Trump signs death bets ban but a prediction market can still offer bets on leaders leaving office": "Trump ölüm bahisleri yasağını imzaladı, ancak bir tahmin pazarı hala liderlerin görevden ayrılmasına dair bahisler sunabilir",
+  "Bitcoin starts 2027 below $50K as economist warns of familiar risks": "Bitcoin, ekonomistin tanıdık riskler konusunda uyardığı gibi 2027 $ 50K'nın altında başlıyor",
+  "Bitcoin mining difficulty posts first annual decline as AI reshapes the industry": "Bitcoin madenciliği zorluğu, AI endüstriyi yeniden şekillendirirken ilk yıllık düşüşü yayınladı",
+  "Why IRS relief may leave overseas Ethereum ETF investors with the same staking payout": "Neden IRS rahatlaması, denizaşırı Ethereum ETF yatırımcılarını aynı titiz ödeme ile terk edebilir?",
+  "Satoshi-Era Wallets Keep Waking Up. Here's Who Moved Their Bitcoin in 2026": "Satoshi-Era cüzdanları uyanmaya devam ediyor. 2026'da Bitcoin'lerini kim taşıdı?",
+  "Bitcoin options show little relief in sight after US jobs and inflation reports": "Bitcoin seçenekleri, ABD işlerinden ve enflasyon raporlarından sonra görüş alanında çok az rahatlama gösteriyor",
+  "December crypto hack losses fall 25% to $206M, PeckShield says": "Aralık kripto hack kayıpları %25'ten $ 206M'ye düştü, PeckShield"
+ }
+}
